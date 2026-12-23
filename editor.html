@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="映动 LiveDesk">
+<meta name="theme-color" content="#f5f5f8">
+<title>映动 LiveDesk · 手机接收</title>
+<style>
+:root{
+  --ink:#191923;--sub:#696b7b;--line:#e9e9ef;--accent:#6656ef;--tint:#f0eeff;--green:#09845f;--green-bg:#e5f7ef;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f5f5f8;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%;overflow-wrap:anywhere}
+button,a,input{font:inherit;color:inherit}a{text-decoration:none}
+button{background:none;border:0;padding:0;cursor:pointer}button:disabled{opacity:.5}
+button:active,a:active{opacity:.74}[hidden]{display:none!important}
+svg{vertical-align:middle;flex:none}
+
+.top{position:sticky;top:0;z-index:20;background:rgba(245,245,248,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,0,0,.05)}
+.top-in{max-width:570px;margin:auto;padding:max(env(safe-area-inset-top),10px) 15px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:7px;font-size:17px;letter-spacing:-.45px;font-weight:760}
+.brand span{font-size:15px;font-weight:650;letter-spacing:-.4px;color:var(--sub)}
+.mark{display:grid;place-items:center;border-radius:10px;color:white;background:var(--accent);width:31px;height:31px}
+.top-r{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub)}
+.pillbtn{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:650;color:var(--ink)}
+
+.shell{max-width:570px;margin:auto;padding:12px 15px calc(36px + env(safe-area-inset-bottom))}
+.wxbar{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:16px;padding:11px 14px;margin-bottom:12px;font-size:13px;line-height:1.55}
+.wxbar b{display:block;font-size:14px;margin-bottom:2px}
+
+.onboard{background:#f3f1ff;border:1px solid #ded8ff;border-radius:18px;padding:12px 15px;margin-bottom:13px;color:#392e85}
+.onboard summary{list-style:none;cursor:pointer;font-size:14px;font-weight:720;display:flex;align-items:center;justify-content:space-between}
+.onboard summary::-webkit-details-marker{display:none}
+.onboard-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid #e1dcff}
+.onboard-row b{display:block;font-size:14px;color:#1e1b3a}
+.onboard-row span{display:block;font-size:12px;color:var(--sub);margin-top:2px;line-height:1.5}
+.onboard-btn{flex-shrink:0;background:var(--accent);color:#fff;font-size:13px;font-weight:700;padding:9px 14px;border-radius:11px;white-space:nowrap}
+.onboard-note{font-size:12px;color:var(--sub);margin:8px 0 0;line-height:1.55}
+.onboard-note a{color:var(--accent);text-decoration:underline}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.segs{display:inline-flex;background:#e8e8f0;padding:3px;border-radius:11px;gap:2px}
+.segs button{padding:5px 12px;border-radius:8px;font-size:13px;font-weight:650;color:var(--sub)}
+.segs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.dev{font-size:12px;font-weight:650;padding:4px 10px;border-radius:999px;background:var(--green-bg);color:var(--green)}
+.dev.ios{background:var(--tint);color:var(--accent)}
+.brand-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px 10px;margin-bottom:10px;flex-wrap:wrap}
+.brand-bar span{font-size:12.5px;font-weight:650;color:var(--sub)}
+.brand-pills{display:inline-flex;background:#f0f0f6;padding:3px;border-radius:10px;gap:3px}
+.brand-pills button{padding:5px 11px;border-radius:7px;font-size:12.5px;font-weight:680;color:var(--sub)}
+.brand-pills button.on{background:var(--accent);color:#fff}
+.search{width:100%;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 13px;font-size:14px;margin-bottom:13px;outline:none}
+.search:focus{border-color:var(--accent)}
+
+.box{background:#fff;border:1px solid #0000000a;box-shadow:0 2px 8px #22264908;border-radius:20px;margin-bottom:16px;padding:16px}
+.box.is-done{opacity:.72}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.head-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.ord{background:var(--accent);color:#fff;font-size:12px;font-weight:750;padding:3px 9px;border-radius:8px}
+.tag{border-radius:8px;background:var(--tint);padding:3px 9px;color:#5546ca;font-size:12px;font-weight:620}
+.st{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap}
+.st.sent{color:var(--green)}
+
+.handoff{margin:12px 0 13px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.handoff h2{font-size:17px;font-weight:750;line-height:1.45;margin:0 0 10px;letter-spacing:-.25px}
+.editor-panel{margin-bottom:12px}
+.editor-panel .btn{width:100%;font-size:16px}
+.editor-panel [data-editor-retry]{display:block;color:var(--accent);margin:auto;padding:9px;font-size:14px}
+.editor-panel [hidden]{display:none}
+.handoff .actions .btn{white-space:normal;padding-inline:6px}
+.actions{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.actions [data-act="saveAll"],.actions [data-act="iosAll"]{white-space:normal;padding-inline:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:13px;padding:10px 12px;font-size:14px;font-weight:660;flex:1;white-space:nowrap;background:#f3f3f6}
+.btn.primary{color:#fff;background:var(--accent)}
+.btn.tinted{color:#5746d7;background:var(--tint)}
+.btn.big{min-height:49px;font-size:15px}
+.btn.sent{background:var(--green-bg);color:var(--green)}
+.btn.bodycopy{flex:1.4}
+
+.save-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13.5px;font-weight:650}
+.save-top small{font-weight:500;color:var(--sub);font-size:12px}
+.save-status{margin-top:8px;border-radius:10px;padding:8px 11px;background:#f3f3f6;font-size:12.5px;color:var(--ink)}
+.save-status.ok{background:var(--green-bg);color:#087355}
+.save-status.warn{background:#fff2dd;color:#9b4603}
+.hint{font-size:12px;line-height:1.6;color:var(--sub);margin:8px 2px 0}
+
+.stage{position:relative;display:grid;place-items:center;border-radius:14px;overflow:hidden;background:#171720;margin-top:11px;touch-action:pan-y pinch-zoom}
+.viewer{width:100%;height:320px;height:clamp(220px,42vh,410px);display:grid;position:relative;place-items:center;isolation:isolate;cursor:pointer}
+.viewer img,.viewer video{grid-area:1/1;display:block;width:100%;height:inherit;object-fit:contain}
+.viewer img.bg{object-fit:cover;filter:blur(22px);opacity:.68;transform:scale(1.3);z-index:-1;pointer-events:none}
+.badge,.pos{position:absolute;top:10px;color:#fff;background:#12121e99;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:12px;line-height:24px;padding:0 9px;border-radius:20px;font-weight:630;pointer-events:none;display:inline-flex;align-items:center;gap:4px}
+.badge{left:10px}.pos{right:10px;font-variant-numeric:tabular-nums}
+.thumbs{display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;margin:10px 2px 0}
+.thumbs::-webkit-scrollbar{display:none}
+.thumb{width:52px;height:58px;border-radius:10px;flex-shrink:0;overflow:hidden;padding:2px;border:2px solid transparent;position:relative}
+.thumb img{display:block;width:100%;height:100%;border-radius:6px;object-fit:cover}
+.thumb[aria-pressed="true"]{border-color:var(--accent)}
+.thumb i{position:absolute;right:4px;bottom:4px;font-style:normal;background:rgba(102,86,239,.88);color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:4px}
+
+.note-sec{margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
+.chunk{padding-top:8px}.chunk+.chunk{border-top:1px solid var(--line);margin-top:12px;padding-top:11px}
+.chunk .row{font-size:12px;color:var(--sub);margin-bottom:4px}
+.copy{color:#5949db;display:inline-flex;gap:4px;align-items:center;min-height:30px;font-size:13px;font-weight:620;padding:0 2px 0 8px}
+.copytext{white-space:pre-wrap;user-select:text;-webkit-user-select:text;font-size:14.5px;line-height:1.72;margin:0}
+.ctitle{font-size:17px;font-weight:720;line-height:1.45}
+.ctags{color:#5148b9;font-weight:520;font-size:13.5px;margin-top:10px}
+.card-foot{display:flex;gap:8px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+
+.lb{position:fixed;inset:0;z-index:50;background:rgba(12,13,20,.94);display:flex;flex-direction:column;justify-content:space-between;padding:max(env(safe-area-inset-top),14px) 16px max(env(safe-area-inset-bottom),18px)}
+.lb-top{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:14px;font-weight:700}
+.lb-x{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+.lb-mid{flex:1;display:grid;place-items:center;overflow:hidden;margin:12px 0}
+.lb-mid img{max-width:100%;max-height:72vh;border-radius:14px;object-fit:contain}
+.lb-nav{display:flex;gap:8px}
+.lb-nav button,.lb-nav a{flex:1;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);color:#fff;min-height:44px;border-radius:13px;font-size:14px;font-weight:700}
+.lb-nav .lb-save{flex:1.6;background:var(--accent)}
+.lb-hint{text-align:center;color:rgba(255,255,255,.72);font-size:12px;margin-top:8px}
+
+.lock-screen{position:fixed;inset:0;z-index:60;background:#f5f5f8;display:grid;place-items:center;padding:24px}
+.lock-box{width:100%;max-width:340px;background:#fff;border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 12px 36px rgba(25,25,35,.09)}
+.lock-box h2{margin:0 0 6px;font-size:19px;font-weight:800}
+.lock-box p{margin:0 0 18px;font-size:13px;color:var(--sub)}
+.lock-box input{width:100%;text-align:center;font-size:20px;letter-spacing:6px;padding:12px;border-radius:13px;border:1.5px solid #dfdfe8;margin-bottom:12px;outline:none}
+.lock-box input:focus{border-color:var(--accent)}
+.lock-err{color:#dc2626;font-size:13px;margin:0 0 10px;min-height:18px}
+
+.toast{position:fixed;bottom:calc(28px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#191922ed;color:#fff;padding:10px 18px;border-radius:12px;font-size:13.5px;font-weight:620;z-index:80;max-width:88vw;text-align:center}
+.foot{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 20px}
+</style>
+</head>
+<body>
+
+<div id="lockScreen" class="lock-screen" hidden>
+  <div class="lock-box">
+    <div style="margin:0 auto 10px" class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10" stroke-dasharray="1.7 2.2"/><circle cx="12" cy="12" r="7"/><path fill="white" stroke="none" d="M10 8.2v7.6l6-3.8z"/></svg></div>
+    <h2>映动 LiveDesk · 手机接收</h2>
+    <p>请输入解锁口令查看本批笔记与实况素材</p>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="••••" autocomplete="off">
+    <div id="pinErr" class="lock-err"></div>
+    <button id="pinGo" class="btn primary big" style="width:100%">解锁进入</button>
+  </div>
+</div>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <i class="mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><circle cx="12" cy="12" r="10" stroke-dasharray="1.7 2.2"/><circle cx="12" cy="12" r="7"/><path fill="white" stroke="none" d="M10 8.2v7.6l6-3.8z"/></svg></i>
+      映动<span>LiveDesk</span>
+    </div>
+    <div class="top-r">
+      <span id="totalBadge">共 0 篇</span>
+      <button id="lockBtn" class="pillbtn" hidden>🔒 锁定</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <div id="wxbar" class="wxbar" hidden>
+    <b>请点右上角「···」选择在浏览器打开</b>
+    微信内会拦截存图与 Scripting 跳转，请用 <b>Safari（苹果）</b> 或 <b>系统浏览器 / Chrome（小米 / vivo）</b> 打开本链接。
+  </div>
+
+  <details id="iosOnboard" class="onboard" hidden>
+    <summary><span>需要保留实况？安装或更新 iPhone 接收器</span><span>▾</span></summary>
+    <div class="onboard-row">
+      <div><b>映动整组存图（v2.2 并发极速版）</b><span>5 张图并发下载、去掉多余确认弹窗，提速 3~4 倍！点右侧按钮覆盖更新一次即可。</span></div>
+      <a id="addReceiver" class="onboard-btn">添加 / 更新</a>
+    </div>
+    <p class="onboard-note">仅保存实况需要 <a href="https://apps.apple.com/cn/app/scripting/id6479691128" target="_blank" rel="noopener">Scripting ↗</a>。安装并导入接收器后，点「保存本篇（含实况）」。带静图进入小红书无需安装。</p>
+  </details>
+
+  <div class="bar">
+    <div class="segs">
+      <button class="on" data-f="all">全部</button>
+      <button data-f="todo">待发布</button>
+      <button data-f="done">已发布</button>
+    </div>
+    <span id="devTag" class="dev"></span>
+  </div>
+
+  <div id="androidModeBar" class="brand-bar" hidden>
+    <span>安卓存图格式</span>
+    <div class="brand-pills">
+      <button type="button" data-am="xiaomi">小米 / 通用 (MVIMG)</button>
+      <button type="button" data-am="vivo">vivo X100 (JPG+MP4配对)</button>
+    </div>
+  </div>
+
+  <input id="q" class="search" type="search" placeholder="搜索标题、正文、人物或场景…">
+  <div id="list"></div>
+  <div id="foot" class="foot"></div>
+</main>
+
+<div id="lb" class="lb" hidden>
+  <div class="lb-top">
+    <span id="lbTitle">1 / 5</span>
+    <button id="lbClose" class="lb-x">关闭</button>
+  </div>
+  <div class="lb-mid"><img id="lbImg" alt="预览"></div>
+  <div>
+    <div class="lb-nav">
+      <button id="lbPrev">上一张</button>
+      <a id="lbSave" class="lb-save">只存这张</a>
+      <button id="lbNext">下一张</button>
+    </div>
+    <div class="lb-hint">苹果点「只存这张」用 Scripting 存真·实况；小米/vivo 直接下载原生动态照片（MVIMG）进相册</div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* Shared by the expiring receiver and the exported mobile board.
+   App links are version-dependent. Opening an editor never confirms a post. */
+(function (root) {
+  'use strict';
+
+  function platform(nav) {
+    var ua = nav.userAgent || '';
+    if (/MicroMessenger|wxwork|WeCom|\bQQ\/|Weibo|DingTalk|Lark|Feishu|AlipayClient|Aweme/i.test(ua)) return 'embedded';
+    if (/iPhone|iPod|iPad/i.test(ua) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1)) return 'ios';
+    if (/HarmonyOS|OpenHarmony|ArkWeb|HMOS|Harmony\/|huawei_hm/i.test(ua)) return 'harmony';
+    return /Android|\bAdr\b/i.test(ua) ? 'android' : 'desktop';
+  }
+
+  function prepare(note, page) {
+    var site = new URL(page);
+    if (site.protocol !== 'https:') throw Error('带图打开需要 HTTPS。请用公网接收码，或使用下方手动存图。');
+    var board = Array.isArray(note.images);
+    var items = board ? note.images : note.media;
+    if (!items || !items.length) throw Error('这篇还没有可带入的图片或视频。');
+    if (items.length > 18) throw Error('图片超过 18 张，请先拆分笔记。');
+    var base = site.origin + site.pathname.replace(/(?:\/(?:index|editor)\.html)?\/*$/i, '') + '/';
+    // Never give the app a batch URL: /m/<token> can also mark drafts as sent.
+    function file(name, video) {
+      var src;
+      if (board) {
+        if (!/^\.\/[\w-]+\.jpe?g$/i.test(name)) throw Error('图片地址无效，请重新同步文案板。');
+        src = new URL(name, base).href;
+      } else {
+        var alias = (note.editorFiles || {})[name];
+        if (!/^\/e\/[0-9a-f]{32}\.[a-z0-9]+$/i.test(alias)) throw Error('缺少单张素材链接。请重启工作台并重新生成接收码。');
+        src = site.origin + alias;
+      }
+      if (!(video ? /\.(mp4|mov)$/i : /\.(jpe?g|webp|png)$/i).test(src)) throw Error('素材格式不支持，请手动导入。');
+      return src;
+    }
+    var draft = {
+      title: note.title || '',
+      text: [note.body, note.tags].filter(Boolean).join('\n\n'),
+      images: [], live: false
+    };
+    items.forEach(function (item) {
+      if (board) {
+        draft.images.push(file(item.src));
+        if (item.wasLive) draft.live = true;
+      } else if (item.kind === 'video') {
+        if (items.length !== 1) throw Error('视频需单独成篇，请检查素材。');
+        draft.video = file(item.url, true);
+        if (note.poster) draft.cover = file(note.poster);
+      } else if (item.kind === 'image') {
+        draft.images.push(file(item.url));
+      } else if (item.kind === 'live') {
+        draft.live = true;
+        draft.images.push(file(item.jpg));
+      } else throw Error('无法识别素材，请手动导入。');
+    });
+    return draft;
+  }
+
+  function asTopics(text) {
+    // Keep existing topic tokens intact and leave URL fragments untouched.
+    return text.replace(/(^|\s)#([^\s#\[\]【】()（）{}<>《》.,，。!！?？:：;；、\/"“”‘’@\$%&*=+]+)(\[话题\]#|#)?/g,
+      function (_, lead, topic) { return lead + '#' + topic + '[话题]#'; });
+  }
+
+  function composeLink(draft) {
+    var text = asTopics(draft.text);
+    var attach = {
+      note_title: draft.title, note_text: text, note_text_v2: {content: text},
+      now_edit_info: {tti_open_keyboard: false}
+    };
+    if (draft.video) {
+      attach.video_resources = {video_url: draft.video};
+      if (draft.cover) attach.video_resources.cover_url = draft.cover;
+    } else {
+      attach.images = draft.images;
+      attach.image_resources = draft.images.map(function (url) {
+        return {url: url, image_url: url, imageUrl: url, uri: url};
+      });
+    }
+    function field(data) { return encodeURIComponent(JSON.stringify(data)); }
+    var source = {type: 'system_album_other', externalSource: 'livedesk', extraInfo: {subType: 'external_app'}};
+    return 'xhsdiscover://post_new_note?attach=' + field(attach) +
+      '&page=' + field({page_type: draft.video ? 'video_publish' : 'photo_publish'}) +
+      '&source=' + field(source);
+  }
+
+  function shareLink(draft, device) {
+    function media(url) { return {url: url, uri: null}; }
+    var note = {title: {value: draft.title}, content: {value: draft.text}};
+    if (draft.video) {
+      note.video_info = {video: media(draft.video)};
+      if (draft.cover) note.video_info.cover = media(draft.cover);
+    } else note.image_info = draft.images.map(media);
+    var payload = {
+      share_type: 'note', note_info: note, sdk_version: device === 'harmony' ? '1.0.4' : '1.0.0',
+      third_app_package: 'system_album_other', third_app_version: '1.0.0',
+      share_session_id: root.crypto && root.crypto.randomUUID ? root.crypto.randomUUID() : 'livedesk_' + Date.now(),
+      did: '', start_share_timestamp: Date.now(), fromJsSdk: false
+    };
+    var bytes = new TextEncoder().encode(JSON.stringify(payload));
+    var binary = '';
+    for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return 'xhsdiscover://share_sdk?data=' + encodeURIComponent(btoa(binary));
+  }
+
+  function bind(panel, note, footer) {
+    var open = panel.querySelector('[data-editor-open]');
+    var status = panel.querySelector('[data-editor-status]');
+    var retry = panel.querySelector('[data-editor-retry]');
+    var device = platform(navigator);
+    var draft;
+    retry.hidden = true;
+    open.hidden = true;
+    if (footer) footer.hidden = true;
+    try {
+      if (device === 'embedded') throw Error('请从右上角菜单选择在系统浏览器打开，再带图文去小红书。');
+      if (device === 'desktop') throw Error('请用手机浏览器打开此页，即可尝试带图文去小红书。');
+      draft = prepare(note, location.href);
+    } catch (e) {
+      status.textContent = e.message;
+      return;
+    }
+    var live = draft.live ? '实况按静图带入。要保留动态，请用下方实况存图。' : '';
+    var summary = draft.video ? '1 个视频' : draft.images.length + ' 张图片';
+    open.textContent = draft.live ? '带静图和文案去小红书' : '打开小红书编辑器';
+    status.textContent = summary + ' · 尝试带入标题、正文和话题，由你确认发布。' + live;
+    open.hidden = false;
+    if (footer) {
+      footer.hidden = false;
+      footer.textContent = draft.live ? '带静图去小红书' : '去小红书编辑';
+    }
+    function launch(alternate) {
+      if (note.expires && Date.now() >= note.expires * 1000) {
+        status.textContent = '接收码已失效，请重新生成。';
+        return;
+      }
+      try {
+        var useCompose = (device === 'ios') !== alternate;
+        var href = useCompose ? composeLink(draft) : shareLink(draft, device);
+        retry.hidden = false;
+        retry.textContent = alternate ? '重试默认方式' : '换一种打开方式';
+        retry.onclick = function () { launch(!alternate); };
+        status.textContent = '请核对素材、文案和当前账号。未跳转或内容不全，可换一种方式重试。' + live;
+        // Keep the OS gesture. Do not fetch, navigate through an external gateway,
+        // or set the published flag merely because the page lost focus.
+        if (device === 'ios') {
+          var a = document.createElement('a');
+          a.href = href;
+          a.rel = 'noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } else location.href = href;
+      } catch (e) {
+        status.textContent = '浏览器未能唤起编辑器，请用系统浏览器或手动存图。';
+      }
+    }
+    open.onclick = function () { launch(false); };
+    if (footer) footer.onclick = function () { panel.scrollIntoView({block:'center'}); launch(false); };
+  }
+  root.LiveDeskEditor = {bind:bind, prepare:prepare, platform:platform, composeLink:composeLink, shareLink:shareLink};
+})(typeof window === 'undefined' ? globalThis : window);
+
+</script>
+<script>
+window.__BOARD_DATA__ = null;
+</script>
+<script>
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+var ua = navigator.userAgent || '';
+var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var isAndroid = /Android/i.test(ua);
+var isVivo = /vivo|iqoo|v2309|v2324|originos/i.test(ua);
+var isXiaomi = /Xiaomi|Mi |Redmi|MIUI|MiuiBrowser|HyperOS/i.test(ua);
+if (/MicroMessenger|QQ\/|Weibo/i.test(ua)) { $('wxbar').hidden = false; }
+
+var baseUrl = (location.origin + location.pathname).replace(/\/(?:index|editor)\.html$/i, '').replace(/\/+$/, '');
+var runLink = 'scripting://run_single/' + encodeURIComponent('映动整组存图') + '?source=' + encodeURIComponent(baseUrl);
+var importLink = 'scripting://import_scripts?urls=' + encodeURIComponent(JSON.stringify([baseUrl + '/LiveDesk.zip']));
+
+var ANDROID_MODE_KEY = 'livedesk_android_mode_v1';
+var androidMode = isVivo ? 'vivo' : 'xiaomi';
+if (!isIOS) {
+  try {
+    var savedMode = localStorage.getItem(ANDROID_MODE_KEY);
+    if (savedMode === 'xiaomi' || savedMode === 'vivo') androidMode = savedMode;
+  } catch (e) {}
+}
+
+var dt = $('devTag');
+function syncDevBadge() {
+  if (isIOS) {
+    dt.className = 'dev ios';
+    dt.textContent = '苹果 Scripting 真·实况模式';
+  } else if (androidMode === 'vivo') {
+    dt.className = 'dev';
+    dt.textContent = 'vivo X100 配对实况模式';
+  } else {
+    dt.className = 'dev';
+    dt.textContent = isXiaomi ? '小米 MVIMG 实况模式' : '安卓 MVIMG 实况模式';
+  }
+  var bar = $('androidModeBar');
+  if (bar && !isIOS) {
+    bar.hidden = false;
+    Array.prototype.forEach.call(bar.querySelectorAll('button'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-am') === androidMode);
+    });
+  }
+}
+syncDevBadge();
+if (isIOS) {
+  $('iosOnboard').hidden = false;
+  $('addReceiver').href = importLink;
+  try { if (localStorage.getItem('livedesk_scripting_v22') === '1') $('iosOnboard').open = false; } catch (e) {}
+  $('addReceiver').onclick = function(){
+    try { localStorage.setItem('livedesk_scripting_v22', '1'); } catch (e) {}
+    toast('请在 Scripting 中点确认覆盖导入 v2.2 极速版，然后回到本页存图', 3500);
+  };
+} else {
+  Array.prototype.forEach.call($('androidModeBar').querySelectorAll('button'), function(b){
+    b.onclick = function(){
+      androidMode = b.getAttribute('data-am');
+      try { localStorage.setItem(ANDROID_MODE_KEY, androidMode); } catch (e) {}
+      syncDevBadge();
+      render();
+      toast(androidMode === 'vivo' ? '已切换：vivo X100 配对实况（同名 JPG+MP4）' : '已切换：小米 / 通用安卓（MVIMG 动态照片）');
+    };
+  });
+}
+
+var icons = {
+  down: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+  copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg>',
+  tick: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+  arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>',
+  photo: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m3 17 5-5 4 4 4-5 5 5"/></svg>',
+  live: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-dasharray="1 3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>'
+};
+
+var boardData = null, filterMode = 'all', query = '', lbNote = null, lbIdx = 0, toastT = null;
+var DONE_KEY = 'livedesk_gh_done_v1';
+var UNLOCK_KEY = 'livedesk_gh_unlock_v1';
+
+function getDone() { try { return JSON.parse(localStorage.getItem(DONE_KEY) || '{}'); } catch (e) { return {}; } }
+function setDoneMap(m) { try { localStorage.setItem(DONE_KEY, JSON.stringify(m)); } catch (e) {} }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+function toast(msg, ms) {
+  clearTimeout(toastT);
+  $('toast').textContent = msg;
+  $('toast').hidden = false;
+  toastT = setTimeout(function(){ $('toast').hidden = true; }, ms || 2600);
+}
+
+function fallbackCopy(str, label) {
+  var ta = document.createElement('textarea');
+  ta.value = str; ta.readOnly = true;
+  ta.style.cssText = 'position:fixed;top:10px;left:2%;width:96%;height:120px;opacity:0;font-size:16px';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { ta.setSelectionRange(0, str.length); } catch (e) {}
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  if (ta.parentNode) ta.parentNode.removeChild(ta);
+  toast(ok ? label : '请长按文字手动复制');
+}
+
+function copyText(str, label) {
+  if (!str) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(str).then(function(){ toast(label); }, function(){ fallbackCopy(str, label); });
+  } else { fallbackCopy(str, label); }
+}
+
+function sha256Pure(ascii) {
+  function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+  var mathPow = Math.pow, maxWord = mathPow(2, 32), i, j, result = '';
+  var words = [], asciiBitLength = ascii.length * 8;
+  var hash = sha256Pure.h = sha256Pure.h || [];
+  var k = sha256Pure.k = sha256Pure.k || [];
+  var primeCounter = k.length, isComposite = {};
+  for (var candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
+      k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += '\x80';
+  while (ascii.length % 64 - 56) ascii += '\x00';
+  for (i = 0; i < ascii.length; i++) { j = ascii.charCodeAt(i); words[i >> 2] |= j << ((3 - i) % 4) * 8; }
+  words[words.length] = ((asciiBitLength / maxWord) | 0);
+  words[words.length] = (asciiBitLength);
+  var h = hash.slice(0);
+  for (j = 0; j < words.length;) {
+    var w = words.slice(j, j += 16), oldHash = h.slice(0);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2], a = h[0], e = h[4];
+      var temp1 = h[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & h[5]) ^ ((~e) & h[6])) + k[i] + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+      var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+      h = [(temp1 + temp2) | 0].concat(h); h[4] = (h[4] + temp1) | 0; h.pop();
+    }
+    for (i = 0; i < 8; i++) h[i] = (h[i] + oldHash[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      var b = (h[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? '0' : '') + b.toString(16);
+    }
+  }
+  return result;
+}
+
+/* Direct same-origin file download (URL basename matches exact target filename so MIUI/vivo browsers cannot rename it!) */
+function triggerDirectDownload(url, filename) {
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  if (a.parentNode) a.parentNode.removeChild(a);
+}
+
+function androidDownloadsForItem(im) {
+  if (im.wasLive) {
+    if (androidMode === 'vivo' && im.vivoJpg && im.vivoMp4) {
+      return [
+        { url: im.vivoJpg, name: im.vivoJpgName || im.name },
+        { url: im.vivoMp4, name: im.vivoMp4Name || (im.stem + '.mp4') }
+      ];
+    }
+    if (im.motion) {
+      return [{ url: im.motion, name: im.motionName || im.name }];
+    }
+  }
+  return [{ url: im.src, name: im.name }];
+}
+
+function androidSaveList(note, onlyIndex, btnEl, statusEl) {
+  var list = onlyIndex >= 0 ? [note.images[onlyIndex]] : note.images;
+  if (!list.length) return;
+  var queue = [];
+  list.forEach(function(im){
+    androidDownloadsForItem(im).forEach(function(f){ queue.push(f); });
+  });
+  if (btnEl) btnEl.disabled = true;
+  function setSt(t, cls) {
+    if (!statusEl) return;
+    statusEl.hidden = !t;
+    statusEl.className = 'save-status' + (cls ? ' ' + cls : '');
+    statusEl.textContent = t;
+  }
+  var i = 0;
+  function step() {
+    if (i >= queue.length) {
+      if (btnEl) btnEl.disabled = false;
+      var hasLive = list.some(function(x){ return x.wasLive; });
+      if (hasLive && androidMode === 'vivo') {
+        setSt('已触发下载 ' + queue.length + ' 个文件（vivo X100 同名 JPG+MP4 实况配对；如相册未合并，把下载目录里这组同名文件一起移到 DCIM/Camera 即可！）', 'ok');
+      } else if (hasLive) {
+        setSt('已触发下载 ' + queue.length + ' 张（小米 MVIMG 动态照片；若在 Download 没亮实况标，把 MVIMG 文件移到 DCIM/Camera 即可秒亮！）', 'ok');
+      } else {
+        setSt('已触发保存 ' + queue.length + ' 张高清原图', 'ok');
+      }
+      return;
+    }
+    var target = queue[i];
+    setSt('正在保存第 ' + (i + 1) + ' / ' + queue.length + ' 个文件：' + target.name + '…');
+    triggerDirectDownload(target.url, target.name);
+    i++;
+    setTimeout(step, 750);
+  }
+  step();
+}
+
+function openLightbox(note, i) {
+  lbNote = note; lbIdx = i;
+  var im = note.images[i];
+  $('lbTitle').textContent = '第 ' + note.num + ' 篇 · ' + (i + 1) + ' / ' + note.images.length + (im.wasLive ? ' · 实况' : ' · 封面');
+  $('lbImg').src = im.src;
+  $('lbPrev').disabled = (i === 0);
+  $('lbNext').disabled = (i === note.images.length - 1);
+  var saveBtn = $('lbSave');
+  if (isIOS) {
+    saveBtn.removeAttribute('download');
+    saveBtn.href = runLink + '&only=' + encodeURIComponent(im.stem);
+    saveBtn.onclick = null;
+    saveBtn.textContent = im.wasLive ? '用 Scripting 存这张实况' : '用 Scripting 存这张图';
+  } else if (im.wasLive && androidMode === 'vivo' && im.vivoJpg && im.vivoMp4) {
+    saveBtn.removeAttribute('download');
+    saveBtn.href = 'javascript:void(0)';
+    saveBtn.onclick = function(ev){
+      ev.preventDefault();
+      triggerDirectDownload(im.vivoJpg, im.vivoJpgName);
+      setTimeout(function(){ triggerDirectDownload(im.vivoMp4, im.vivoMp4Name); }, 750);
+      toast('正在保存 vivo 同名 JPG + MP4 配对实况');
+    };
+    saveBtn.textContent = '保存 vivo 配对实况 (JPG+MP4)';
+  } else {
+    var files = androidDownloadsForItem(im);
+    var t = files[0];
+    saveBtn.href = t.url;
+    saveBtn.setAttribute('download', t.name);
+    saveBtn.onclick = function(){ toast('正在保存 ' + t.name); };
+    saveBtn.textContent = im.wasLive ? '保存小米动态照片（MVIMG）' : '保存这张原图';
+  }
+  $('lb').hidden = false;
+}
+$('lbClose').onclick = function(){ $('lb').hidden = true; };
+$('lbPrev').onclick = function(){ if (lbNote && lbIdx > 0) openLightbox(lbNote, lbIdx - 1); };
+$('lbNext').onclick = function(){ if (lbNote && lbIdx < lbNote.images.length - 1) openLightbox(lbNote, lbIdx + 1); };
+
+function esc(s) {
+  var str = (s === null || s === undefined) ? '' : String(s);
+  return str.replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+function render() {
+  if (!boardData) return;
+  var doneMap = getDone();
+  var q = query.trim().toLowerCase();
+  var items = boardData.notes.filter(function(n){
+    var isDone = !!doneMap[n.id];
+    if (filterMode === 'todo' && isDone) return false;
+    if (filterMode === 'done' && !isDone) return false;
+    if (!q) return true;
+    return [n.meta, n.title, n.body, n.tags].join(' ').toLowerCase().indexOf(q) !== -1;
+  });
+  var doneCount = boardData.notes.filter(function(n){ return !!doneMap[n.id]; }).length;
+  $('totalBadge').textContent = '共 ' + boardData.notes.length + ' 篇' + (doneCount ? ' · 已发 ' + doneCount : '');
+  var box = $('list');
+  box.innerHTML = '';
+  if (!items.length) {
+    box.innerHTML = '<div class="box" style="text-align:center;color:#696b7b;padding:34px">暂无符合条件的笔记</div>';
+    return;
+  }
+
+  items.forEach(function(n){
+    var isDone = !!doneMap[n.id];
+    var card = document.createElement('section');
+    card.className = 'box' + (isDone ? ' is-done' : '');
+    var curIdx = 0;
+    var bodyAndTags = [n.body, n.tags].filter(Boolean).join('\n\n');
+    var liveCount = n.images.filter(function(x){ return x.wasLive; }).length;
+    var statCount = n.images.length - liveCount;
+    var parts = [];
+    if (statCount) parts.push(statCount === 1 && liveCount ? '1 张静态封面' : statCount + ' 张静图');
+    if (liveCount) parts.push(liveCount + ' 张实况');
+    var summary = parts.join(' + ') || (n.images.length + ' 张图片');
+    var noteNo = pad2(n.num);
+
+    var thumbsHtml = '';
+    if (n.images.length > 1) {
+      thumbsHtml = '<div class="thumbs">' + n.images.map(function(im, idx){
+        return '<button type="button" class="thumb" data-i="' + idx + '" aria-pressed="' + (idx === 0) + '"><img loading="lazy" src="' + esc(im.thumb || im.src) + '" alt="图' + (idx + 1) + '">' + (im.wasLive ? '<i>实况</i>' : '') + '</button>';
+      }).join('') + '</div>';
+    }
+
+    var saveRowHtml = '';
+    if (n.images.length) {
+      if (isIOS) {
+        var noteLink = runLink + '&note=' + noteNo;
+        var oneLink = runLink + '&only=' + encodeURIComponent(n.images[0].stem);
+        saveRowHtml =
+          '<div class="actions">' +
+            '<a class="btn tinted big" href="' + esc(noteLink) + '" data-act="iosAll">' + icons.down + (liveCount ? '保存含实况' : '保存本篇') + ' · ' + n.images.length + ' 张</a>' +
+            (n.images.length > 1 ? '<a class="btn tinted" style="flex:none" href="' + esc(oneLink) + '" data-act="iosOne">只存这张</a>' : '') +
+          '</div>' +
+          '<p class="hint">手动存入相册需先在页顶添加接收器。直接打开编辑器无需安装。</p>';
+      } else {
+        var isVivoMode = (androidMode === 'vivo');
+        saveRowHtml =
+          '<div class="actions">' +
+            '<button type="button" class="btn tinted big" data-act="saveAll">' + icons.down + '保存本篇 · ' + n.images.length + ' 张</button>' +
+            (n.images.length > 1 ? '<button type="button" class="btn tinted" style="flex:none" data-act="saveOne">只存这张</button>' : '') +
+          '</div>' +
+          '<div class="save-status" hidden></div>' +
+          (liveCount ? '<p class="hint">' + (isVivoMode
+            ? 'vivo 配对存图会下载同名 JPG 和 MP4，请在相册中核对实况效果。'
+            : '按安卓动态照片格式保存，请在相册中核对实况效果。') + '</p>' : '');
+      }
+    }
+
+    var mediaHtml = n.images.length ? (
+      '<div class="save-top"><span>' + esc(summary) + '</span><small>左右滑动切图 · 点击放大</small></div>' +
+      saveRowHtml +
+      '<div class="stage"><div class="viewer"></div><span class="badge"></span><span class="pos"></span></div>' +
+      thumbsHtml
+    ) : '';
+
+    card.innerHTML =
+      '<div class="row">' +
+        '<div class="head-tags"><span class="ord">第 ' + n.num + ' 篇</span><span class="tag">' + esc(n.meta) + '</span></div>' +
+        '<span class="st ' + (isDone ? 'sent' : '') + '">' + (isDone ? '已标记发布' : '待发布') + '</span>' +
+      '</div>' +
+      '<div class="handoff">' +
+        '<h2>' + esc(n.title) + '</h2>' +
+        '<div class="editor-panel">' +
+          '<button type="button" class="btn primary big" data-editor-open hidden>打开小红书编辑器</button>' +
+          '<p class="hint" role="status" data-editor-status></p>' +
+          '<button type="button" data-editor-retry hidden>换一种打开方式</button>' +
+        '</div>' +
+        '<div class="actions">' +
+          '<button type="button" class="btn tinted" data-act="justTitle">复制标题</button>' +
+          '<button type="button" class="btn tinted bodycopy" data-act="justBody">复制正文和话题</button>' +
+        '</div>' +
+      '</div>' +
+      mediaHtml +
+      '<div class="note-sec">' +
+        '<div class="chunk"><div class="row"><span>标题</span><button type="button" class="copy" data-act="justTitle">' + icons.copy + '复制标题</button></div><p class="copytext ctitle">' + esc(n.title) + '</p></div>' +
+        '<div class="chunk"><div class="row"><span>正文和话题</span><button type="button" class="copy" data-act="justBody">' + icons.copy + '复制正文和话题</button></div><p class="copytext">' + esc(n.body) + '</p>' + (n.tags ? '<p class="copytext ctags">' + esc(n.tags) + '</p>' : '') + '</div>' +
+      '</div>' +
+      '<div class="card-foot">' +
+        '<button type="button" class="btn ' + (isDone ? 'sent' : '') + '" data-act="toggleDone">' + (isDone ? '撤回已发标记' : icons.tick + '标记已发布') + '</button>' +
+        '<a class="btn" href="xhsdiscover://" data-act="openXhs">仅打开首页' + icons.arrow + '</a>' +
+      '</div>';
+
+    Array.prototype.forEach.call(card.querySelectorAll('[data-act="justTitle"]'), function(b){
+      b.onclick = function(){ copyText(n.title, '已复制标题'); };
+    });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-act="justBody"]'), function(b){
+      b.onclick = function(){ copyText(bodyAndTags, '已复制正文和话题'); };
+    });
+    if (window.LiveDeskEditor) window.LiveDeskEditor.bind(card.querySelector('.editor-panel'), n);
+    card.querySelector('[data-act="toggleDone"]').onclick = function(){
+      var m = getDone();
+      if (m[n.id]) delete m[n.id]; else m[n.id] = Date.now();
+      setDoneMap(m);
+      render();
+      toast(m[n.id] ? '已标记发布' : '已撤回标记');
+    };
+
+    if (n.images.length) {
+      var viewer = card.querySelector('.viewer');
+      var badge = card.querySelector('.badge'), pos = card.querySelector('.pos');
+      var thumbs = Array.prototype.slice.call(card.querySelectorAll('.thumb'));
+      var stage = card.querySelector('.stage');
+      var iosOne = card.querySelector('[data-act="iosOne"]');
+
+      function showPic(i) {
+        if (i < 0 || i >= n.images.length) return;
+        curIdx = i;
+        var im = n.images[i];
+        viewer.innerHTML = '';
+        var bg = document.createElement('img');
+        bg.className = 'bg'; bg.alt = ''; bg.src = im.thumb || im.src;
+        viewer.appendChild(bg);
+        if (im.wasLive && im.mp4) {
+          var v = document.createElement('video');
+          v.src = im.mp4; v.poster = im.src;
+          v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+          v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+          viewer.appendChild(v);
+          try { v.play().catch(function(){}); } catch (e) {}
+        } else {
+          var fg = document.createElement('img');
+          fg.src = im.src; fg.alt = '图' + (i + 1);
+          viewer.appendChild(fg);
+        }
+        badge.innerHTML = (im.wasLive ? icons.live : icons.photo) + (im.wasLive ? '实况动态' : (i === 0 ? '静态封面' : '高清原图'));
+        pos.textContent = (i + 1) + ' / ' + n.images.length;
+        pos.hidden = n.images.length < 2;
+        thumbs.forEach(function(b, j){ b.setAttribute('aria-pressed', String(j === i)); });
+        if (iosOne) iosOne.href = runLink + '&only=' + encodeURIComponent(im.stem);
+      }
+      showPic(0);
+      thumbs.forEach(function(b){ b.onclick = function(){ showPic(parseInt(b.getAttribute('data-i'), 10)); }; });
+      viewer.onclick = function(){ openLightbox(n, curIdx); };
+
+      var tx = null, ty = null;
+      stage.addEventListener('touchstart', function(e){
+        if (e.touches.length === 1) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }
+      }, {passive: true});
+      stage.addEventListener('touchend', function(e){
+        if (tx === null || e.changedTouches.length !== 1) return;
+        var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+        tx = ty = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) showPic(curIdx + (dx < 0 ? 1 : -1));
+      }, {passive: true});
+
+      if (!isIOS) {
+        var stEl = card.querySelector('.save-status');
+        var btnAll = card.querySelector('[data-act="saveAll"]');
+        var btnOne = card.querySelector('[data-act="saveOne"]');
+        btnAll.onclick = function(){ androidSaveList(n, -1, btnAll, stEl); };
+        if (btnOne) btnOne.onclick = function(){ androidSaveList(n, curIdx, btnOne, stEl); };
+      }
+    }
+
+    box.appendChild(card);
+  });
+}
+
+var segBtns = Array.prototype.slice.call(document.querySelectorAll('.segs button'));
+segBtns.forEach(function(b){
+  b.onclick = function(){
+    filterMode = b.getAttribute('data-f');
+    segBtns.forEach(function(x){ x.classList.toggle('on', x === b); });
+    render();
+  };
+});
+$('q').oninput = function(e){ query = e.target.value; render(); };
+
+function setupLock(pinHash) {
+  if (!pinHash) { $('lockScreen').hidden = true; $('lockBtn').hidden = true; return; }
+  $('lockBtn').hidden = false;
+  $('lockBtn').onclick = function(){
+    try { localStorage.removeItem(UNLOCK_KEY); } catch (e) {}
+    $('pinInput').value = ''; $('pinErr').textContent = '';
+    $('lockScreen').hidden = false; $('pinInput').focus();
+  };
+  var savedUnlock = '';
+  try { savedUnlock = localStorage.getItem(UNLOCK_KEY) || ''; } catch (e) {}
+  $('lockScreen').hidden = (savedUnlock === pinHash);
+  function tryUnlock() {
+    var v = $('pinInput').value.trim();
+    if (!v) { $('pinErr').textContent = '请输入解锁口令'; return; }
+    var h = sha256Pure('xhs-board:' + v);
+    if (h === pinHash) {
+      try { localStorage.setItem(UNLOCK_KEY, pinHash); } catch (e) {}
+      $('lockScreen').hidden = true; $('pinErr').textContent = '';
+      toast('解锁成功');
+    } else {
+      $('pinErr').textContent = '口令不正确，请重试'; $('pinInput').select();
+    }
+  }
+  $('pinGo').onclick = tryUnlock;
+  $('pinInput').onkeydown = function(e){ if (e.key === 'Enter' || e.keyCode === 13) tryUnlock(); };
+}
+
+function boot(data) {
+  boardData = data;
+  setupLock(boardData.pinHash || '');
+  $('foot').textContent = '最近同步：' + (boardData.updatedAt || '') + ' · 苹果真·实况 + 小米/vivo 原生动态照片';
+  render();
+}
+
+try {
+  if (window.__BOARD_DATA__ && window.__BOARD_DATA__.notes) {
+    boot(window.__BOARD_DATA__);
+  } else {
+    fetch('./data.json?t=' + Date.now()).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(boot).catch(function(err){
+      $('list').innerHTML = '<div class="box" style="text-align:center;color:#c42b57;padding:30px">数据加载失败：' + esc(err && err.message || err) + '</div>';
+    });
+  }
+} catch (err) {
+  $('list').innerHTML = '<div class="box" style="text-align:center;color:#c42b57;padding:30px">页面初始化异常：' + esc(err && err.message || err) + '</div>';
+}
+})();
+</script>
+</body>
+</html>
