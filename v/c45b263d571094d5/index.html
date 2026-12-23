@@ -91,6 +91,8 @@ article{padding:13px;scroll-margin-top:65px}
 #content{padding:13px 3px 2px;touch-action:pan-y pinch-zoom}
 .meta{font-size:13px;color:var(--quiet);flex-wrap:wrap}
 #imageQuality{margin-left:auto;font-size:13px;padding:5px 7px;border-radius:8px;color:#137658;background:#e7f8f1;font-weight:600;white-space:nowrap}
+#deliveryBar{margin:2px 0 9px;color:var(--quiet);font-size:13px}
+#deliveryRoute{min-height:34px;padding:4px 7px;font-weight:600;font-size:14px;color:#513bd0;flex:none;border-radius:9px}
 #gallery.previews img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #zoomHint{text-align:center}
 #localMarks{margin-top:12px;text-align:center;font-size:12px;line-height:1.6}
@@ -275,6 +277,14 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
             <div class="row meta">
               <span id="status"></span><span id="schedule"></span>
               <span id="imageQuality" hidden>原图发送</span>
+            </div>
+            <div id="deliveryBar" class="row spread" hidden>
+              <span id="deliveryStatus" role="status"></span>
+              <select id="deliveryRoute" aria-label="小红书原图下载线路">
+                <option value="auto">自动选线</option>
+                <option value="pages">线路 1</option>
+                <option value="raw">线路 2</option>
+              </select>
             </div>
             <h1 id="title"></h1>
             <p id="body"></p>
@@ -537,6 +547,112 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
         }
       };
     })();
+window.VirtualBridge.originalRoutes={"id":"c45b263d571094d5","ref":"a59456e7c73ee0b784537cc8701edaee5e968dfe","sample":"01-1.jpg","count":262144,"digest":"024c5778820348a991e966cd573db71a4bdf623ebb0df387e3a367da0f433927","sizes":{"01-1.jpg":2540709,"01-2.jpg":5049989,"01-3.jpg":5207270,"01-4.jpg":5030742,"02-1.jpg":2912407,"02-2.jpg":4714795,"02-3.jpg":5153650,"02-4.jpg":4529004,"03-1.jpg":2660679,"03-2.jpg":4362949,"03-3.jpg":4241264,"03-4.jpg":4753517,"04-1.jpg":2124040,"04-2.jpg":4731185,"04-3.jpg":4109533,"04-4.jpg":5168026,"05-1.jpg":2773606,"05-2.jpg":5466396,"05-3.jpg":5130953,"05-4.jpg":4605652,"06-1.jpg":2643457,"06-2.jpg":5099032,"06-3.jpg":4997623,"06-4.jpg":5209711,"07-1.jpg":2502948,"07-2.jpg":4284747,"07-3.jpg":5152287,"07-4.jpg":4619098,"08-1.jpg":2542579,"08-2.jpg":5084467,"08-3.jpg":4971805,"08-4.jpg":5271903,"09-1.jpg":2502557,"09-2.jpg":5003872,"09-3.jpg":5984101,"09-4.jpg":4480306,"10-1.jpg":2216627,"10-2.jpg":4596250,"10-3.jpg":4946256,"10-4.jpg":5064518}};
+// Included only in a reviewed public export with a pinned, byte-verified GitHub tree.
+// The editor receives remote JPEG URLs. Browser image caches are not required.
+(() => {
+  'use strict';
+  const bridge = window.VirtualBridge;
+  const spec = bridge.originalRoutes;
+  if (!spec || location.origin !== 'https://lzh11dm-lang.github.io' ||
+      !/^[0-9a-f]{40}$/.test(spec.ref) || !/^[0-9a-f]{16}$/.test(spec.id)) return;
+  const pages = location.origin + '/xhs-board/v/' + spec.id + '/';
+  if (new URL('.',location.href).href !== pages) return;
+  const raw = 'https://raw.githubusercontent.com/lzh11dm-lang/xhs-board/' + spec.ref + '/v/' + spec.id + '/';
+  const select = document.getElementById('deliveryRoute');
+  const status = document.getElementById('deliveryStatus');
+  const line = {pages:'线路 1',raw:'线路 2'};
+  let active, chosen = 'pages', pending = false, started = false, rejected = false;
+  let controller, timer;
+  function filenames(n) {
+    const files = n.images.map(src => src.slice(pages.length));
+    return files.every((f,i) => n.images[i] === pages + f && /^[0-9]+-[0-9]+\.jpg$/.test(f)
+      && Number.isSafeInteger(spec.sizes[f])) ? files : null;
+  }
+  function current() {
+    const mode = select.value === 'auto' ? chosen : select.value;
+    return mode === 'raw' && !rejected ? 'raw' : 'pages';
+  }
+  function update() {
+    if (!active) return;
+    const size = active.reduce((bytes,file) => bytes + spec.sizes[file],0);
+    const label = select.value === 'auto' && pending ? '正在选线' : line[current()];
+    status.textContent = active.length + ' 张 · ' + (size/1e6).toFixed(1) + ' MB · ' + label;
+  }
+  async function probe(base, signal) {
+    const t0 = performance.now();
+    const r = await fetch(base + spec.sample, {
+      headers:{Range:'bytes=0-' + (spec.count - 1)}, signal,
+      credentials:'omit', referrerPolicy:'no-referrer', redirect:'error', cache:'no-store'
+    });
+    const first = performance.now();
+    if (r.status !== 206 || !/^image\/jpeg\b/i.test(r.headers.get('Content-Type') || '') ||
+        (r.headers.has('Content-Length') && Number(r.headers.get('Content-Length')) !== spec.count)) {
+      r.body?.cancel().catch(() => {});
+      return null;
+    }
+    const buf = await r.arrayBuffer();
+    const end = performance.now();
+    if (buf.byteLength !== spec.count) return null;
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',buf));
+    if (Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('') !== spec.digest) return null;
+    // Weight sustained transfer more than connection setup for multi-megabyte originals.
+    return Math.max(1,first-t0 + 6*(end-first));
+  }
+  async function measure() {
+    started = true;
+    if (!window.AbortController || !window.crypto?.subtle || navigator.connection?.saveData) return;
+    pending = true;
+    update();
+    const batch = new AbortController();
+    controller = batch;
+    const timeout = setTimeout(() => batch.abort(), 6000);
+    const [a,b] = await Promise.all([pages,raw].map(base => probe(base,batch.signal).catch(()=>null)));
+    clearTimeout(timeout);
+    if (controller !== batch) return;
+    controller = null;
+    pending = false;
+    // Prefer the known route when the difference is small or the check is inconclusive.
+    chosen = b !== null && (a === null || b < a * .9) ? 'raw' : 'pages';
+    rejected = b === null && a !== null;
+    if (rejected && select.value === 'raw') select.value = 'auto';
+    select.querySelector('[value="raw"]').disabled = rejected;
+    update();
+  }
+  function schedule() {
+    if (started || timer || document.hidden || select.value !== 'auto') return;
+    timer = setTimeout(() => {
+      timer = null;
+      if (!document.hidden && select.value === 'auto') measure();
+    },160);
+  }
+  select.onchange = () => { update(); schedule(); };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearTimeout(timer);
+      timer = null;
+      if (controller) {
+        controller.abort();
+        controller = null;
+        pending = started = false;
+      }
+    } else if (active) schedule();
+  });
+  bridge.delivery = {
+    start(note) {
+      active = filenames(note);
+      document.getElementById('deliveryBar').hidden = !active;
+      if (!active) return;
+      update();
+      schedule();
+    },
+    urlsFor(note) {
+      const files = filenames(note);
+      return current()==='raw' && files ? files.map(f=>raw+f) : note.images;
+    }
+  };
+})();
+
 (() => {
   'use strict';
   const api = window.VirtualBridge, editor = window.LiveDeskEditor;
@@ -746,7 +862,7 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
   });
   let touch;
   $('content').addEventListener('touchstart', e => {
-    touch = e.touches.length === 1 && !e.target.closest('button,#actions') ? e.touches[0] : null;
+    touch = e.touches.length === 1 && !e.target.closest('button,select,#actions') ? e.touches[0] : null;
   },{passive:true});
   $('content').addEventListener('touchend', e => {
     const start = touch;
@@ -817,6 +933,8 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
       Array.isArray(note.screen) && note.screen.length === note.images.length && note.screen.every(validImage)
       && note.small?.length === note.images.length && note.small.every(v => v.startsWith('data:image/webp;base64,'));
     $('imageQuality').hidden = !fast;
+    hide('deliveryBar', !fast || !api.delivery);
+    if (fast && api.delivery) api.delivery.start(note);
     $('gallery').classList.toggle('previews',!!fast);
     for (const [i, src] of note.images.entries()) {
       const frame = el('figure'), button = el('button'), img = el('img'), small = el('img');
@@ -931,7 +1049,8 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
     if (device === 'embedded') return set('launchInfo','请在手机自带浏览器中打开私密链接后重试。');
     if (device === 'desktop') return set('launchInfo','请在手机上打开链接，才能跳转至小红书。');
     try {
-      const images = note.images;
+      // Never wait in this click handler. The alternate protocol always uses Pages.
+      const images = !alternate && fast && api.delivery ? api.delivery.urlsFor(note) : note.images;
       const draft = {title:note.title,text:textOf(note),images,stills:images,pairs:[]};
       const a = document.createElement('a');
       a.href = alternate ? editor.shareLink(draft,device) : editor.composeLink(draft,'still');
