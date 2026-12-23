@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f6f6fb">
+  <meta name="format-detection" content="telephone=no">
+  <title>映动 · 虚拟业务</title>
+  <link rel="icon" href="data:,">
+  <style>
+:root{--ink:#242137;--quiet:#706d83;--line:#e6e4f0;--lilac:#f0edff;--purple:#5e46df;--bg:#f6f6fb;--pad:16px;--safe:env(safe-area-inset-bottom,0px);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p,form{margin:0}
+body{padding-bottom:calc(26px + var(--safe));overflow-wrap:anywhere}
+.wrap{width:min(100% - 2 * var(--pad),940px);margin:auto}
+button,select,input{font:inherit;color:inherit;border-radius:12px;min-width:0;min-height:42px;cursor:pointer;background:white;border:1px solid var(--line);padding:8px 13px}
+button{font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):active{transform:translateY(1px);filter:brightness(.96)}
+:focus-visible,nav label:focus-within{outline:3px solid #afa2fb;outline-offset:2px}
+input{cursor:text;font-size:16px;padding:12px;width:100%}
+input::placeholder{color:#918da1}
+.row{display:flex;align-items:center;gap:8px;min-width:0}
+.spread{justify-content:space-between}
+.line{width:19px;height:19px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9;fill:none;flex:none}
+.plain,.soft,.primary{border:0}
+.plain{display:inline-flex;align-items:center;justify-content:center;background:transparent;font-size:14px;padding:7px;color:#514d65}
+.primary,.soft{justify-content:center;min-height:46px}
+.primary{background:var(--purple);color:white;letter-spacing:.035em;box-shadow:0 4px 10px #5e46df1c;font-size:16px}
+.soft{background:var(--lilac);color:#5039b6}
+h1{font-size:21px;line-height:1.4}
+h2{font-size:18px}
+.fine,.error,#launchInfo{font-size:13px;color:var(--quiet)}
+.error{color:#ac3a2d}
+header{background:#fff;border-bottom:1px solid var(--line);padding:calc(9px + env(safe-area-inset-top,0px)) 0 9px}
+header .wrap{min-height:41px}
+.brand{font-size:19px;font-weight:750;white-space:nowrap}
+.brand span{font-size:14px;font-weight:500;color:var(--quiet);padding-left:10px;border-left:1px solid var(--line)}
+#tools{gap:0;white-space:nowrap}
+#refresh{width:42px}
+#loading{text-align:center;padding:30vh 0;color:var(--quiet)}
+.spinner{width:17px;height:17px;display:inline-block;vertical-align:-3px;border:2px solid #e1dafd;border-top-color:var(--purple);border-radius:50%;animation:spin .9s linear infinite;margin-right:9px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#welcome,.empty,article,dialog{background:white;box-shadow:0 6px 24px #271b6406;border:1px solid var(--line);border-radius:21px}
+#welcome,.empty{max-width:448px;margin:clamp(18px,6vh,70px) auto;padding:clamp(18px,5vw,30px)}
+.intro{text-align:center}
+.illustration{display:block;width:min(89%,290px);height:clamp(94px,19vh,148px);margin:0 auto 10px}
+.intro h1{font-size:25px}
+.intro p,.empty p{font-size:14px;margin:8px auto 22px;max-width:305px;color:var(--quiet)}
+#pairForm{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:19px}
+#pairForm label{font-size:14px;font-weight:650}
+#pairForm .fine, .empty{text-align:center}
+#connect{margin-top:5px}
+.empty button{margin:5px}
+#demoNote{background:#ede9ff;color:#4b39ac;padding:9px 12px;margin:14px auto 0;border-radius:12px;font-size:13px}
+.rail{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px auto 12px}
+#accountChoice{padding:5px 9px 5px 6px;min-height:44px;max-width:70%;font-size:16px}
+#accountChoice:disabled{opacity:1;background:transparent;border-color:transparent;padding-left:0}
+#accountChoice:disabled svg{display:none}
+#accountName,.account b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{border-radius:10px;display:grid;place-items:center;background:var(--lilac);color:var(--purple);font-weight:700;width:32px;height:32px;flex:none}
+#progress{color:var(--quiet);font-size:13px;text-align:right;min-width:76px;white-space:nowrap}
+.track{display:block;background:#e6e3f4;height:4px;border-radius:5px;margin-top:5px}
+#percent{display:block;height:100%;background:#856bf2;border-radius:inherit}
+#filters{gap:3px;padding:4px;background:#ebeaf4;border-radius:13px;max-width:440px}
+#filters button{flex:1;background:transparent;color:var(--quiet);border:0;min-height:35px;font-size:14px;border-radius:10px;white-space:nowrap;padding:6px 3px}
+#filters button[aria-pressed=true]{background:#fff;color:#523cc1;box-shadow:0 1px 4px #3c2b7a14}
+#filters span{font-size:12px;font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;background:var(--bg);z-index:2;padding:10px 0}
+nav button.row{gap:3px;font-size:14px}
+nav button .line,nav label .line{width:16px}
+nav label{position:relative;min-height:42px;font-size:15px;gap:4px!important;font-variant-numeric:tabular-nums}
+nav select{position:absolute;inset:0;width:100%;height:100%;font-size:16px;opacity:0}
+article{padding:13px;scroll-margin-top:65px}
+#gallery,#content{min-width:0}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:#f4f3fa}
+#photos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;height:clamp(220px,39vh,410px);height:clamp(220px,39svh,410px)}
+#photos,#photosNav{scrollbar-width:none}
+#photos::-webkit-scrollbar,#photosNav::-webkit-scrollbar{display:none}
+#photos figure{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;grid-template:100% / 100%;color:var(--quiet);font-size:14px}
+#photos img{height:100%;width:100%;object-fit:contain;cursor:zoom-in}
+#zoom,#photoNumber{position:absolute;bottom:10px;background:#18142ca6;color:white;border:1px solid #ffffff33;font-size:12px;border-radius:30px}
+#zoom{right:10px;display:grid;place-items:center;min-height:36px;width:36px;padding:0}
+#photoNumber{left:10px;padding:4px 10px;pointer-events:none}
+#photosNav{gap:8px;margin-top:10px;overflow:auto}
+#photosNav button{padding:2px;background:transparent;border-radius:10px;border:2px solid transparent;min-height:0;flex:none}
+#photosNav img{display:block;width:43px;height:49px;border-radius:6px;object-fit:cover;background:#efedf7}
+#photosNav [aria-pressed=true]{border-color:var(--purple)}
+#content{padding:13px 3px 2px;touch-action:pan-y pinch-zoom}
+.meta{font-size:13px;color:var(--quiet);flex-wrap:wrap}
+#status{color:#5941c8;background:var(--lilac);font-weight:600;border-radius:7px;padding:3px 9px}
+#status.done{color:#126d53;background:#e6f6ef}
+#title{margin:9px 0}
+#body,#tags{font-size:16px;line-height:1.76;white-space:pre-wrap}
+#tags{font-size:15px;color:#445f9c;margin-top:12px}
+.copy{margin-top:14px}
+.copy button{flex:1;font-size:14px;white-space:nowrap;font-weight:550;padding-inline:5px;min-height:41px;background:#f5f4fa;color:#494560}
+#actions{border-top:1px solid var(--line);margin-top:18px;padding-top:12px;display:grid;gap:9px}
+#actions>.row>button{flex:1}
+#checkAccount{text-align:center;font-size:13px;color:var(--quiet)}
+#checkAccount b{color:#4e3abe}
+#launchInfo{color:#754816;background:#fff6e9;border-radius:10px;padding:9px 11px}
+#actions #mark{flex:2;font-size:14px;white-space:nowrap}
+#fallback{color:#5741bd;white-space:nowrap}
+#openEditor{min-height:49px}
+dialog{color:inherit;padding:19px;max-height:86vh;max-height:86dvh;width:min(426px,93vw)}
+dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
+.close{min-width:40px;font-size:25px;padding:0}
+#accountSearch{margin:11px 0}
+#accountList{max-height:46vh;overflow:auto;overscroll-behavior:contain}
+#accountsDialog .fine{margin-top:14px}
+.account{border:0;background:white;width:100%;padding:9px;text-align:left;min-height:56px}
+.account span:last-child{color:var(--quiet);font-size:13px;white-space:nowrap;margin-left:auto}
+.account[aria-pressed=true]{background:#f4f2ff;color:var(--purple)}
+.account[aria-pressed=true] .avatar{background:var(--purple);color:white}
+#zoomDialog{padding:5px 12px;background:#141326;color:white;width:min(800px,100%);max-width:100%;max-height:100dvh;border:none;font-size:13px}
+#zoomDialog .plain{color:white}
+#zoomDialog::backdrop{background:#141326}
+#fullImage{display:block;width:100%;height:calc(100vh - 140px);height:calc(100dvh - 140px);object-fit:contain}
+#toast{position:fixed;z-index:6;bottom:calc(22px + var(--safe));left:50%;transform:translateX(-50%);background:#27223df2;color:white;padding:11px 19px;border-radius:14px;max-width:min(90%,450px);width:max-content;font-size:14px;text-align:center;pointer-events:none}
+@media(max-width:759px){
+  article{display:flex;flex-direction:column}
+  #content{display:contents}
+  #title{order:-1;font-size:19px;margin:0 1px 11px}
+  .meta{margin:12px 0 7px}
+  #photos{height:clamp(206px,34vh,370px);height:clamp(206px,34svh,370px)}
+  #reader{padding-bottom:calc(155px + var(--safe))}
+  #actions{position:fixed;bottom:0;left:0;right:0;z-index:3;background:white;box-shadow:0 -6px 20px #25165508;margin:0;padding:9px var(--pad) calc(8px + var(--safe));gap:6px}
+  #actions #mark,#actions #fallback{min-height:40px}
+  #checkAccount{max-height:62px;overflow:auto}
+  #launchInfo{max-height:64px;overflow:auto}
+  #toast{top:15px;bottom:auto}
+  body:has(#launchInfo:not([hidden])) #reader{padding-bottom:calc(240px + var(--safe))}
+}
+@media(min-width:760px){
+  header{padding-block:13px}
+  .rail{margin:22px auto 14px}
+  nav{padding-block:14px}
+  nav button.row{min-width:115px;justify-content:center}
+  article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:25px;padding:23px;align-items:start}
+  #content{padding:0;display:flex;flex-direction:column;min-height:100%}
+  #photos{height:clamp(360px,55vh,520px)}
+  #gallery{position:sticky;top:87px}
+  .copy{margin-top:auto;padding-top:20px}
+  #title{font-size:23px}
+  #progress{width:126px}
+}
+@media(max-width:360px){
+  :root{--pad:10px}
+  .brand{gap:5px;font-size:17px}
+  .brand span{padding-left:6px;font-size:13px}
+  nav button.row{padding-inline:8px}
+  nav label,#filters button{font-size:13px}
+  #tools .plain{padding-inline:3px;font-size:13px}
+}
+@media(max-height:520px){
+  #actions{position:static;padding-inline:0}
+  #gallery{position:relative;top:auto}
+  nav{position:static}
+  #reader{padding-bottom:0!important}
+}
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap row spread">
+      <div class="brand row">
+        <svg width="33" height="33" viewBox="0 0 40 40" aria-hidden="true">
+          <defs><linearGradient id="logo" x2="1" y2="1"><stop stop-color="#9678ff"/><stop offset="1" stop-color="#503cf2"/></linearGradient></defs>
+          <rect width="40" height="40" rx="12" fill="url(#logo)"/>
+          <circle cx="20" cy="20" r="12" fill="none" stroke="white" stroke-width="2.2" stroke-dasharray="59 18" stroke-linecap="round"/>
+          <path fill="white" d="M17 13 27 20 17 27Z"/><circle cx="29" cy="10" r="3" fill="#e6ff9d"/>
+        </svg>
+        映动<span>虚拟业务</span>
+      </div>
+      <div class="row" id="tools" hidden>
+        <button id="refresh" class="plain" aria-label="刷新笔记" title="刷新笔记">
+          <svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M20 4v6h-6m6-1a8.5 8.5 0 1 0 .2 5"/></svg>
+        </button>
+        <button id="changeLink" class="plain">切换链接</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="loading" role="status"><span class="spinner"></span>正在读取笔记…</section>
+    <section id="welcome" hidden>
+      <div class="intro">
+        <svg viewBox="0 0 290 148" class="illustration" aria-hidden="true">
+          <defs>
+            <linearGradient id="lilac" x2="1" y2=".6"><stop stop-color="#e5dfff"/><stop offset="1" stop-color="#f2efff"/></linearGradient>
+            <linearGradient id="ink" x2=".65" y2="1"><stop stop-color="#9880ff"/><stop offset="1" stop-color="#5038db"/></linearGradient>
+          </defs>
+          <ellipse cx="149" cy="132" rx="98" ry="6" fill="#34217c" opacity=".07"/>
+          <g transform="rotate(-13 108 70)">
+            <rect x="66" y="26" width="82" height="102" rx="10" fill="#c0b2ff"/>
+            <rect x="72" y="20" width="82" height="101" rx="10" fill="white" stroke="#d5caff"/>
+            <rect x="80" y="28" width="66" height="64" rx="5" fill="url(#lilac)"/>
+            <circle cx="128" cy="43" r="7" fill="white"/>
+            <path d="M80 86 98 62l14 15 11-10 23 21q0 4-4 4H84q-4 0-4-6" fill="#b6a3ff"/>
+            <path d="M83 101h49m-49 10h36" stroke="#d4ceef" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g transform="rotate(7 175 75)">
+            <rect x="128" y="10" width="86" height="120" rx="15" fill="url(#ink)"/>
+            <rect x="132" y="12" width="82" height="115" rx="13" fill="white" stroke="#755bea" stroke-width="2"/>
+            <rect x="141" y="22" width="64" height="55" rx="6" fill="url(#ink)"/>
+            <path d="m163 49 7 7 14-15" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M143 87h53m-53 9h38" stroke="#d4ceef" stroke-width="4" stroke-linecap="round"/>
+            <rect x="141" y="105" width="64" height="13" rx="6.5" fill="#e8e3ff"/>
+          </g>
+          <path d="m48 65 3 8 8 3-8 3-3 8-3-8-8-3 8-3zm187-34 3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#9479fa"/>
+          <circle cx="239" cy="103" r="5" fill="#acde67"/><circle cx="76" cy="16" r="3" fill="#baadfa"/>
+        </svg>
+        <h1>手机取稿</h1>
+        <p>在电脑工作台打开「手机链接」，用手机扫码，或将私密链接粘贴到下方。</p>
+      </div>
+      <form id="pairForm" autocomplete="off">
+        <label for="pairInput">总入口或单账号链接</label>
+        <input id="pairInput" type="password" placeholder="粘贴私密链接" required autocomplete="off" autocapitalize="off" spellcheck="false">
+        <p id="pairError" class="error" role="alert" hidden></p>
+        <button id="connect" class="primary" type="submit">连接工作台</button>
+        <button id="demo" class="soft" type="button">先体验示例笔记</button>
+        <p class="fine">请用手机自带浏览器打开，私密链接请勿转发。</p>
+      </form>
+    </section>
+    <section id="failed" class="empty" hidden>
+      <h2>暂时无法读取笔记</h2>
+      <p id="errorInfo" role="alert"></p>
+      <button id="retry" class="primary">重新连接</button>
+      <button id="replaceLink" class="soft">换一个链接</button>
+    </section>
+    <section id="desk" hidden>
+      <p id="demoNote" hidden>示例模式 · 仅供预览，不会打开小红书或更改实际发布状态。</p>
+      <div class="rail">
+        <button id="accountChoice" class="row" aria-haspopup="dialog">
+          <span class="avatar" id="initial"></span>
+          <b id="accountName"></b>
+          <svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="progress">
+          <span id="summary"></span>
+          <span class="track"><i id="percent"></i></span>
+        </div>
+      </div>
+      <div id="filters" class="row" role="group" aria-label="按发布状态筛选">
+        <button data-filter="todo">待发布 <span></span></button>
+        <button data-filter="done">已发布 <span></span></button>
+        <button data-filter="all">全部 <span></span></button>
+      </div>
+      <div id="empty" class="empty" hidden>
+        <h2 id="emptyHeading"></h2><p id="emptyHint"></p>
+        <button id="showAll" class="soft">查看全部笔记</button>
+      </div>
+      <div id="reader" hidden>
+        <nav class="row spread" aria-label="翻篇">
+          <button id="prev" class="row"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>上一篇</button>
+          <label class="row"><strong id="position" aria-live="polite"></strong><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="jump" aria-label="跳到指定笔记"></select></label>
+          <button id="next" class="row">下一篇<svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </nav>
+        <article>
+          <section id="gallery" aria-label="笔记图片">
+            <div class="stage">
+              <div id="photos" aria-label="左右滑动切换图片"></div>
+              <span id="photoNumber"></span>
+              <button id="zoom" aria-label="放大图片"><svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="M9 4H4v5m11 11h5v-5M4 15v5h5m11-11V4h-5"/></svg></button>
+            </div>
+            <div id="photosNav" class="row" role="group" aria-label="切换图片"></div>
+          </section>
+          <section id="content">
+            <div class="row meta"><span id="status"></span><span id="schedule"></span></div>
+            <h1 id="title"></h1>
+            <p id="body"></p>
+            <p id="tags"></p>
+            <div class="row copy">
+              <button class="soft" id="copyTitle">复制标题</button>
+              <button class="soft" id="copyText">复制正文和话题</button>
+            </div>
+            <div id="actions">
+              <p id="checkAccount"></p>
+              <p id="launchInfo" aria-live="polite" hidden></p>
+              <button id="openEditor" class="primary row">
+                <svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="m3 11 17-7-6 17-3-7-8-3ZM11 14l9-10"/></svg>带图文去小红书
+              </button>
+              <div class="row">
+                <button id="mark" class="soft">标记已发并下一篇</button>
+                <button id="fallback" class="plain">备用打开</button>
+              </div>
+            </div>
+          </section>
+        </article>
+      </div>
+    </section>
+  </main>
+  <dialog id="accountsDialog" aria-labelledby="accountsTitle">
+    <div class="row spread"><h2 id="accountsTitle">选择发布账号</h2><button class="plain close" aria-label="关闭">×</button></div>
+    <input type="search" id="accountSearch" placeholder="搜索账号" aria-label="搜索账号" autocomplete="off">
+    <div id="accountList"></div>
+    <p class="fine">切换这里的账号后，请在小红书里切到相同账号。</p>
+  </dialog>
+  <dialog id="zoomDialog" aria-label="图片原图">
+    <div class="row spread"><span id="zoomNumber"></span><button class="plain close" aria-label="关闭">×</button></div>
+    <img id="fullImage" alt="放大图片，可长按保存">
+    <div class="row spread"><button class="plain" id="prevImage">上一张</button><span>长按图片保存</span><button class="plain" id="nextImage">下一张</button></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>请在浏览器中开启 JavaScript 后重新打开。</noscript>
+  <script>
+/* Shared by the expiring receiver and the exported mobile board.
+   App links are version-dependent. Opening an editor never confirms a post. */
+(function (root) {
+  'use strict';
+
+  function platform(nav) {
+    var ua = nav.userAgent || '';
+    if (/MicroMessenger|wxwork|WeCom|\bQQ\/|Weibo|DingTalk|Lark|Feishu|AlipayClient|Aweme/i.test(ua)) return 'embedded';
+    if (/iPhone|iPod|iPad/i.test(ua) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1)) return 'ios';
+    if (/HarmonyOS|OpenHarmony|ArkWeb|HMOS|Harmony\/|huawei_hm/i.test(ua)) return 'harmony';
+    return /Android|\bAdr\b/i.test(ua) ? 'android' : 'desktop';
+  }
+
+  function prepare(note, page) {
+    var site = new URL(page);
+    if (site.protocol !== 'https:') throw Error('带图打开需要 HTTPS。请用公网接收码，或使用下方手动存图。');
+    var board = Array.isArray(note.images);
+    var items = board ? note.images : note.media;
+    if (!items || !items.length) throw Error('这篇还没有可带入的图片或视频。');
+    if (items.length > 18) throw Error('图片超过 18 张，请先拆分笔记。');
+    var base = site.origin + site.pathname.replace(/(?:\/(?:index|editor)\.html)?\/*$/i, '') + '/';
+    // Never give the app a batch URL: /m/<token> can also mark drafts as sent.
+    function file(name, video) {
+      var src;
+      if (board) {
+        if (!/^\.\/[\w-]+\.(?:jpe?g|mp4|mov)$/i.test(name)) throw Error('素材地址无效，请重新同步文案板。');
+        src = new URL(name, base).href;
+      } else {
+        var alias = (note.editorFiles || {})[name];
+        if (!/^\/e\/[0-9a-f]{32}\.[a-z0-9]+$/i.test(alias)) throw Error('缺少单张素材链接。请重启工作台并重新生成接收码。');
+        src = site.origin + alias;
+      }
+      if (!(video ? /\.(mp4|mov)$/i : /\.(jpe?g|webp|png)$/i).test(src)) throw Error('素材格式不支持，请手动导入。');
+      return src;
+    }
+    var draft = {
+      title: note.title || '',
+      text: [note.body, note.tags].filter(Boolean).join('\n\n'),
+      images: [], stills: [], pairs: []
+    };
+    function photo(name, live, mp4, mov) {
+      var url = file(name);
+      draft.images.push(url);
+      if (!live) {
+        draft.stills.push(url);
+        return;
+      }
+      // A lone JPEG would silently lose the motion. Validate the pairing before
+      // replacing temporary filenames with individual, opaque download URLs.
+      var stem = name.replace(/\.jpe?g$/i, '');
+      if (board) mov = stem + '.MOV';
+      if (mp4 !== stem + '.mp4' || mov !== stem + '.MOV') {
+        throw Error('第 ' + draft.images.length + ' 张实况缺少配对视频，请重新同步。');
+      }
+      var clip = file(mp4, true), original = file(mov, true);
+      if (!/\.mp4$/i.test(clip) || !/\.mov$/i.test(original)) throw Error('实况视频格式不匹配，请重新同步。');
+      draft.pairs.push({url: url, clip: clip, original: original});
+    }
+    items.forEach(function (item) {
+      if (board) {
+        photo(item.src, item.wasLive, item.mp4);
+      } else if (item.kind === 'video') {
+        if (items.length !== 1) throw Error('视频需单独成篇，请检查素材。');
+        draft.video = file(item.url, true);
+        if (note.poster) draft.cover = file(note.poster);
+      } else if (item.kind === 'image') {
+        photo(item.url);
+      } else if (item.kind === 'live') {
+        photo(item.jpg, true, item.mp4, item.mov);
+      } else throw Error('无法识别素材，请手动导入。');
+    });
+    return draft;
+  }
+
+  function asTopics(text) {
+    // Keep existing topic tokens intact and leave URL fragments untouched.
+    return text.replace(/(^|\s)#([^\s#\[\]【】()（）{}<>《》.,，。!！?？:：;；、\/"“”‘’@\$%&*=+]+)(\[话题\]#|#)?/g,
+      function (_, lead, topic) { return lead + '#' + topic + '[话题]#'; });
+  }
+
+  function composeLink(draft, mode) {
+    var text = asTopics(draft.text);
+    var page = draft.video ? 'video_publish' : 'photo_publish';
+    var attach = {
+      note_title: draft.title, note_text: text, note_text_v2: {content: text},
+      now_edit_info: {tti_open_keyboard: false}
+    };
+    if (draft.video) {
+      attach.video_resources = {video_url: draft.video};
+      if (draft.cover) attach.video_resources.cover_url = draft.cover;
+    } else if (draft.pairs.length && mode !== 'still' && mode !== 'cover') {
+      // Experimental on Safari: the client may not support the mini-tool
+      // resource format with HTTPS URLs. Never repeat Live faces as stills.
+      if (mode !== 'mov') page = 'slides_edit';
+      if (draft.stills.length) {
+        attach.image_resources = draft.stills.map(function (url) { return {url: url}; });
+      }
+      attach.live_photo_resources = draft.pairs.map(function (pair) {
+        return {url: pair.url, video_url: mode === 'mov' ? pair.original : pair.clip};
+      });
+    } else {
+      attach.images = mode === 'cover' ? draft.stills : draft.images;
+      attach.image_resources = attach.images.map(function (url) {
+        return {url: url, image_url: url, imageUrl: url, uri: url};
+      });
+    }
+    function field(data) { return encodeURIComponent(JSON.stringify(data)); }
+    var source = {type: 'system_album_other', externalSource: 'livedesk', extraInfo: {subType: 'external_app'}};
+    return 'xhsdiscover://post_new_note?attach=' + field(attach) +
+      '&page=' + field({page_type: page}) +
+      '&source=' + field(source);
+  }
+
+  function shareLink(draft, device) {
+    function media(url) { return {url: url, uri: null}; }
+    var note = {title: {value: draft.title}, content: {value: draft.text}};
+    if (draft.video) {
+      note.video_info = {video: media(draft.video)};
+      if (draft.cover) note.video_info.cover = media(draft.cover);
+    } else note.image_info = draft.images.map(media);
+    var payload = {
+      share_type: 'note', note_info: note, sdk_version: device === 'harmony' ? '1.0.4' : '1.0.0',
+      third_app_package: 'system_album_other', third_app_version: '1.0.0',
+      share_session_id: root.crypto && root.crypto.randomUUID ? root.crypto.randomUUID() : 'livedesk_' + Date.now(),
+      did: '', start_share_timestamp: Date.now(), fromJsSdk: false
+    };
+    var bytes = new TextEncoder().encode(JSON.stringify(payload));
+    var binary = '';
+    for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return 'xhsdiscover://share_sdk?data=' + encodeURIComponent(btoa(binary));
+  }
+
+  function bind(panel, note, footer, cover) {
+    var open = panel.querySelector('[data-editor-open]');
+    var status = panel.querySelector('[data-editor-status]');
+    var retry = panel.querySelector('[data-editor-retry]');
+    var device = platform(navigator);
+    var draft;
+    retry.hidden = true;
+    open.hidden = true;
+    if (cover) cover.hidden = true;
+    if (footer) footer.hidden = true;
+    try {
+      if (device === 'embedded') throw Error('请从右上角菜单选择在系统浏览器打开，再带图文去小红书。');
+      if (device === 'desktop') throw Error('请用手机浏览器打开此页，即可尝试带图文去小红书。');
+      draft = prepare(note, location.href);
+    } catch (e) {
+      status.textContent = e.message;
+      return;
+    }
+    var count = draft.pairs.length, iosLive = device === 'ios' && count > 0;
+    var summary = draft.video ? '1 个视频' : draft.images.length + ' 张图片';
+    var firstCover = draft.stills.length === 1 && draft.stills[0] === draft.images[0];
+    if (count) summary = (draft.stills.length ? draft.stills.length + (firstCover ? ' 张静态封面' : ' 张静图') + ' + ' : '') + count + ' 张实况';
+    var check = '请检查' + (firstCover ? '第 2 张起' : '实况图') + '能否播放、图序是否正确。缺图或不动时先别发布。';
+    var stillHint = '此按钮只带静图。需要动态请先存入相册，再在小红书中选择实况。';
+    open.textContent = iosLive ? '带实况和文案去小红书' : count ? '带静图和文案去小红书' : '打开小红书编辑器';
+    status.textContent = summary + ' · ' + (iosLive ? '试用中，' + check : count ? stillHint : '尝试带入标题、正文和话题，由你确认发布。');
+    open.hidden = false;
+    if (cover && iosLive && firstCover) {
+      cover.hidden = false;
+      cover.onclick = function () { launch('cover'); };
+    }
+    if (footer) {
+      footer.hidden = false;
+      footer.textContent = iosLive ? '试传实况' : count ? '带静图去小红书' : '去小红书编辑';
+    }
+    function launch(mode) {
+      if (note.expires && Date.now() >= note.expires * 1000) {
+        status.textContent = '接收码已失效，请重新生成。';
+        return;
+      }
+      try {
+        var alternate = mode === 'retry';
+        var useCompose = iosLive || (device === 'ios') !== alternate;
+        var format = iosLive ? (alternate ? 'mov' : mode) : 'still';
+        var href = useCompose ? composeLink(draft, format) : shareLink(draft, device);
+        retry.hidden = false;
+        retry.textContent = alternate ? '重试默认方式' : iosLive ? '改用原始 MOV 重试实况' : '换一种打开方式';
+        retry.onclick = function () { launch(alternate ? 'default' : 'retry'); };
+        status.textContent = mode === 'cover' ? '只带首图和文案。请在小红书点「+」，按顺序补选相册中的 ' + count + ' 张实况。'
+          : iosLive ? summary + ' · ' + check + ' 若无法识别，请从相册添加。'
+          : count ? stillHint : '请核对素材、文案和当前账号。未跳转或内容不全，可换一种方式重试。';
+        // Keep the OS gesture. Do not fetch, navigate through an external gateway,
+        // or set the published flag merely because the page lost focus.
+        if (device === 'ios') {
+          var a = document.createElement('a');
+          a.href = href;
+          a.rel = 'noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } else location.href = href;
+      } catch (e) {
+        status.textContent = '浏览器未能唤起编辑器，请用系统浏览器或手动存图。';
+      }
+    }
+    open.onclick = function () { launch('default'); };
+    if (footer) footer.onclick = function () { panel.scrollIntoView({block:'center'}); launch('default'); };
+  }
+  root.LiveDeskEditor = {bind:bind, prepare:prepare, platform:platform, composeLink:composeLink, shareLink:shareLink};
+})(typeof window === 'undefined' ? globalThis : window);
+
+/* Only a session-scoped pairing link connects this static page to one desk.
+   Neither the board secret nor its scope is included in editor links. */
+(() => {
+  'use strict';
+  const sessionKey = 'livedesk.virtual.phone.v1';
+  const versions = new Map();
+  const pageHost = 'https://lzh11dm-lang.github.io';
+  let connection = null;
+  let invalid = false;
+  function connect(input) {
+    const text = String(input).trim();
+    let value = text;
+    if (text.startsWith('https:')) {
+      const address = new URL(text);
+      if (address.origin !== pageHost || address.pathname !== '/xhs-board/virtual.html') throw Error('链接不匹配');
+      value = address.hash.slice(1);
+    }
+    const match = /^v1\.([a-z0-9-]{1,63})\.([a-zA-Z0-9_-]{43})$/.exec(value);
+    if (!match) throw Error('手机链接无效');
+    connection = {host:'https://' + match[1] + '.trycloudflare.com', key:match[2]};
+    versions.clear();
+    invalid = false;
+    try { sessionStorage.setItem(sessionKey, value); } catch {}
+  }
+  function disconnect() {
+    connection = null;
+    versions.clear();
+    invalid = false;
+    try { sessionStorage.removeItem(sessionKey); } catch {}
+  }
+  if (location.hash) {
+    try { connect(location.hash.slice(1)); } catch { disconnect(); invalid = true; }
+    try { history.replaceState(null, '', location.pathname); } catch {}
+  } else {
+    try { const saved = sessionStorage.getItem(sessionKey); if (saved) connect(saved); } catch { disconnect(); }
+  }
+  async function request(route, body) {
+    if (!connection) throw Error('链接不完整，请在电脑上重新扫码。');
+    const used = connection;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    let response, payload;
+    try {
+      response = await fetch(used.host + route, {
+        method:body ? 'POST' : 'GET',
+        headers:{Authorization:'Bearer ' + used.key, ...(body ? {'Content-Type':'application/json'} : {})},
+        body:body ? JSON.stringify(body) : undefined,
+        redirect:'error', credentials:'omit', referrerPolicy:'no-referrer',
+        cache:'no-store', signal:controller.signal
+      });
+      payload = await response.json();
+    } catch {
+      throw Error('暂时连不上电脑。请保持映动运行，检查网络。若重启过服务，请重新扫码。');
+    } finally { clearTimeout(timer); }
+    if (connection !== used) throw Error('手机链接已切换，请重试。');
+    if (!response.ok) throw Error(payload.error || '连接已失效，请重新扫码。');
+    return payload;
+  }
+  async function load() {
+    const data = await request('/queue');
+    versions.clear();
+    for (const note of data.notes) {
+      versions.set(note.id, note.images[0]);
+      note.images = note.images.map(path => {
+        if (!/^\/p\/[a-f0-9]{40}\.jpg$/.test(path)) throw Error('图片路径异常，请重新同步。');
+        return connection.host + path;
+      });
+    }
+    return data;
+  }
+  function mark(id, done) {
+    if (!versions.has(id)) throw Error('笔记已变化，请刷新。');
+    return request('/mark', {id,done,version:versions.get(id)});
+  }
+  function demo() {
+    const accounts = [{id:'sampleA',name:'示例 · 日常分享'},{id:'sampleB',name:'示例 · 旅行清单'}];
+    const notes = ['周末出门，带上这张小清单','把忙碌的一周装进日历','一次轻装出发的旅行'].map((title,i) => {
+      const lists = [
+        ['周末小清单','穿上舒服的鞋','带好随身物品','和朋友碰面'],
+        ['一周计划','明确一件要事','留一段空白','周末回顾'],
+        ['出发前一天','确认车次','整理行李','准备出发']
+      ];
+      const colors = [['#ece6ff','#5237bf'],['#fff0de','#ab5029'],['#daf3ee','#19665c']][i];
+      const images = lists[i].map((label,j) => {
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="960" viewBox="0 0 720 960">' +
+          '<rect width="720" height="960" fill="'+colors[0]+'"/><rect x="60" y="68" width="600" height="824" rx="35" fill="white"/>' +
+          '<g fill="'+colors[1]+'" font-family="sans-serif"><text x="116" y="171" font-size="32">映动  /  示例笔记</text>' +
+          '<text x="116" y="329" font-size="57" font-weight="700">'+label+'</text><circle cx="357" cy="575" r="150" fill="'+colors[0]+'"/>' +
+          '<path d="M280 568l60 60 105-120" stroke="'+colors[1]+'" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+          '<text x="115" y="821" font-size="35">0'+(j+1)+' / 04</text></g></svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      });
+      return {id:'sample'+i, accountId:accounts[i===2?1:0].id, title, images, done:false,
+        body:'每次出发前，留几分钟整理思路。\n\n'+lists[i].slice(1).join('，')+'。',tags:'#生活记录 #清单',schedule:''};
+    });
+    return {accounts,notes,readOnly:true};
+  }
+  window.VirtualBridge = {connect, disconnect, connected:()=>!!connection || invalid, load, mark, demo};
+})();
+
+(() => {
+  'use strict';
+  const api = window.VirtualBridge, editor = window.LiveDeskEditor;
+  const $ = id => document.getElementById(id);
+  const set = (id, text) => { $(id).textContent = text; };
+  const el = (tag, text, cls) => {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  };
+  const hide = (id, hidden) => { $(id).hidden = hidden; };
+  const storage = {
+    get(k) { try { return localStorage.getItem('yd.virtual.' + k) || ''; } catch { return ''; } },
+    put(k, v) { try { localStorage.setItem('yd.virtual.' + k, v); } catch {} }
+  };
+  let accounts = [], notes = [], rows = [], account, note, filter = 'todo';
+  let readOnly = false, demo = false, saving = false, request = 0, photo = 0;
+  let toastTimer, broken, seen;
+  function toast(text) {
+    clearTimeout(toastTimer);
+    set('toast', text);
+    hide('toast', false);
+    toastTimer = setTimeout(() => hide('toast', true), 3100);
+  }
+  function show(view) {
+    for (const id of ['welcome','loading','failed','desk']) hide(id, view !== id);
+    hide('tools', view !== 'desk');
+    hide('toast', true);
+  }
+  function clear() {
+    account = note = null;
+    notes = rows = accounts = [];
+    for (const d of document.querySelectorAll('dialog[open]')) d.close();
+    $('fullImage').removeAttribute('src');
+    for (const id of ['accountName','initial','summary','accountList','jump','photos','photosNav',
+      'title','body','tags','schedule','checkAccount','launchInfo','toast']) $(id).replaceChildren();
+    $('accountSearch').value = '';
+    $('pairInput').value = '';
+    window.scrollTo(0,0);
+  }
+  const activeKey = () => (demo ? 'demo.' : '') + 'account';
+  const positionKey = () => activeKey() + '.' + account.id + '.' + filter;
+  const owned = a => notes.filter(n => n.accountId === a.id);
+  const initial = name => Array.from(name.trim())[0] || '号';
+  const textOf = n => [n.body, n.tags].filter(Boolean).join('\n\n');
+  const validImage = src => {
+    if (typeof src !== 'string' || !src) return false;
+    if (demo) return /^data:image\//.test(src);
+    try {
+      const u = new URL(src);
+      return u.protocol === 'https:' && !u.username && !u.password && !u.hash;
+    } catch { return false; }
+  };
+  async function load(sample = false) {
+    const token = ++request;
+    show('loading');
+    const previous = account?.id, scope = demo;
+    clear();
+    demo = sample;
+    if (!demo && !api.connected()) { show('welcome'); return; }
+    try {
+      const data = demo ? api.demo() : await api.load();
+      if (token !== request) return;
+      accounts = data.accounts;
+      notes = data.notes;
+      readOnly = demo || !!data.readOnly;
+      const key = storage.get(activeKey());
+      account = accounts.find(a => a.id === key) || accounts[0];
+      if (scope !== demo || previous !== account?.id) filter = 'todo';
+      set('changeLink', demo ? '退出示例' : '切换链接');
+      hide('refresh',demo);
+      hide('demoNote', !readOnly);
+      set('demoNote',demo ? '示例模式 · 仅供预览，不会打开小红书。' : '只读链接 · 无法更改发布标记。');
+      show('desk');
+      render();
+    } catch (err) {
+      if (token !== request) return;
+      clear();
+      set('errorInfo', err.message || '请检查网络和电脑上的手机链接，再试一次。');
+      show('failed');
+    }
+  }
+  function reset() {
+    request++;
+    if (!demo) api.disconnect();
+    clear();
+    hide('pairError',true);
+    show('welcome');
+  }
+  $('pairForm').onsubmit = e => {
+    e.preventDefault();
+    hide('pairError',true);
+    try {
+      api.connect($('pairInput').value.trim());
+      load();
+    } catch {
+      set('pairError','无法识别，请粘贴从电脑复制的完整手机链接。');
+      hide('pairError',false);
+    }
+  };
+  $('changeLink').onclick = () => {
+    if (saving) return;
+    if (demo || confirm('退出当前链接？下次需要重新扫码或粘贴链接。')) reset();
+  };
+  $('replaceLink').onclick = reset;
+  $('demo').onclick = () => load(true);
+  $('retry').onclick = $('refresh').onclick = () => { if (!saving) load(); };
+  for (const b of document.querySelectorAll('.close')) b.onclick = () => b.closest('dialog').close();
+  function accountList() {
+    const term = $('accountSearch').value.trim().toLowerCase(), list = $('accountList');
+    list.replaceChildren();
+    for (const a of accounts.filter(a => a.name.toLowerCase().includes(term))) {
+      const queue = owned(a), pending = queue.filter(n => !n.done).length;
+      const btn = el('button', '', 'account row');
+      btn.setAttribute('aria-pressed', String(a.id === account?.id));
+      btn.append(el('span', initial(a.name), 'avatar'), el('b', a.name),
+        el('span', '待发 ' + pending + ' / ' + queue.length));
+      btn.onclick = () => {
+        if (saving) return;
+        $('accountsDialog').close();
+        if (account?.id === a.id) return;
+        account = a;
+        filter = 'todo';
+        render();
+      };
+      list.append(btn);
+    }
+    if (!list.children.length) list.append(el('p','未找到相符的账号','fine'));
+  }
+  $('accountSearch').oninput = accountList;
+  $('accountChoice').onclick = () => {
+    if (saving) return;
+    $('accountSearch').value = '';
+    accountList();
+    $('accountsDialog').showModal();
+  };
+  function setFilter(next) {
+    if (saving) return;
+    filter = next;
+    render();
+  }
+  for (const b of $('filters').children) b.onclick = () => setFilter(b.dataset.filter);
+  $('showAll').onclick = () => setFilter('all');
+  function render(prefer) {
+    const queue = account ? owned(account) : [];
+    const done = queue.filter(n => n.done).length;
+    if (account) storage.put(activeKey(),account.id);
+    const counts = {all:queue.length,todo:queue.length - done,done};
+    set('initial',account ? initial(account.name) : '·');
+    set('accountName',account?.name || '暂无账号');
+    $('accountChoice').disabled = accounts.length < 2 || saving;
+    set('summary','已发 ' + done + ' / ' + queue.length);
+    $('percent').style.width = (queue.length ? done / queue.length * 100 : 0) + '%';
+    for (const b of $('filters').children) {
+      b.setAttribute('aria-pressed',String(b.dataset.filter === filter));
+      b.querySelector('span').textContent = counts[b.dataset.filter];
+    }
+    rows = queue.filter(n => filter === 'all' || !!n.done === (filter === 'done'));
+    hide('empty',!!rows.length);
+    hide('reader', !rows.length);
+    if (!rows.length) {
+      note = null;
+      set('emptyHeading', !queue.length ? '暂无同步笔记' : filter === 'todo' ? '这个账号已全部发完' : '还没有已发布的笔记');
+      set('emptyHint', !queue.length ? '请在电脑工作台选择对应账号的稿件，同步后刷新。' :
+        filter === 'todo' ? '可以切换账号，或查看已发布的笔记。' : '在小红书发布后，回来标记已发。');
+      hide('showAll',!queue.length);
+      $('photos').replaceChildren();
+      $('photosNav').replaceChildren();
+      window.scrollTo(0,0);
+      return;
+    }
+    $('jump').replaceChildren(...rows.map((n,i) => new Option((i+1) + '. ' + n.title,n.id)));
+    const wanted = prefer || storage.get(positionKey());
+    openAt(Math.max(0, rows.findIndex(n => n.id === wanted)));
+  }
+  function openAt(i) {
+    if (saving || !rows[i]) return;
+    note = rows[i];
+    storage.put(positionKey(),note.id);
+    $('jump').selectedIndex = i;
+    $('prev').disabled = i === 0;
+    $('next').disabled = i === rows.length - 1;
+    set('position',(i+1) + ' / ' + rows.length + ' 篇');
+    set('title',note.title);
+    set('body',note.body);
+    set('tags',note.tags);
+    set('schedule',note.schedule ? '计划 ' + note.schedule : '');
+    set('status', note.done ? '已发布' : '待发布');
+    $('status').classList.toggle('done',!!note.done);
+    set('mark',note.done ? '撤回已发标记' : rows.length === 1 ? '我已发布，标记已发' : '标记已发并下一篇');
+    $('mark').disabled = readOnly;
+    hide('launchInfo',true);
+    $('checkAccount').replaceChildren('请在小红书切到「',el('b',account.name),'」并确认发布');
+    drawImages();
+    window.scrollTo(0,0);
+  }
+  function move(delta) { openAt(rows.indexOf(note) + delta); }
+  $('prev').onclick = () => move(-1);
+  $('next').onclick = () => move(1);
+  $('jump').onchange = () => openAt($('jump').selectedIndex);
+  document.addEventListener('keydown', e => {
+    if (!note || saving || document.querySelector('dialog[open]') || e.target.matches('input,select') ||
+        e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (e.key === 'ArrowRight') move(1);
+    if (e.key === 'ArrowLeft') move(-1);
+  });
+  let touch;
+  $('content').addEventListener('touchstart', e => {
+    touch = e.touches.length === 1 && !e.target.closest('button,#actions') ? e.touches[0] : null;
+  },{passive:true});
+  $('content').addEventListener('touchend', e => {
+    const start = touch;
+    touch = null;
+    if (!start || !e.changedTouches.length || e.touches.length) return;
+    const dx = e.changedTouches[0].clientX - start.clientX, dy = e.changedTouches[0].clientY - start.clientY;
+    if (Math.abs(dx) > Math.max(58,Math.abs(dy)*1.7)) move(dx < 0 ? 1 : -1);
+  },{passive:true});
+  function imageReady() {
+    const ok = !demo && !saving && !broken && seen === note.images.length;
+    $('openEditor').disabled = $('fallback').disabled = !ok;
+    if (!demo && !ok && !saving) {
+      hide('launchInfo',false);
+      set('launchInfo',broken ? '图片不完整，请刷新或重新同步后再打开小红书。' : '正在检查图片 ' + seen + ' / ' + note.images.length + '…');
+    } else hide('launchInfo',true);
+  }
+  function drawImages() {
+    const source = note, group = $('photos'), thumbs = $('photosNav');
+    group.replaceChildren();
+    thumbs.replaceChildren();
+    photo = seen = 0;
+    broken = !note.images.length || note.images.length > 18;
+    for (const [i, src] of note.images.entries()) {
+      const frame = el('figure'), button = el('button'), img = el('img'), small = el('img');
+      button.setAttribute('aria-label', '第 ' + (i+1) + ' 张图');
+      button.onclick = () => jumpImage(i);
+      img.alt = '第 ' + (i+1) + ' 张图';
+      small.alt = '';
+      img.onclick = enlarge;
+      img.onload = () => {
+        if (source !== note || !img.isConnected) return;
+        seen++;
+        imageReady();
+      };
+      img.onerror = () => {
+        if (source !== note || !img.isConnected) return;
+        broken = true;
+        frame.textContent = '第 ' + (i+1) + ' 张加载失败';
+        imageReady();
+      };
+      frame.append(img);
+      group.append(frame);
+      button.append(small);
+      thumbs.append(button);
+      if (validImage(src)) {
+        img.src = small.src = src;
+      } else {
+        broken = true;
+        frame.textContent = demo ? '示例图片 ' + (i+1) : '图片地址无效';
+      }
+    }
+    hide('photosNav',note.images.length < 2);
+    imageReady();
+    jumpImage(0);
+  }
+  function showImage(i) {
+    if (!note || !note.images[i]) return;
+    photo = i;
+    const number = (i+1) + ' / ' + note.images.length;
+    set('photoNumber', number);
+    set('zoomNumber',number);
+    $('prevImage').disabled = !i;
+    $('nextImage').disabled = i === note.images.length-1;
+    $('zoom').disabled = !validImage(note.images[i]);
+    if ($('zoomDialog').open && !$('zoom').disabled) $('fullImage').src = note.images[i];
+    const thumbs = $('photosNav');
+    [...thumbs.children].forEach((btn,j) => btn.setAttribute('aria-pressed',String(i === j)));
+    const current = thumbs.children[i];
+    if (current) {
+      const bounds = current.getBoundingClientRect(), box = thumbs.getBoundingClientRect();
+      if (bounds.left < box.left || bounds.right > box.right)
+        thumbs.scrollLeft += (bounds.left+ bounds.right - box.left - box.right)/2;
+    }
+  }
+  function jumpImage(i) {
+    if (!note || !note.images[i]) return;
+    $('photos').scrollLeft = $('photos').clientWidth * i;
+    showImage(i);
+  }
+  $('photos').onscroll = e => {
+    if (e.target.clientWidth) showImage(Math.round(e.target.scrollLeft / e.target.clientWidth));
+  };
+  function enlarge() {
+    if (!note || !validImage(note.images[photo])) return;
+    $('fullImage').src = note.images[photo];
+    $('zoomDialog').showModal();
+  }
+  $('zoom').onclick = enlarge;
+  $('prevImage').onclick = () => jumpImage(photo - 1);
+  $('nextImage').onclick = () => jumpImage(photo + 1);
+  $('zoomDialog').onclose = () => $('fullImage').removeAttribute('src');
+  function launch(alternate) {
+    if (!note || demo || saving || broken || note.accountId !== account.id ||
+        seen !== note.images.length || !note.images.every(validImage)) return;
+    const device = editor.platform(navigator);
+    hide('launchInfo',false);
+    if (device === 'embedded') return set('launchInfo','请在手机自带浏览器中打开私密链接后重试。');
+    if (device === 'desktop') return set('launchInfo','请在手机上打开链接，才能跳转至小红书。');
+    try {
+      const draft = {title:note.title,text:textOf(note),images:note.images,stills:note.images,pairs:[]};
+      const a = document.createElement('a');
+      a.href = alternate ? editor.shareLink(draft,device) : editor.composeLink(draft,'still');
+      a.rel = 'noreferrer';
+      set('launchInfo',alternate ? '请核对图序和话题，如话题未变蓝请在小红书中重新选择。' :
+        '请核对 ' + draft.images.length + ' 张图和话题。发布后回来标记，未跳转可用「备用打开」。');
+      document.body.append(a);
+      a.click();
+      a.remove();
+    } catch { set('launchInfo','请使用手机自带浏览器重试，或复制文案、长按保存图片。'); }
+  }
+  $('openEditor').onclick = () => launch(false);
+  $('fallback').onclick = () => launch(true);
+  async function copy(text) {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('已复制');
+    } catch {
+      const input = el('textarea');
+      input.value = text;
+      input.readOnly = true;
+      input.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+      document.body.append(input);
+      input.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      input.remove();
+      toast(ok ? '已复制' : '请长按文案手动复制');
+    }
+  }
+  $('copyTitle').onclick = () => copy(note.title);
+  $('copyText').onclick = () => copy(textOf(note));
+  $('mark').onclick = async () => {
+    if (saving || readOnly || !note || account.id !== note.accountId) return;
+    const target = note, done = !note.done, i = rows.indexOf(note), token = request;
+    const next = rows[i+1] || rows[i-1];
+    saving = true;
+    $('mark').disabled = $('jump').disabled = $('openEditor').disabled = $('fallback').disabled = true;
+    set('mark','正在保存…');
+    try {
+      await api.mark(target.id,done);
+      if (token !== request) return;
+      target.done = done;
+      saving = false;
+      render(filter === 'all' && (!done || !rows[i+1]) ? target.id : next?.id);
+      toast(done ? '已标记发布' : '已撤回发布标记');
+    } catch (err) {
+      saving = false;
+      if (token !== request) return;
+      render(target.id);
+      toast(err.message || '标记未能保存，请刷新后重试。');
+    } finally {
+      saving = false;
+      $('jump').disabled = false;
+    }
+  };
+  window.addEventListener('pageshow', e => { if (e.persisted && !demo && !saving) load(); });
+  load();
+})();
+</script>
+</body>
+</html>
