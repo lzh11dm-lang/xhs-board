@@ -688,6 +688,7 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
   if (new URL('.',location.href).href !== base) return;
   const raw = 'https://raw.githubusercontent.com/lzh11dm-lang/xhs-board/' + spec.ref + '/v/' + spec.id + '/';
   const turbo = !route && /^[0-9a-f]{40}$/.test(spec.ref) && new URLSearchParams(location.search).get('v') === 'turbo6';
+  const segments = !route && /^[0-9a-f]{40}$/.test(spec.ref) && new URLSearchParams(location.search).get('v') === 'segments7';
   const $ = id => document.getElementById(id);
   const status = $('localStatus'), retry = $('retryOriginals'), share = $('shareOriginals');
   const feedback = $('shareFeedback'), bar = $('deliveryBar'), preload = $('preloadNext');
@@ -712,6 +713,7 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
   function release(s) {
     if (!s) return;
     clearTimeout(s.timer);
+    clearInterval(s.ticker);
     s.controller?.abort();
     s.urls.forEach(url => { if (url) URL.revokeObjectURL(url); });
   }
@@ -748,8 +750,12 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
       s.mode = !supports(s,true) ? 'none' : supports(s,false) ? 'full' : 'files';
     }
     share.disabled = !ready || s.sharing === true || s.mode === 'none';
+    const seconds = Math.floor((performance.now()-s.started)/1000);
+    const transfer = segments ? (s.recovering?.size ? '换线续传' : '分段下载') + ' ' +
+      (s.meter || '0.0') + '/' + s.mb + ' MB · ' + (seconds || 0) + ' 秒' :
+      progress + ' · ' + (s.meter ? s.meter + ' / ' : '') + s.mb + ' MB';
     status.textContent = s.problem || (s.mode === 'none' ? '浏览器不支持多图分享，请用右侧图文按钮' :
-      !ready ? progress + (remaining ? '' : ' · ' + s.mb + ' MB') :
+      !ready ? (remaining || s.paused ? progress + (s.reason && !s.paused ? ' · ' + s.reason : '') : transfer) :
       done + '/' + total + (s.mode === 'files' ? ' 仅分享图片，文案请单独复制' : ' 原图已备好，点左侧绿色按钮，选小红书'));
     preload.hidden = !ready || !s.next || !!route;
     const n = upcoming;
@@ -768,19 +774,135 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
     const store = await cache;
     const hit = await store?.match(base + key);
     if (hit) return {file:await checked(await hit.arrayBuffer(),key),
-      url:turbo && hit.headers.get('X-Source') === spec.ref ? raw + key : base + key};
+      url:(segments || turbo) && hit.headers.get('X-Source') === spec.ref ? raw + key : base + key};
+  }
+ 
+  // Safari may leave a pending CacheStorage operation behind after an app switch.
+  async function quickCache(key) {
+    let deadline;
+    try {
+      return await Promise.race([cached(key).catch(()=>null),
+        new Promise(resolve=>{ deadline = setTimeout(()=>resolve(null),350); })]);
+    } finally { clearTimeout(deadline); }
+  }
+  function meter(s,key,offset,force=false) {
+    s.loaded[key] = offset;
+    const now = performance.now();
+    if (s !== active || (!force && now - s.lastDraw < 150)) return;
+    s.lastDraw = now;
+    s.meter = (s.names.reduce((bytes,f,i)=>bytes+(s.files[i] ? spec.sizes[f] : s.loaded[f] || 0),0)/1e6).toFixed(1);
+    render();
+  }
+  // Keep a bounded set of incomplete JPEGs across adjacent notes. These bytes
+  // never enter a share payload or the persistent cache until full verification.
+  const partials = new Map();
+  const unit = 256 * 1024;
+  function piece(s,key,signal,origin,offset,end,whole) {
+    return new Promise((resolve,reject)=>{
+      const request = new XMLHttpRequest();
+      const cancel = () => request.abort();
+      if (signal.aborted) return reject(Error('aborted'));
+      const finish = (error, value) => {
+        signal.removeEventListener('abort',cancel);
+        if (error) reject(Error(error));
+        else resolve(value);
+      };
+      request.open('GET',origin + key);
+      request.responseType = 'arraybuffer';
+      request.timeout = whole ? 25000 : offset === 0 ? 6500 : 13000;
+      if (!whole) request.setRequestHeader('Range','bytes=' + offset + '-' + end);
+      request.onprogress = e=>{
+        if (!signal.aborted) meter(s,key,Math.min(spec.sizes[key], (request.status === 200 ? 0 : offset) + e.loaded));
+      };
+      request.onabort = ()=>finish('aborted');
+      request.ontimeout = ()=>finish('timeout');
+      request.onerror = ()=>finish('network');
+      request.onload = ()=>{
+        const bytes = request.response, code = request.status;
+        if (signal.aborted) return finish('aborted');
+        if (code !== 206 && code !== 200) return finish('HTTP ' + code);
+        if (!bytes || !/^image\/jpeg\b/i.test(request.getResponseHeader('Content-Type') || '')) return finish('jpeg');
+        if (code === 200) return bytes.byteLength === spec.sizes[key] ? finish(null,{bytes,full:true}) : finish('size');
+        const position = origin === base ? request.getResponseHeader('Content-Range') : null;
+        if (bytes.byteLength !== end-offset+1 || (position && position !== 'bytes ' + offset + '-' + end + '/' + spec.sizes[key])) return finish('size');
+        finish(null,{bytes,full:false});
+      };
+      signal.addEventListener('abort',cancel,{once:true});
+      request.send();
+    });
+  }
+  async function resume(s,key,signal) {
+    const size = spec.sizes[key];
+    let part = partials.get(key);
+    if (!part) part = {buffer:new Uint8Array(size),offset:0,step:unit,host:base};
+    partials.delete(key);
+    partials.set(key,part);
+    if (partials.size > 12) partials.delete(partials.keys().next().value);
+    meter(s,key,part.offset,true);
+    let failures = 0;
+    while (!signal.aborted && part.offset < size) {
+      const end = Math.min(size,part.offset + part.step)-1, started = performance.now();
+      try {
+        const result = await piece(s,key,signal,part.host,part.offset,end,failures === 3);
+        if (signal.aborted) throw Error('aborted');
+        if (result.full) {
+          const file = await checked(result.bytes,key);
+          if (!signal.aborted) partials.delete(key);
+          return {url:part.host + key,file};
+        }
+        part.buffer.set(new Uint8Array(result.bytes),part.offset);
+        part.offset = end+1;
+        part.step = performance.now() - started < 2400 ? Math.min(4*unit,part.step*2) : unit;
+        failures = 0;
+        s.recovering.delete(key);
+        meter(s,key,part.offset,true);
+      } catch (err) {
+        if (signal.aborted || ++failures > 3) throw err;
+        part.host = failures === 3 || part.host === raw ? base : raw;
+        part.step = unit;
+        s.recovering.add(key);
+        meter(s,key,part.offset,true);
+      }
+    }
+    if (signal.aborted) throw Error('aborted');
+    partials.delete(key);
+    return {url:part.host+key,file:await checked(part.buffer.buffer,key)};
   }
   async function download(s,key,signal) {
     const sub = new AbortController(), cancel = () => sub.abort();
     if (signal.aborted) throw Error('aborted');
     signal.addEventListener('abort',cancel,{once:true});
     const timer = setTimeout(cancel,45000);
-    let delay;
+    let delay, lastProgress = performance.now();
+    async function bytesOf(response,primary) {
+      if (!turbo || !response.body?.getReader) return response.arrayBuffer();
+      const reader = response.body.getReader();
+      const buffer = new Uint8Array(spec.sizes[key]);
+      let offset = 0;
+      try {
+        for (;;) {
+          const {value,done} = await reader.read();
+          if (done) break;
+          if (!value.length) continue;
+          if (value.length + offset > buffer.length) throw Error('size');
+          buffer.set(value,offset);
+          offset += value.length;
+          const now = performance.now();
+          if (primary) lastProgress = now;
+          meter(s,key,Math.max(s.loaded[key] || 0,offset));
+        }
+        if (offset !== buffer.length) throw Error('size');
+        return buffer.buffer;
+      } catch (error) {
+        reader.cancel().catch(()=>{});
+        throw error;
+      } finally { reader.releaseLock(); }
+    }
     async function read(url) {
       const r = await fetch(url,{signal:sub.signal,credentials:'omit',referrerPolicy:'no-referrer',
         cache:s.retry ? 'reload' : 'default',redirect:'error'});
       if (r.status !== 200 || !/^image\/jpeg\b/i.test(r.headers.get('content-type') || '')) throw Error('jpeg');
-      return {url,file:await checked(await r.arrayBuffer(),key)};
+      return {url,file:await checked(await bytesOf(r,url===base+key),key)};
     }
     try {
       const first = read(base + key);
@@ -794,7 +916,15 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
           resolve(read(raw + key));
         };
         sub.signal.addEventListener('abort',()=>reject(Error('stopped')),{once:true});
-        delay = setTimeout(start,2800);
+        // A large JPEG can take many seconds on a healthy cellular link.
+        // Only race a request that has stopped delivering bytes.
+        function checkStall() {
+          if (started || sub.signal.aborted) return;
+          const wait = 2800 - (performance.now() - lastProgress);
+          if (wait > 0) delay = setTimeout(checkStall, Math.ceil(wait));
+          else start();
+        }
+        delay = setTimeout(checkStall,2800);
         first.catch(start);
       });
       return await Promise.any([first,backup]);
@@ -808,10 +938,10 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
   async function loadOne(s,i) {
     const key = s.names[i], signal = s.controller.signal;
     try {
-      let result = await cached(key).catch(()=>null);
+      let result = await quickCache(key);
       if (signal.aborted) return;
       if (!result) {
-        result = await download(s,key,signal);
+        result = segments ? await resume(s,key,signal) : await download(s,key,signal);
         if (signal.aborted) return;
         const headers = result.url === raw + key ? {'X-Source':spec.ref} : {};
         // Cache only verified files. Quota limits or private mode never block sharing.
@@ -819,10 +949,15 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
       }
       s.sources[i] = result.url;
       s.files[i] = result.file;
-    } catch {
-      // Leave just the missing image(s) for the retry button.
+    } catch (err) {
+      if (!signal.aborted) {
+        s.reason = ({hash:'原图校验失败',size:'图片不完整',network:'网络中断',timeout:'连接超时',jpeg:'图片格式异常'})[err.message]
+          || (/^HTTP \d+$/.test(err.message) ? err.message : '连接异常');
+      }
     } finally {
       s.pending--;
+      s.recovering.delete(key);
+      if (!s.pending) clearInterval(s.ticker);
       if (active === s || upcoming === s) {
         if (!s.pending && s.paused && !document.hidden) begin(s);
         else render();
@@ -833,8 +968,15 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
     if (s.pending || s.problem) return;
     s.paused = false;
     s.controller = new AbortController();
+    s.loaded = Object.create(null);
+    s.recovering = new Set();
+    s.reason = '';
+    s.started = performance.now();
+    s.meter = '';
+    s.lastDraw = 0;
     const missing = s.names.map((_,i)=>i).filter(i=>!s.files[i]);
     s.pending = missing.length;
+    if (segments && s.pending) s.ticker = setInterval(()=>{ if (s===active) render(); },1000);
     render();
     missing.forEach(i=>loadOne(s,i));
   }
