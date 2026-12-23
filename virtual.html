@@ -526,9 +526,9 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
       if (address.origin !== pageHost || address.pathname !== '/xhs-board/virtual.html') throw Error('链接不匹配');
       value = address.hash.slice(1);
     }
-    const match = /^v1\.([a-z0-9-]{1,63})\.([a-zA-Z0-9_-]{43})$/.exec(value);
+    const match = /^v([12])\.([a-z0-9-]{1,63}(?:\.app)?)\.([a-zA-Z0-9_-]{43})$/.exec(value);
     if (!match) throw Error('手机链接无效');
-    connection = {host:'https://' + match[1] + '.trycloudflare.com', key:match[2]};
+    connection = {host:'https://' + match[2] + (match[1]==='2' ? '.lhr.life' : '.trycloudflare.com'), key:match[3]};
     versions.clear();
     invalid = false;
     try { sessionStorage.setItem(sessionKey, value); } catch {}
