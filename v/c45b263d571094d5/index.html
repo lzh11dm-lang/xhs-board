@@ -95,7 +95,16 @@ article{padding:13px;scroll-margin-top:65px}
 #deliveryRoute{min-height:34px;padding:4px 7px;font-weight:600;font-size:14px;color:#513bd0;flex:none;border-radius:9px}
 #deliveryBar button{min-height:36px;font-size:13px;white-space:nowrap;padding:6px 9px;flex:none}
 #deliveryBar.ready #deliveryStatus{color:#137658}
-#shareFeedback{margin:0 0 8px;text-align:left}
+#localProgress,#shareFeedback{justify-content:center;font-size:13px;text-align:center;line-height:1.45;color:#196450}
+#shareFeedback{max-height:60px;overflow:auto;color:var(--quiet)}
+#shareResponse{justify-content:center}
+#actions #shareFiles{flex:none;color:#067459;background:#e6f6ef;font-size:13px;padding-inline:9px}
+#localProgress #retryOriginals{flex:none;min-height:34px;color:#934424;font-size:13px;padding:2px 8px;background:#fff4ec}
+#transferMethods button{font-size:clamp(13px,3.8vw,15px);min-height:49px;letter-spacing:0;white-space:nowrap}
+#shareOriginals{background:#067459;box-shadow:none}
+#shareOriginals:disabled{color:#245b50;background:#d7efe6;opacity:1}
+#preloadNext:disabled{opacity:1;color:#286356;background:#ecf8f3}
+#transferMethods #openEditor svg{display:none}
 #gallery.previews img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #zoomHint{text-align:center}
 #localMarks{margin-top:12px;text-align:center;font-size:12px;line-height:1.6}
@@ -135,13 +144,13 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
   #title{order:-1;font-size:19px;margin:0 1px 11px}
   .meta{margin:12px 0 7px}
   #photos{height:clamp(206px,34vh,370px);height:clamp(206px,34svh,370px)}
-  #reader{padding-bottom:calc(155px + var(--safe))}
+  #reader{padding-bottom:var(--footer-space,calc(200px + var(--safe)))}
   #actions{position:fixed;bottom:0;left:0;right:0;z-index:3;background:white;box-shadow:0 -6px 20px #25165508;margin:0;padding:9px var(--pad) calc(8px + var(--safe));gap:6px}
   #actions #mark,#actions #fallback{min-height:40px}
   #checkAccount{max-height:62px;overflow:auto}
   #launchInfo{max-height:64px;overflow:auto}
   #toast{top:15px;bottom:auto}
-  body:has(#launchInfo:not([hidden])) #reader{padding-bottom:calc(240px + var(--safe))}
+  body:has(#launchInfo:not([hidden])) #reader{padding-bottom:var(--footer-space,calc(280px + var(--safe)))}
 }
 @media(min-width:760px){
   header{padding-block:13px}
@@ -288,10 +297,8 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
                 <option value="pages">线路 1</option>
                 <option value="raw">线路 2</option>
               </select>
-              <button class="plain" id="retryOriginals" hidden>重试原图</button>
-              <button class="soft" id="shareOriginals" hidden>本机分享原图</button>
+              <button class="soft" id="preloadNext" hidden>预载下一篇</button>
             </div>
-            <p id="shareFeedback" class="fine" role="status" hidden></p>
             <h1 id="title"></h1>
             <p id="body"></p>
             <p id="tags"></p>
@@ -303,9 +310,20 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
             <div id="actions">
               <p id="checkAccount"></p>
               <p id="launchInfo" aria-live="polite" hidden></p>
-              <button id="openEditor" class="primary row">
-                <svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="m3 11 17-7-6 17-3-7-8-3ZM11 14l9-10"/></svg>带图文去小红书
-              </button>
+              <div id="localProgress" class="row" hidden>
+                <span id="localStatus" role="status"></span>
+                <button class="plain" id="retryOriginals" hidden>重试原图</button>
+              </div>
+              <div id="shareResponse" class="row" hidden>
+                <p id="shareFeedback" class="fine" role="status"></p>
+                <button class="plain" id="shareFiles" hidden>只传图片</button>
+              </div>
+              <div class="row" id="transferMethods">
+                <button id="shareOriginals" class="primary" disabled hidden>本机分享原图</button>
+                <button id="openEditor" class="primary row">
+                  <svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="m3 11 17-7-6 17-3-7-8-3ZM11 14l9-10"/></svg>带图文去小红书
+                </button>
+              </div>
               <div class="row">
                 <button id="mark" class="soft">标记已发并下一篇</button>
                 <button id="fallback" class="plain">备用打开</button>
@@ -661,143 +679,246 @@ window.VirtualBridge.originalRoutes={"id":"c45b263d571094d5","ref":"a59456e7c73e
 })();
 
 window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee26683a32494179c17e228c0ceeaf82fa040e1cd1defe","01-2.jpg":"ca7da9feff9f1eebcc27cc216e43531e942201dd31405fe8d95c3e5068ad64fa","01-3.jpg":"c0a05c6b466fdccb24d593a9a499785b6a4994c4a696b82a13e1b163c4005bf9","01-4.jpg":"96786dec8173862210226c6d3c2d29f8ab45e22e9ddc01ea2cf77198031d40b3","02-1.jpg":"c1fb4e6f4d395c78689f5a7963b1afcb23e614d0cba0f16c1008cad6ac4a4e83","02-2.jpg":"33e897e3766c3dae24d3d03a7a3d13d0ebfee5a6905ff4095d37f87bab9430c5","02-3.jpg":"cc8f6482e99f2ee7d5b8a734d86c02171597c0df54d3c13031b0f9e8f3900beb","02-4.jpg":"e2dddbd0e1a3f6811f7399078c4d5d4ed6dedec60aebe818781ede5c0c14523d","03-1.jpg":"e3ef7d4b89f375adbb47031e11ba7e055044c61047c2dbf4ddcbd346f4be07b8","03-2.jpg":"79579fb76512a0d9f383806f5f26a8117411da68192e12b8139ba1f5f18e255e","03-3.jpg":"868cee8dcf864160eb708586f28b4e81e9a1edfc0af1a9032c92e894f568504d","03-4.jpg":"13225973f878600fefab843bbd0c954d596a64ffc632bf9e45e28498d05e3c34","04-1.jpg":"56ef0aabfd9733df4f4a90fd182ff2e87b8fb65ca1b5d7bfce094bb0e50ebb99","04-2.jpg":"2aa3fcfa103bad488a9dbec774c6f95e81e3b97a7d816e833ecf6a1916972994","04-3.jpg":"fb9e889ec102475ff1f716eaa069303bd876a634702b88cd84263f5d43164f52","04-4.jpg":"c3759e1764c2591318d95986ec794388e00ca499cc512d556c6c1fc4268bd186","05-1.jpg":"b8bbd5a5516a9999354d25c58bacca7815e602eea1ab721d52e161e56b2abc58","05-2.jpg":"88f842e131acf65e3979e65f67243543922d0ac3e2232d96a5731880f56f27cf","05-3.jpg":"9b29dbc690c1c6b59aa2ec2592f48bbd5db021f3c28ab5943907dc5c6c2a61b9","05-4.jpg":"f83010e87feb7a2f2c03bfa87796734921542524f09bdddccab779a86b26ba0a","06-1.jpg":"ddba1a986fbfa267524c3a79d938a8aec823c9675021d604ffa85b045174886a","06-2.jpg":"b0cb9ecc59ca5027fa714810635f56326fdcc0217015838718c6403b914e2b45","06-3.jpg":"fde7c08bcdcc4d437b768c1659f156b8fd06aa5a622604571d78955a40f533f4","06-4.jpg":"8662aae988c4d61cf41785f010f01ab330facfc054a1748b16f3b4fbf0e41bac","07-1.jpg":"cc215ca2c55cca6ed4534b3d6eddc1b13411dbdb4a17fadea9c57ce579d2ca09","07-2.jpg":"968ff685208779d6b121695b9db8fede8da9414c761cd52ee7a8912a08916604","07-3.jpg":"c6b380acdb09d3d940aa2fa26e4eb5d30386c245ae925eadc64791b3e34a808a","07-4.jpg":"54dbc5258bd5447adda5e1c4777ac17005497a68e97e6166f717384ecb271aa1","08-1.jpg":"3f873cef88d7fad0f11dcb57204ddb3724e19ebddf6c79fbf8124c3dac1ae2fa","08-2.jpg":"8c6e67a9c2e50b0437c44f896392f555b1ffbfb0d983b297cbf3e404c5c13496","08-3.jpg":"acf3ebc28492507322d04610167a6d41beaa15f2d3d859925bcfe3e04a7949af","08-4.jpg":"29ab9d8bbcb61e29c6146d87122990bbe0a6d665f378c0817d40c66109ee33f9","09-1.jpg":"1842539595d7fb7051d34300eb26b23f126951e6c023391d9a12b437f4073f58","09-2.jpg":"0878b2d56b0f29e144650bb37964fce20973261b2abe5b18b465f13ddec90481","09-3.jpg":"fc4005a11c3cc65ad9ff644bfd3953afa0d549c8acb517ef6d0d747b5b46b3e8","09-4.jpg":"247bc1affe69d1224d83ece0335584138e1b4b06061a0a6c79b96eaf2dc058e2","10-1.jpg":"d30a04d5cfc70cba32a6ce87c15f3edf75c0dc4f55b131d85335f1cc8f364d33","10-2.jpg":"bee2bbfc92c55c018270f9d763710ce12b24818db14a6956e28db2621bdf5101","10-3.jpg":"80bda71db77831cb056bfb42571631dd446fff7de592386bc7c56cc3f9eef46b","10-4.jpg":"658c6a69ae92a86089177babb683bfbdafaf61ed799acb225742d5e79a41e82d"};
-// Public static collections only. Never pass a blob URL to the app's URL scheme.
+// This bridge is embedded only in a verified public export. No changes to the live queue.
 (() => {
   'use strict';
-  const bridge = window.VirtualBridge, spec = bridge.originalRoutes;
-  if (bridge.delivery || !spec?.sha256 || !/^[0-9a-f]{16}$/.test(spec.id)) return;
+  const bridge = window.VirtualBridge, spec = bridge.originalRoutes, route = bridge.delivery;
+  if (!spec?.sha256 || !/^[0-9a-f]{16}$/.test(spec.id)) return;
   const base = 'https://lzh11dm-lang.github.io/xhs-board/v/' + spec.id + '/';
   if (new URL('.',location.href).href !== base) return;
+  const raw = 'https://raw.githubusercontent.com/lzh11dm-lang/xhs-board/' + spec.ref + '/v/' + spec.id + '/';
+  const turbo = !route && /^[0-9a-f]{40}$/.test(spec.ref) && new URLSearchParams(location.search).get('v') === 'turbo6';
   const $ = id => document.getElementById(id);
-  const status = $('deliveryStatus'), retry = $('retryOriginals'), share = $('shareOriginals');
-  const feedback = $('shareFeedback'), bar = $('deliveryBar');
-  $('deliveryRoute').hidden = true;
-  let active;
-  function message(text) {
-    feedback.hidden = !text;
+  const status = $('localStatus'), retry = $('retryOriginals'), share = $('shareOriginals');
+  const feedback = $('shareFeedback'), bar = $('deliveryBar'), preload = $('preloadNext');
+  $('deliveryRoute').hidden = !route;
+  let active, upcoming;
+  const cache = (async () => {
+    try { return await window.caches.open('livedesk-files-' + spec.id); } catch { return null; }
+  })();
+  function message(text, offerFiles=false) {
+    $('shareResponse').hidden = !text;
+    $('shareFiles').hidden = !offerFiles;
     feedback.textContent = text;
   }
+  function batch(note) {
+    if (!note || note.accountId !== spec.id || !note.images.length) return;
+    const names = note.images.map(src => src.slice(base.length));
+    if (!names.every((f,i) => base + f === note.images[i] && /^[0-9]+-[0-9]+\.jpg$/.test(f)
+        && Number.isSafeInteger(spec.sizes[f]) && /^[0-9a-f]{64}$/.test(spec.sha256[f]))) return;
+    return {note,names,files:names.map(()=>null),urls:[],sources:note.images.slice(),pending:0,
+      mb:(names.reduce((n,f)=>n + spec.sizes[f],0)/1e6).toFixed(1)};
+  }
+  function release(s) {
+    if (!s) return;
+    clearTimeout(s.timer);
+    s.controller?.abort();
+    s.urls.forEach(url => { if (url) URL.revokeObjectURL(url); });
+  }
   function stop() {
-    const previous = active;
-    active = null;
-    if (previous) {
-      clearTimeout(previous.timer);
-      previous.controller.abort();
-      previous.urls.forEach(url => { if (url) URL.revokeObjectURL(url); });
-    }
+    release(active);
+    release(upcoming);
+    active = upcoming = null;
     message('');
-    retry.hidden = share.hidden = true;
+    retry.hidden = share.hidden = preload.hidden = $('localProgress').hidden = true;
     bar.classList.remove('ready');
   }
-  function shareData(s) {
-    const n = s.note;
-    return {files:s.files.slice(),title:n.title,text:[n.body,n.tags].filter(Boolean).join('\n\n')};
+  function shareData(s, picturesOnly = false) {
+    const n = s.note, data = {files:s.files.slice()};
+    if (!picturesOnly) Object.assign(data, {title:n.title,text:[n.body,n.tags].filter(Boolean).join('\n\n')});
+    return data;
   }
-  function canShare(s) {
-    try {
-      return typeof navigator.share === 'function' && typeof navigator.canShare === 'function'
-        && navigator.canShare(shareData(s));
-    } catch { return false; }
+  function supports(s, picturesOnly) {
+    try { return !navigator.canShare || navigator.canShare(shareData(s,picturesOnly)); }
+    catch { return false; }
   }
-  function render(s) {
-    if (s !== active) return;
-    const total = s.files.length, count = s.files.filter(Boolean).length, ready = count === total;
-    const remaining = !ready && s.pending === 0;
+  const count = s => s.files.filter(Boolean).length;
+  function render() {
+    const s = active;
+    if (!s) return;
+    const total = s.files.length, done = count(s), ready = done === total;
+    const remaining = !s.problem && !ready && !s.pending;
+    const progress = (ready ? '原图已就绪 ' : s.paused ? '原图已暂停 ' : remaining ? '原图未载全 ' : '正在加载原图 ') + done + '/' + total;
+    if (!route) $('deliveryStatus').textContent = s.problem ? total + ' 张原图 · ' + s.mb + ' MB' : progress + ' · ' + s.mb + ' MB';
     bar.classList.toggle('ready',ready);
     retry.hidden = !remaining;
     retry.textContent = s.paused ? '继续加载' : '重试原图';
-    share.hidden = !ready || !canShare(s);
-    share.disabled = !!s.sharing;
-    status.textContent = (ready ? '原图已就绪 ' : s.paused ? '原图已暂停 ' : remaining ? '原图未载全 ' : '正在加载原图 ') +
-      count + '/' + total + ' · ' + s.mb + ' MB';
+    if (ready && !s.mode) {
+      // Some browsers accept the text but ignore unknown file fields.
+      s.mode = !supports(s,true) ? 'none' : supports(s,false) ? 'full' : 'files';
+    }
+    share.disabled = !ready || s.sharing === true || s.mode === 'none';
+    status.textContent = s.problem || (s.mode === 'none' ? '浏览器不支持多图分享，请用右侧图文按钮' :
+      !ready ? progress + (remaining ? '' : ' · ' + s.mb + ' MB') :
+      done + '/' + total + (s.mode === 'files' ? ' 仅分享图片，文案请单独复制' : ' 原图已备好，点左侧绿色按钮，选小红书'));
+    preload.hidden = !ready || !s.next || !!route;
+    const n = upcoming;
+    if (preload.hidden) return;
+    preload.disabled = !!n && (!!n.pending || n.files.every(Boolean));
+    preload.textContent = !n ? '预载下一篇' : n.files.every(Boolean) ? '下一篇已备好' :
+      n.pending ? '下一篇 ' + count(n) + '/' + n.files.length : '重试预载';
+  }
+  async function checked(bytes,key) {
+    if (bytes.byteLength !== spec.sizes[key]) throw Error('size');
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+    if (Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('') !== spec.sha256[key]) throw Error('hash');
+    return new File([bytes],key,{type:'image/jpeg'});
+  }
+  async function cached(key) {
+    const store = await cache;
+    const hit = await store?.match(base + key);
+    if (hit) return {file:await checked(await hit.arrayBuffer(),key),
+      url:turbo && hit.headers.get('X-Source') === spec.ref ? raw + key : base + key};
+  }
+  async function download(s,key,signal) {
+    const sub = new AbortController(), cancel = () => sub.abort();
+    if (signal.aborted) throw Error('aborted');
+    signal.addEventListener('abort',cancel,{once:true});
+    const timer = setTimeout(cancel,45000);
+    let delay;
+    async function read(url) {
+      const r = await fetch(url,{signal:sub.signal,credentials:'omit',referrerPolicy:'no-referrer',
+        cache:s.retry ? 'reload' : 'default',redirect:'error'});
+      if (r.status !== 200 || !/^image\/jpeg\b/i.test(r.headers.get('content-type') || '')) throw Error('jpeg');
+      return {url,file:await checked(await r.arrayBuffer(),key)};
+    }
+    try {
+      const first = read(base + key);
+      if (!turbo || !Promise.any) return await first;
+      // Only race slow or failed originals. A bad alternate must never win.
+      const backup = new Promise((resolve,reject) => {
+        let started = false;
+        const start = () => {
+          if (started || sub.signal.aborted) return;
+          started = true;
+          resolve(read(raw + key));
+        };
+        sub.signal.addEventListener('abort',()=>reject(Error('stopped')),{once:true});
+        delay = setTimeout(start,2800);
+        first.catch(start);
+      });
+      return await Promise.any([first,backup]);
+    } finally {
+      clearTimeout(delay);
+      clearTimeout(timer);
+      signal.removeEventListener('abort',cancel);
+      cancel();
+    }
   }
   async function loadOne(s,i) {
-    const key = s.names[i], sub = new AbortController();
-    const cancel = () => sub.abort();
-    const timer = setTimeout(cancel,45000);
-    s.controller.signal.addEventListener('abort',cancel,{once:true});
+    const key = s.names[i], signal = s.controller.signal;
     try {
-      const r = await fetch(base + key, {
-        signal: sub.signal, credentials:'omit', referrerPolicy:'no-referrer',
-        cache:s.retry ? 'reload' : 'default', redirect:'error'
-      });
-      if (r.status !== 200 || !/^image\/jpeg\b/i.test(r.headers.get('content-type') || '')) throw Error('jpeg');
-      const bytes = await r.arrayBuffer();
-      if (s !== active) return;
-      if (bytes.byteLength !== spec.sizes[key]) throw Error('size');
-      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
-      if (Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('') !== spec.sha256[key]) throw Error('hash');
-      if (s === active) s.files[i] = new File([bytes],key,{type:'image/jpeg'});
+      let result = await cached(key).catch(()=>null);
+      if (signal.aborted) return;
+      if (!result) {
+        result = await download(s,key,signal);
+        if (signal.aborted) return;
+        const headers = result.url === raw + key ? {'X-Source':spec.ref} : {};
+        // Cache only verified files. Quota limits or private mode never block sharing.
+        cache.then(store => store?.put(base + key,new Response(result.file,{headers}))).catch(()=>{});
+      }
+      s.sources[i] = result.url;
+      s.files[i] = result.file;
     } catch {
-      // Only the local transfer needs every byte. The URL handoff remains synchronous.
+      // Leave just the missing image(s) for the retry button.
     } finally {
-      clearTimeout(timer);
-      s.controller.signal.removeEventListener('abort',cancel);
       s.pending--;
-      render(s);
+      if (active === s || upcoming === s) {
+        if (!s.pending && s.paused && !document.hidden) begin(s);
+        else render();
+      }
     }
   }
   function begin(s) {
-    if (s !== active) return;
-    if (s.controller.signal.aborted) s.controller = new AbortController();
+    if (s.pending || s.problem) return;
     s.paused = false;
+    s.controller = new AbortController();
     const missing = s.names.map((_,i)=>i).filter(i=>!s.files[i]);
     s.pending = missing.length;
-    render(s);
+    render();
     missing.forEach(i=>loadOne(s,i));
   }
   retry.onclick = () => {
     if (active && !active.pending) { active.retry = !active.paused; begin(active); }
   };
-  // When the user jumps to the app early, don't compete for bandwidth in Safari.
+  preload.onclick = () => {
+    if (!active?.next || preload.disabled) return;
+    if (!upcoming) upcoming = batch(active.next);
+    else upcoming.retry = true;
+    if (upcoming) begin(upcoming);
+  };
   document.addEventListener('visibilitychange', () => {
-    const s = active;
-    if (!document.hidden || !s?.pending || s.paused) return;
-    s.paused = true;
-    clearTimeout(s.timer);
-    if (s.timer) { s.timer = null; s.pending = 0; }
-    s.controller.abort();
-    render(s);
+    for (const s of [active,upcoming]) {
+      if (!s || s.problem || s.sharing) continue;
+      if (document.hidden && s.pending) {
+        s.paused = true;
+        s.controller?.abort();
+      } else if (!document.hidden && s.paused && !s.pending) begin(s);
+    }
+    render();
   });
-  share.onclick = async () => {
+  async function send(picturesOnly) {
     const s = active;
-    if (!s || s.sharing || s.files.some(f=>!f) || !canShare(s)) return;
+    if (!s || share.disabled || s.sharing || !s.files.every(Boolean)) return;
     s.sharing = true;
     share.disabled = true;
-    message('请选择小红书，进入后核对标题、正文、话题和图序。');
+    message('在系统分享面板选择小红书，无需从相册重新选图。');
     try {
-      // Invoke directly in the tap gesture. No fetch or processing in this path.
-      await navigator.share(shareData(s));
-      if (active === s) message('如果文案没有带入，可点下方复制按钮。');
+      // Pass File objects directly in the tap gesture. Do not send remote URLs here.
+      await navigator.share(shareData(s,picturesOnly));
+      if (active === s) message('请核对图片和文案。若少图可只传图片。',!picturesOnly);
     } catch (err) {
-      if (active === s) message(err.name === 'AbortError' ? '' : '分享没有完成，请用「带图文去小红书」。');
+      if (active !== s) return;
+      if (err.name === 'AbortError') message(picturesOnly ? '' : '分享列表里没看到小红书？可试试只传图片。',!picturesOnly);
+      else if (err.name === 'TypeError' && s.mode === 'full' && supports(s,true)) {
+        s.mode = 'files';
+        message('图文一起分享未成功，再点绿色按钮仅分享图片。');
+      } else message('本机分享没有完成，可改用右侧图文按钮。',!picturesOnly);
     } finally {
       s.sharing = false;
-      if (active === s) share.disabled = false;
+      if (active === s) render();
     }
-  };
+  }
+  share.onclick = () => send(active?.mode === 'files');
+  $('shareFiles').onclick = () => send(true);
   bridge.delivery = {
-    start(note) {
-      if (active?.note === note) return;
-      stop();
-      const names = note.images.map(src=>src.slice(base.length));
-      if (!names.every((f,i) => base + f === note.images[i] && /^[0-9]+-[0-9]+\.jpg$/.test(f)
-          && Number.isSafeInteger(spec.sizes[f]) && spec.sha256[f]) ||
-          !window.crypto?.subtle || !window.AbortController || !window.File) {
-        bar.hidden = true;
+    start(note,next) {
+      route?.start(note);
+      if (active?.note === note) {
+        if (upcoming && upcoming.note !== next) { release(upcoming); upcoming = null; }
+        active.next = next;
+        render();
         return;
       }
-      const s = active = {note, names, controller:new AbortController(), files:names.map(()=>null),
-        urls:[], mb:(names.reduce((b,f)=>b+spec.sizes[f],0)/1e6).toFixed(1),pending:names.length};
-      render(s);
-      // A rapid flick through the queue should not start a new full batch at each stop.
-      s.timer = setTimeout(()=>{ s.timer = null; begin(s); },120);
+      const promoted = upcoming?.note === note ? upcoming : null;
+      if (promoted) upcoming = null;
+      stop();
+      const s = active = promoted || batch(note);
+      if (!s) { bar.hidden = true; return; }
+      s.next = next?.accountId === spec.id ? next : null;
+      share.hidden = $('localProgress').hidden = false;
+      if (!window.crypto?.subtle || !window.AbortController || !window.File || typeof navigator.share !== 'function') {
+        s.problem = '当前浏览器不支持本机分享，可用右侧图文按钮';
+      }
+      if (!s.problem && !promoted) {
+        // Avoid starting 16 MB for every note the reader quickly scrolls through.
+        s.pending = s.names.length;
+        s.timer = setTimeout(()=>{
+          s.pending = 0;
+          if (document.hidden) { s.paused = true; render(); }
+          else begin(s);
+        },120);
+      }
+      render();
     },
     localUrl(note,i) {
       if (active?.note !== note || !active.files[i]) return null;
       return active.urls[i] || (active.urls[i] = URL.createObjectURL(active.files[i]));
     },
-    urlsFor(note) { return note.images; },
+    urlsFor(note) {
+      if (route) return route.urlsFor(note);
+      return active?.note === note ? active.sources.slice() : note.images;
+    },
     stop
   };
 })();
@@ -814,6 +935,11 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
     return n;
   };
   const hide = (id, hidden) => { $(id).hidden = hidden; };
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => {
+      $('reader').style.setProperty('--footer-space', ($('actions').offsetHeight + 12) + 'px');
+    }).observe($('actions'));
+  }
   const storage = {
     get(k) { try { return localStorage.getItem('yd.virtual.' + k) || ''; } catch { return ''; } },
     put(k, v) { try { localStorage.setItem('yd.virtual.' + k, v); } catch {} }
@@ -1084,7 +1210,7 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
       && note.small?.length === note.images.length && note.small.every(v => v.startsWith('data:image/webp;base64,'));
     $('imageQuality').hidden = !fast;
     hide('deliveryBar', !fast || !api.delivery);
-    if (fast && api.delivery) api.delivery.start(note);
+    if (fast && api.delivery) api.delivery.start(note, rows[rows.indexOf(note)+1]);
     else api.delivery?.stop?.();
     $('gallery').classList.toggle('previews',!!fast);
     for (const [i, src] of note.images.entries()) {
