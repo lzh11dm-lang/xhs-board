@@ -63,6 +63,20 @@ header .wrap{min-height:41px}
 .avatar{border-radius:10px;display:grid;place-items:center;background:var(--lilac);color:var(--purple);font-weight:700;width:32px;height:32px;flex:none}
 #progress{color:var(--quiet);font-size:13px;text-align:right;min-width:76px;white-space:nowrap}
 .track{display:block;background:#e6e3f4;height:4px;border-radius:5px;margin-top:5px}
+#cachePanel{background:#fff;border:1px solid var(--line);padding:11px 13px;margin:0 0 12px;border-radius:16px;font-size:13px;color:var(--quiet)}
+.cacheCounts{min-width:0;font-variant-numeric:tabular-nums}
+#cacheSummary{display:block;font-size:15px;color:var(--ink)}
+#cacheAll{min-height:42px;flex:none;font-size:14px;letter-spacing:0;padding:7px 12px}
+#cacheAll:disabled{opacity:1;background:#e5f6ef;color:#14644f;box-shadow:none}
+#cacheBar{display:block;margin:8px 0;width:100%;height:6px;appearance:none;-webkit-appearance:none;border:0;border-radius:6px;overflow:hidden;background:#eae9f6;accent-color:#5e46df}
+#cacheBar::-webkit-progress-bar{background:#eae9f6}
+#cacheBar::-webkit-progress-value{background:#5e46df;border-radius:6px}
+#cachePanel details{margin-top:3px}
+#cachePanel summary{padding:3px 0;cursor:pointer;color:#5342ad}
+#cachePanel details p{margin:6px 0}
+#wakeOption{display:flex;gap:7px;align-items:center;min-height:36px}
+#keepAwake{min-height:0;width:17px;height:17px;accent-color:var(--purple)}
+#importPack{width:100%;font-size:14px;min-height:40px;margin-top:5px}
 #percent{display:block;height:100%;background:#856bf2;border-radius:inherit}
 #filters{gap:3px;padding:4px;background:#ebeaf4;border-radius:13px;max-width:440px}
 #filters button{flex:1;background:transparent;color:var(--quiet);border:0;min-height:35px;font-size:14px;border-radius:10px;white-space:nowrap;padding:6px 3px}
@@ -261,6 +275,26 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
           <span class="track"><i id="percent"></i></span>
         </div>
       </div>
+      <section id="cachePanel" aria-label="当前账号原图缓存" hidden>
+        <div class="row spread">
+          <div class="cacheCounts">
+            <strong id="cacheSummary">正在检查本机缓存</strong>
+            <span id="cacheBytes"></span>
+          </div>
+          <button id="cacheAll" class="primary" disabled>缓存全部原图</button>
+        </div>
+        <progress id="cacheBar" value="0" max="1" aria-label="原图缓存进度"></progress>
+        <p id="cacheInfo" role="status"></p>
+        <details>
+          <summary>慢网可导入原图包 · 缓存设置</summary>
+          <p>切到其他 App 后，iPhone 可能暂停网页。返回此链接可继续下载。清除浏览器数据会移除缓存。</p>
+          <label id="wakeOption" hidden><input id="keepAwake" type="checkbox">缓存时保持屏幕常亮</label>
+          <p id="wakeInfo" hidden></p>
+          <button id="importPack" class="soft">从「文件」导入原图包</button>
+          <input type="file" accept=".zip,application/zip" id="packFile" hidden>
+          <p id="packInfo" role="status">仅识别本账号的整包 ZIP，无需解压，文件只在本机读取。</p>
+        </details>
+      </section>
       <div id="filters" class="row" role="group" aria-label="按发布状态筛选">
         <button data-filter="todo">待发布 <span></span></button>
         <button data-filter="done">已发布 <span></span></button>
@@ -679,6 +713,390 @@ window.VirtualBridge.originalRoutes={"id":"c45b263d571094d5","ref":"a59456e7c73e
 })();
 
 window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee26683a32494179c17e228c0ceeaf82fa040e1cd1defe","01-2.jpg":"ca7da9feff9f1eebcc27cc216e43531e942201dd31405fe8d95c3e5068ad64fa","01-3.jpg":"c0a05c6b466fdccb24d593a9a499785b6a4994c4a696b82a13e1b163c4005bf9","01-4.jpg":"96786dec8173862210226c6d3c2d29f8ab45e22e9ddc01ea2cf77198031d40b3","02-1.jpg":"c1fb4e6f4d395c78689f5a7963b1afcb23e614d0cba0f16c1008cad6ac4a4e83","02-2.jpg":"33e897e3766c3dae24d3d03a7a3d13d0ebfee5a6905ff4095d37f87bab9430c5","02-3.jpg":"cc8f6482e99f2ee7d5b8a734d86c02171597c0df54d3c13031b0f9e8f3900beb","02-4.jpg":"e2dddbd0e1a3f6811f7399078c4d5d4ed6dedec60aebe818781ede5c0c14523d","03-1.jpg":"e3ef7d4b89f375adbb47031e11ba7e055044c61047c2dbf4ddcbd346f4be07b8","03-2.jpg":"79579fb76512a0d9f383806f5f26a8117411da68192e12b8139ba1f5f18e255e","03-3.jpg":"868cee8dcf864160eb708586f28b4e81e9a1edfc0af1a9032c92e894f568504d","03-4.jpg":"13225973f878600fefab843bbd0c954d596a64ffc632bf9e45e28498d05e3c34","04-1.jpg":"56ef0aabfd9733df4f4a90fd182ff2e87b8fb65ca1b5d7bfce094bb0e50ebb99","04-2.jpg":"2aa3fcfa103bad488a9dbec774c6f95e81e3b97a7d816e833ecf6a1916972994","04-3.jpg":"fb9e889ec102475ff1f716eaa069303bd876a634702b88cd84263f5d43164f52","04-4.jpg":"c3759e1764c2591318d95986ec794388e00ca499cc512d556c6c1fc4268bd186","05-1.jpg":"b8bbd5a5516a9999354d25c58bacca7815e602eea1ab721d52e161e56b2abc58","05-2.jpg":"88f842e131acf65e3979e65f67243543922d0ac3e2232d96a5731880f56f27cf","05-3.jpg":"9b29dbc690c1c6b59aa2ec2592f48bbd5db021f3c28ab5943907dc5c6c2a61b9","05-4.jpg":"f83010e87feb7a2f2c03bfa87796734921542524f09bdddccab779a86b26ba0a","06-1.jpg":"ddba1a986fbfa267524c3a79d938a8aec823c9675021d604ffa85b045174886a","06-2.jpg":"b0cb9ecc59ca5027fa714810635f56326fdcc0217015838718c6403b914e2b45","06-3.jpg":"fde7c08bcdcc4d437b768c1659f156b8fd06aa5a622604571d78955a40f533f4","06-4.jpg":"8662aae988c4d61cf41785f010f01ab330facfc054a1748b16f3b4fbf0e41bac","07-1.jpg":"cc215ca2c55cca6ed4534b3d6eddc1b13411dbdb4a17fadea9c57ce579d2ca09","07-2.jpg":"968ff685208779d6b121695b9db8fede8da9414c761cd52ee7a8912a08916604","07-3.jpg":"c6b380acdb09d3d940aa2fa26e4eb5d30386c245ae925eadc64791b3e34a808a","07-4.jpg":"54dbc5258bd5447adda5e1c4777ac17005497a68e97e6166f717384ecb271aa1","08-1.jpg":"3f873cef88d7fad0f11dcb57204ddb3724e19ebddf6c79fbf8124c3dac1ae2fa","08-2.jpg":"8c6e67a9c2e50b0437c44f896392f555b1ffbfb0d983b297cbf3e404c5c13496","08-3.jpg":"acf3ebc28492507322d04610167a6d41beaa15f2d3d859925bcfe3e04a7949af","08-4.jpg":"29ab9d8bbcb61e29c6146d87122990bbe0a6d665f378c0817d40c66109ee33f9","09-1.jpg":"1842539595d7fb7051d34300eb26b23f126951e6c023391d9a12b437f4073f58","09-2.jpg":"0878b2d56b0f29e144650bb37964fce20973261b2abe5b18b465f13ddec90481","09-3.jpg":"fc4005a11c3cc65ad9ff644bfd3953afa0d549c8acb517ef6d0d747b5b46b3e8","09-4.jpg":"247bc1affe69d1224d83ece0335584138e1b4b06061a0a6c79b96eaf2dc058e2","10-1.jpg":"d30a04d5cfc70cba32a6ce87c15f3edf75c0dc4f55b131d85335f1cc8f364d33","10-2.jpg":"bee2bbfc92c55c018270f9d763710ce12b24818db14a6956e28db2621bdf5101","10-3.jpg":"80bda71db77831cb056bfb42571631dd446fff7de592386bc7c56cc3f9eef46b","10-4.jpg":"658c6a69ae92a86089177babb683bfbdafaf61ed799acb225742d5e79a41e82d"};
+// Static, account-scoped exports only. The queue lives independently of the selected note.
+window.VirtualBridge.installCache = options => {
+  'use strict';
+  const {base,raw,spec,cache,checked,render} = options;
+  const keys = Object.keys(spec.sizes).sort();
+  if (!keys.length || !/^[0-9a-f]{40}$/.test(spec.ref) ||
+      keys.some(k=>!/^\d+-\d+\.jpg$/.test(k) || !/^[a-f0-9]{64}$/.test(spec.sha256[k]))) return;
+  const $ = id => document.getElementById(id);
+  const panel = $('cachePanel'), toggle = $('cacheAll'), info = $('cacheInfo');
+  const total = keys.reduce((v,k)=>v+spec.sizes[k],0);
+  const setting = 'yd.preload.' + spec.id + '.' + spec.ref;
+  const MB = bytes => (bytes / 1e6).toFixed(1);
+  const minStep = 65536;
+  const jobs = new Map(keys.map(key=>[key,{
+    key, size:spec.sizes[key], prefix:base+key+'?chunk='+spec.sha256[key]+'-',
+    chunks:[], offset:0, inFlight:0, step:minStep, host:base, tries:0, ready:false
+  }]));
+  let offline = false, current, store, running = false, paused = false, initialized = false;
+  let unavailable = false, importing = false, warm = [], busy = 0, drawTimer, lock, gettingLock = false;
+  const priority = new Set();
+  const visibleJobs = () => current ? current.names.map(k=>jobs.get(k)) : [];
+  const completed = () => keys.filter(k=>jobs.get(k).ready).length;
+  const progress = j => j.ready ? j.size : Math.min(j.size,j.offset+j.inFlight);
+  const remember = () => {
+    try { localStorage.setItem(setting,running ? 'run' : paused ? 'pause' : 'idle'); } catch {}
+  };
+  async function bounded(promise,delay) {
+    let timer;
+    try {
+      return await Promise.race([promise,new Promise((_,reject)=>{
+        timer=setTimeout(()=>reject(Error('timeout')),delay);
+      })]);
+    } finally { clearTimeout(timer); }
+  }
+  const wantLock = () => running && !document.hidden && $('keepAwake').checked;
+  async function updateLock() {
+    if (!wantLock()) {
+      if (lock) { const old = lock; lock = null; old.release().catch(()=>{}); }
+      $('wakeInfo').hidden = true;
+      return;
+    }
+    if (gettingLock || lock) return;
+    gettingLock = true;
+    try {
+      const l = await navigator.wakeLock.request('screen');
+      if (!wantLock()) { l.release().catch(()=>{}); return; }
+      lock = l;
+      lock.addEventListener('release',()=>{
+        if (lock === l) { lock = null; $('wakeInfo').hidden = true; }
+      });
+      $('wakeInfo').textContent = '屏幕常亮已开启，缓存结束自动恢复。';
+    } catch { $('wakeInfo').textContent = '系统未允许常亮，返回页面会自动续传。'; }
+    finally { gettingLock = false; $('wakeInfo').hidden = !wantLock(); }
+  }
+  $('wakeOption').hidden = !navigator.wakeLock?.request;
+  $('keepAwake').onchange = updateLock;
+  function draw() {
+    clearTimeout(drawTimer);
+    drawTimer = null;
+    const done = completed(), finished = done===keys.length;
+    const all = [...jobs.values()], received = all.reduce((n,j)=>n+progress(j),0);
+    const failures = all.filter(j=>j.error).length;
+    const retrying = all.some(j=>j.tries && !j.error && j.busy);
+    $('cacheSummary').textContent = '原图缓存 ' + done + '/' + keys.length;
+    $('cacheBytes').textContent = MB(received)+' / '+MB(total)+' MB';
+    $('cacheBar').value = Math.min(1,received/total);
+    toggle.disabled = !initialized || unavailable || importing || finished;
+    toggle.textContent = importing ? '导入中' : finished ? '已全部缓存' : running ? '暂停缓存' :
+      paused ? '继续缓存' : failures ? '重试未缓存' : '缓存全部原图';
+    info.textContent = !initialized ? '正在检查已存原图…' :
+      unavailable ? '无法写入缓存，请检查浏览器存储空间后刷新。' :
+      importing ? '正在核对原图包，请保持页面打开。' :
+      finished ? '全部原图已在本机，选篇后点绿色按钮分享。' :
+      paused ? '已暂停，已保存的部分可继续下载。' :
+      offline ? '网络已断开，恢复连接后继续。' :
+      running ? (retrying ? '网络较慢，正在换线续传。' : '翻篇不影响缓存。系统暂停时，返回自动续传。') :
+      failures ? failures+' 张未完成，可重试。已存原图不会重复下载。' :
+      '包含已发布笔记，建议使用 Wi-Fi。';
+    if (!current) return;
+    const group = visibleJobs();
+    const err = group.find(j=>j.error);
+    current.pending = 0;
+    group.forEach((j,i)=>{
+      if (j.file) { current.files[i] = j.file; current.sources[i] = j.host+j.key; }
+      if (!current.files[i] && !j.error) current.pending++;
+    });
+    current.reason = err?.error || '';
+    current.paused = paused && group.some(j=>!j.ready);
+    current.progress = (importing ? '正在导入' : group.some(j=>j.tries) ? '换线续传' : '本篇原图') +
+      ' ' + MB(group.reduce((n,j)=>n+progress(j),0)) + '/' + current.mb + ' MB';
+    const next = current.next?.images.map(url=>jobs.get(url.slice(base.length))) || [];
+    current.warm = next.length && next.every(j=>j?.ready) ? '下一篇已备好' :
+      next.some(j=>j && warm.includes(j.key) && !j.error) ? '正在预载' : '';
+    render();
+  }
+  function scheduleDraw() {
+    if (!drawTimer) drawTimer = setTimeout(draw,150);
+  }
+  function outOfSpace() {
+    unavailable = true;
+    running = false;
+    remember();
+    updateLock();
+  }
+  async function save(url,data,headers) {
+    if (!store || unavailable) return false;
+    try {
+      await bounded(store.put(url,new Response(data,{headers})),6000);
+      return true;
+    } catch { outOfSpace(); return false; }
+  }
+  async function resetParts(j) {
+    const removed = j.chunks;
+    j.chunks = []; j.offset = j.inFlight = 0; j.step = minStep;
+    if (store) for (const c of removed) {
+      if (c.url) store.delete(c.url).catch(()=>{});
+    }
+  }
+  async function saveFile(j,file) {
+    const persisted = await save(base+j.key,file,{'Content-Type':'image/jpeg',
+      'X-Source':j.host===raw ? spec.ref : 'pages','X-Verified':spec.sha256[j.key]});
+    j.file = file;
+    j.ready = persisted;
+    j.error = ''; j.tries = 0;
+    if (persisted) await resetParts(j);
+  }
+  async function restoreFile(j) {
+    const hit = await bounded(store.match(base+j.key),3500);
+    if (!hit) throw Error('missing');
+    const file = await checked(await bounded(hit.arrayBuffer(),3500),j.key);
+    j.host = hit.headers.get('X-Source')===spec.ref ? raw : base;
+    j.file = file;
+  }
+  async function assemble(j) {
+    const data = new Uint8Array(j.size);
+    for (const c of j.chunks) {
+      let bytes = c.bytes;
+      if (!bytes) {
+        const hit = await bounded(store.match(c.url),3500);
+        if (!hit) throw Error('missing');
+        bytes = await bounded(hit.arrayBuffer(),3500);
+      }
+      if (bytes.byteLength !== c.length) throw Error('size');
+      data.set(new Uint8Array(bytes),c.start);
+    }
+    return checked(data.buffer,j.key);
+  }
+  // The timeout measures a stall, not the total time needed for a large response.
+  function readChunk(j) {
+    const start=j.offset, end=Math.min(start+j.step,j.size)-1;
+    return new Promise((resolve,reject)=>{
+      const req = new XMLHttpRequest();
+      let timer, timedOut = false;
+      const watchdog = () => {
+        clearTimeout(timer);
+        timer=setTimeout(()=>{ timedOut=true; req.abort(); },15000);
+      };
+      const finish = (error,reply) => {
+        clearTimeout(timer);
+        j.request = null;
+        j.inFlight = 0;
+        error ? reject(Error(error)) : resolve(reply);
+      };
+      req.open('GET',j.host+j.key);
+      req.responseType = 'arraybuffer';
+      if (j.tries < 3) req.setRequestHeader('Range','bytes='+start+'-'+end);
+      req.onprogress = e=>{
+        watchdog();
+        j.inFlight = Math.max(0,e.loaded - (req.status===200 ? start : 0));
+        scheduleDraw();
+      };
+      req.onabort = ()=>finish(timedOut ? 'timeout' : 'paused');
+      req.onerror = ()=>finish('network');
+      req.onload = ()=>{
+        const data=req.response, code=req.status;
+        if (!data || !/^image\/jpeg\b/i.test(req.getResponseHeader('Content-Type')||'')) return finish('network');
+        if (code===200 && data.byteLength===j.size) return finish(null,{data,full:true});
+        if (code!==206 || data.byteLength!==end-start+1) return finish('network');
+        const pos = j.host===base && req.getResponseHeader('Content-Range');
+        if (pos && pos!=='bytes '+start+'-'+end+'/'+j.size) return finish('network');
+        finish(null,{data,full:false});
+      };
+      j.request = req;
+      watchdog();
+      try { req.send(); } catch { finish('network'); }
+    });
+  }
+  async function step(j) {
+    if (j.ready) {
+      try { await restoreFile(j); return; }
+      catch { j.ready=false; j.file=null; }
+    }
+    const t0=performance.now();
+    if (j.offset<j.size) {
+      const {data,full}=await readChunk(j);
+      if (full) {
+        const file=await checked(data,j.key);
+        return saveFile(j,file);
+      }
+      const length=data.byteLength, start=j.offset;
+      const url=j.prefix+start+'-'+length;
+      const stored=await save(url,data,{'Content-Type':'application/octet-stream'});
+      j.chunks.push(stored ? {start,length,url} : {start,length,bytes:data});
+      j.offset+=length;
+      j.tries=0;
+      const elapsed=performance.now()-t0;
+      j.step=elapsed<2600 ? Math.min(j.step*2,1048576) : elapsed>7500 ? minStep : j.step;
+    }
+    if (j.offset===j.size) {
+      try { await saveFile(j,await assemble(j)); }
+      catch (e) { await resetParts(j); throw e; }
+    }
+  }
+  function select() {
+    if (importing) return;
+    const requestable = j=>!j.busy && !j.file && !j.error && (j.ready || (!paused && !offline));
+    const here = visibleJobs().filter(requestable);
+    if (here.length) return here.find(j=>j.ready) || here[0];
+    for (const k of warm) {
+      const j=jobs.get(k);
+      if (j && !j.ready && requestable(j)) return j;
+    }
+    if (running) for (const k of priority) {
+      const j=jobs.get(k);
+      if (!j.ready && requestable(j)) return j;
+    }
+  }
+  function launch(j) {
+    busy++; j.busy=true;
+    step(j).catch(e=>{
+      if (e.message==='paused' || paused || importing) return;
+      if (++j.tries>3) j.error = ['hash','size'].includes(e.message) ? '校验失败' : '网络中断';
+      j.host = j.tries===3 || j.host===raw ? base : raw;
+      j.step = minStep;
+    }).finally(()=>{
+      j.busy=false; busy--;
+      if (!current?.names.includes(j.key) && j.ready) j.file=null;
+      pump();
+    });
+  }
+  function pump() {
+    if (!initialized) return;
+    while (busy<3) {
+      const j=select();
+      if (!j) break;
+      launch(j);
+    }
+    if (!busy && running && !offline && !importing) {
+      running=false; remember(); updateLock();
+    }
+    draw();
+  }
+  function retry() {
+    jobs.forEach(j=>{ j.error=''; j.tries=0; });
+  }
+  function startAll() {
+    paused=false; running=true;
+    priority.clear();
+    for (const k of current?.names || []) priority.add(k);
+    for (const k of keys) priority.add(k);
+    retry(); remember(); updateLock(); pump();
+  }
+  function pause() {
+    paused=true; running=false; remember(); updateLock();
+    jobs.forEach(j=>j.request?.abort());
+    draw();
+  }
+  toggle.onclick=()=>{ if (running) pause(); else startAll(); };
+  function wake() {
+    if (document.hidden) return;
+    updateLock();
+    pump();
+  }
+  // Never abort downloads when the document is hidden. Safari can freeze the
+  // page; after a restart boot() finds the last completed range on disk.
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden) updateLock(); else wake(); });
+  window.addEventListener('pageshow',wake);
+  window.addEventListener('online',()=>{offline=false;retry(); pump();});
+  window.addEventListener('offline',()=>{ offline=true; draw(); });
+  async function boot() {
+    try {
+      store=await bounded(cache,1250);
+      if (!store) throw Error('storage');
+      const entries=await bounded(store.keys(),3500);
+      for (const r of entries) {
+        const j=jobs.get(r.url.slice(base.length).split('?')[0]);
+        if (!j) continue;
+        if (r.url===base+j.key) j.ready=true;
+        else if (r.url.startsWith(j.prefix)) {
+          const [start,length]=r.url.slice(j.prefix.length).split('-').map(Number);
+          if (Number.isSafeInteger(start) && Number.isSafeInteger(length) && start>=0 && length>0 && start+length<=j.size)
+            j.chunks.push({url:r.url,start,length});
+        }
+      }
+      for (const j of jobs.values()) {
+        if (j.ready) { await resetParts(j); continue; }
+        j.chunks=j.chunks.sort((x,y)=>x.start-y.start).filter(c=>{
+          if (c.start===j.offset) { j.offset+=c.length; return true; }
+          store.delete(c.url).catch(()=>{});
+          return false;
+        });
+      }
+    } catch { unavailable=true; }
+    initialized=true;
+    let mode;
+    try { mode=localStorage.getItem(setting); } catch {}
+    if (!unavailable && mode==='run' && completed()<keys.length) return startAll();
+    paused=!unavailable && mode==='pause' && completed()<keys.length;
+    pump();
+  }
+  // An optional, uncompressed pack is read one JPEG at a time. No extraction
+  // paths, network requests, or external ZIP parsers are used.
+  $('importPack').onclick=()=>{ if (initialized && !importing) $('packFile').click(); };
+  $('packFile').onchange=async event=>{
+    const file = event.target.files[0];
+    event.target.value='';
+    if (!file || importing || !initialized) return;
+    const previous=running, wasPaused=paused;
+    const report=$('packInfo');
+    importing=true; $('importPack').disabled=true;
+    pause();
+    try {
+      if (unavailable) throw Error('storage');
+      while (busy) await new Promise(r=>setTimeout(r,60));
+      let offset=0;
+      const decoder=new TextDecoder();
+      for (const [i,key] of keys.entries()) {
+        const j=jobs.get(key);
+        const header=await file.slice(offset,offset+30).arrayBuffer();
+        if (header.byteLength!==30) throw Error('pack');
+        const v=new DataView(header);
+        const nameSize=v.getUint16(26,true);
+        if (v.getUint32(0,true)!==0x04034b50 || v.getUint16(6,true)!==0 || v.getUint16(8,true)!==0 ||
+            v.getUint32(18,true)!==j.size || v.getUint32(22,true)!==j.size ||
+            nameSize!==key.length || v.getUint16(28,true)!==0) throw Error('pack');
+        offset+=30;
+        if (decoder.decode(await file.slice(offset,offset+nameSize).arrayBuffer())!==key) throw Error('pack');
+        offset+=nameSize;
+        const original=await checked(await file.slice(offset,offset+j.size).arrayBuffer(),key);
+        offset+=j.size;
+        if (!j.ready) await saveFile(j,original);
+        else j.file=original;
+        if (!j.ready) throw Error('storage');
+        if (!current?.names.includes(key)) j.file=null;
+        j.error='';
+        report.textContent='已核对 '+(i+1)+'/'+keys.length+' 张';
+        draw();
+      }
+      report.textContent='原图包已导入，可直接选篇分享。';
+      paused=false;
+    } catch (e) {
+      report.textContent=e.message==='storage' ? '本机存储空间不足或不可用。' : '原图包不匹配或文件损坏。已核对的图片会保留。';
+      paused=wasPaused;
+    } finally {
+      importing=false; $('importPack').disabled=false;
+      if (previous && completed()<keys.length && !unavailable) startAll();
+      else { remember(); pump(); }
+    }
+  };
+  panel.hidden=false;
+  boot();
+  return {
+    get all() { return running || paused || importing || unavailable; },
+    view(s) {
+      current=s;
+      for (const j of jobs.values()) if (!s?.names.includes(j.key) && j.ready) j.file=null;
+      if (s) {
+        s.progress='正在检查本机原图';
+        s.pending=s.files.length;
+        render();
+      }
+      pump();
+    },
+    retry() {
+      if (importing) return;
+      if (paused) return startAll();
+      retry(); pump();
+    },
+    preload() {
+      warm=current.next.images.map(u=>u.slice(base.length)).filter(k=>jobs.has(k));
+      retry(); pump();
+    }
+  };
+};
 // This bridge is embedded only in a verified public export. No changes to the live queue.
 (() => {
   'use strict';
@@ -718,6 +1136,7 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
     s.urls.forEach(url => { if (url) URL.revokeObjectURL(url); });
   }
   function stop() {
+    if (bulk) bulk.view(null);
     release(active);
     release(upcoming);
     active = upcoming = null;
@@ -751,13 +1170,18 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
     }
     share.disabled = !ready || s.sharing === true || s.mode === 'none';
     const seconds = Math.floor((performance.now()-s.started)/1000);
-    const transfer = segments ? (s.recovering?.size ? '换线续传' : '分段下载') + ' ' +
+    const transfer = bulk ? s.progress : segments ? (s.recovering?.size ? '换线续传' : '分段下载') + ' ' +
       (s.meter || '0.0') + '/' + s.mb + ' MB · ' + (seconds || 0) + ' 秒' :
       progress + ' · ' + (s.meter ? s.meter + ' / ' : '') + s.mb + ' MB';
     status.textContent = s.problem || (s.mode === 'none' ? '浏览器不支持多图分享，请用右侧图文按钮' :
       !ready ? (remaining || s.paused ? progress + (s.reason && !s.paused ? ' · ' + s.reason : '') : transfer) :
       done + '/' + total + (s.mode === 'files' ? ' 仅分享图片，文案请单独复制' : ' 原图已备好，点左侧绿色按钮，选小红书'));
-    preload.hidden = !ready || !s.next || !!route;
+    preload.hidden = !ready || !s.next || !!route || !!bulk?.all;
+    if (bulk) {
+      preload.disabled = !!s.warm;
+      preload.textContent = s.warm || '预载下一篇';
+      return;
+    }
     const n = upcoming;
     if (preload.hidden) return;
     preload.disabled = !!n && (!!n.pending || n.files.every(Boolean));
@@ -981,15 +1405,18 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
     missing.forEach(i=>loadOne(s,i));
   }
   retry.onclick = () => {
+    if (bulk) return bulk.retry();
     if (active && !active.pending) { active.retry = !active.paused; begin(active); }
   };
   preload.onclick = () => {
     if (!active?.next || preload.disabled) return;
+    if (bulk) return bulk.preload();
     if (!upcoming) upcoming = batch(active.next);
     else upcoming.retry = true;
     if (upcoming) begin(upcoming);
   };
   document.addEventListener('visibilitychange', () => {
+    if (bulk) return;
     for (const s of [active,upcoming]) {
       if (!s || s.problem || s.sharing) continue;
       if (document.hidden && s.pending) {
@@ -1023,12 +1450,15 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
   }
   share.onclick = () => send(active?.mode === 'files');
   $('shareFiles').onclick = () => send(true);
+  const bulk = !route && !turbo && !segments && !['direct4','share5'].includes(new URLSearchParams(location.search).get('v'))
+    && bridge.installCache?.({base,raw,spec,cache,checked,render});
   bridge.delivery = {
     start(note,next) {
       route?.start(note);
       if (active?.note === note) {
         if (upcoming && upcoming.note !== next) { release(upcoming); upcoming = null; }
         active.next = next;
+        if (bulk) return bulk.view(active);
         render();
         return;
       }
@@ -1042,6 +1472,7 @@ window.VirtualBridge.originalRoutes.sha256={"01-1.jpg":"23e55973b4b9428c7cee2668
       if (!window.crypto?.subtle || !window.AbortController || !window.File || typeof navigator.share !== 'function') {
         s.problem = '当前浏览器不支持本机分享，可用右侧图文按钮';
       }
+      if (bulk) return bulk.view(s);
       if (!s.problem && !promoted) {
         // Avoid starting 16 MB for every note the reader quickly scrolls through.
         s.pending = s.names.length;
