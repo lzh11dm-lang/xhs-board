@@ -161,7 +161,12 @@ button.confirmDanger:hover:not(:disabled){background:#9a1e37;color:white;border-
 #fastLane p{margin-top:2px;font-size:13px;line-height:1.6;color:#565276}
 .fastInfo i{width:27px;height:27px;color:var(--accent)}
 #fastGo{flex:none;min-height:42px;padding-inline:18px}
-.virtualDesk{--h:clamp(575px,calc(100dvh - 304px),820px)}
+#desk{--h:clamp(575px,calc(100dvh - 304px),820px)}
+#nativeDesk.button.primary{color:#fff;background:var(--accent)}
+#nativeDesk.button.primary:hover{background:#4938c9}
+#nativeDesk{font-size:14px;white-space:nowrap}
+@media(max-width:925px){#nativeDesk{font-size:13px;padding-inline:8px}}
+@media(max-width:560px){#nativeDesk i{display:none}.tools:has(#nativeDesk:not([hidden])){flex-wrap:wrap}}
 .virtualDesk #showCode{flex:1.3}
 @media(max-width:760px){
   #fastLane{padding:12px;gap:8px;flex-direction:column;align-items:stretch}
@@ -181,6 +186,7 @@ button.confirmDanger:hover:not(:disabled){background:#9a1e37;color:white;border-
     <div class="tools">
       <button id="refresh" title="刷新线上稿件" aria-label="刷新线上稿件"><i data-i="refresh"></i></button>
       <button id="lock" title="锁定实物稿件" aria-label="锁定实物稿件" hidden><i data-i="lock"></i></button>
+      <a id="nativeDesk" class="button primary" href="http://127.0.0.1:17631/scan.html" target="_blank" rel="noopener noreferrer" hidden><i data-i="qr"></i>实况发布台</a>
       <button id="local" class="light"><i data-i="pc"></i>电脑工具</button>
     </div>
   </div>
@@ -252,7 +258,7 @@ button.confirmDanger:hover:not(:disabled){background:#9a1e37;color:white;border-
         </div>
       </article>
     </div>
-    <footer><span><i data-i="check"></i>线上稿件 · 无需电脑开机</span><span>分组和发布标记仅保存在当前浏览器。请在小红书核对账号后手动发布。</span></footer>
+    <footer><span><i data-i="check"></i>线上可看稿 · 原生实况码需电脑开机</span><span>分组和发布标记仅保存在当前浏览器。请在小红书核对账号后手动发布。</span></footer>
   </section>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle">
@@ -1662,6 +1668,14 @@ for(const i of document.querySelectorAll('[data-i]')){
 document.title=label+'发布中转站 · 映动';
 $(mode).setAttribute('aria-current','page');
 $('desk').classList.toggle('handset',phone);
+if(physical){
+  $('nativeDesk').hidden=phone;
+  $('merge').lastChild.textContent=phone?'实况说明':'实况合码';
+  $('showCode').lastChild.textContent=phone?'如何发实况':'本篇原生实况码';
+  $('fastTitle').textContent='实物电商 · 小红书原生实况';
+  $('fastHelp').textContent=phone?'用小红书扫一扫，扫描电脑实况发布台生成的预览码。':'在实况发布台管理授权、左右翻篇、生成单篇码或合集码。手机用小红书扫一扫。';
+  if(phone)$('local').lastChild.textContent='实况说明';
+}
 if(!physical) {
   $('desk').classList.add('virtualDesk');
   $('merge').lastChild.textContent=phone?'扫码说明':'高速扫码';
@@ -1686,6 +1700,12 @@ if(station){
 $('home').href='?biz='+mode+'#station';
 $('switchView').href='?biz='+mode+(station?'':'#station');
 $('switchView').textContent=station?'左右翻篇':'总工作台';
+if(physical&&station&&!phone){
+  $('switchView').href=$('nativeDesk').href;
+  $('switchView').target='_blank';
+  $('switchView').rel='noopener noreferrer';
+  $('switchView').textContent='左右翻篇 · 实况发布';
+}
 $('switchView').hidden=batch;
 let source, all=[], list=[], current, filter='all', photo=0, selected=new Set(), toastTimer;
 let groups=[], ownerMap={}, scope='';
@@ -1826,7 +1846,24 @@ function fastTransfer(notes){
   document.body.append(a);a.click();a.remove();
   $('fastHelp').textContent='请在本机窗口核对 '+notes.length+' 篇稿件并生成高速码。若拒绝连接，双击「虚拟业务.cmd」后再试。';
 }
-$('fastGo').onclick=()=>fastTransfer(selected.size?picked():list);
+function nativeHelp(){
+  const c=modal('实物电商 · 小红书原生实况');
+  c.append(node('b','请用小红书扫一扫，扫描电脑上生成的预览码。'),
+    node('p','电脑双击「扫码发布台.cmd」，在实况发布台选择账号和笔记，确认生成单篇或合集码。手机切换到同一小红书账号再扫码。'),
+    node('p','普通网页跳转可能丢失后面的实况。进入编辑页请检查每张实况标识和图序。'));
+}
+function openNative(notes){
+  if(!physical||source.locked())return;
+  if(phone)return nativeHelp();
+  if(notes.some(n=>!list.includes(n)||archived(n)))return msg('所选稿件已变化，请重新选择。');
+  if(new Set(notes.map(n=>ownerMap[n.id]||'')).size>1)return msg('请按账号分组选篇，一次只传同一账号。');
+  const url=new URL($('nativeDesk').href);
+  if(notes.length)url.hash='native='+encodeURIComponent(JSON.stringify({v:1,ids:notes.map(n=>n.id)}));
+  const a=link('',url.href);
+  a.hidden=true;document.body.append(a);a.click();a.remove();
+  $('fastHelp').textContent='请在新窗口核对账号和稿件后生成预览码。若拒绝连接，双击「扫码发布台.cmd」后再试。';
+}
+$('fastGo').onclick=()=>physical?openNative(picked()):fastTransfer(selected.size?picked():list);
 $('permanent').onclick=()=>{
   const c=modal(label+' · 固定链接'),url=publicUrl();
   url.hash='station';
@@ -1839,34 +1876,21 @@ $('permanent').onclick=()=>{
   canvas.setAttribute('aria-label','在线总工作台固定二维码');
   drawQRCode(canvas,url.href);
   c.append(canvas,node('p',url.href),action('复制固定链接',()=>copyText(url.href),'primary'),
-    node('p','可收藏或用手机扫码。同步删除或恢复笔记后，刷新同一个链接即可。'),
+    node('p','这是工作台书签。发实况请用电脑「实况发布台」中的小红书原生预览码。'),
     node('small','打开该业务全部线上稿件，不限于当前勾选或筛选结果。分组和已发标记保存在各自浏览器。'));
 };
 async function stamp(notes){
   const bytes=new TextEncoder().encode(JSON.stringify(notes.map(n=>[n.id,n.title,n.body,n.tags,n.images.map(m=>m.url)])));
   return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
 }
-async function qr(notes){
-  if(!notes.length || source.locked())return;
-  if(!physical)return fastTransfer(notes);
-  if(new Set(notes.map(n=>groupName(n))).size>1)return msg('请先选择同一账号的稿件，再生成合集码。');
-  const c=modal(notes.length===1?'手机扫码取稿':'合成一个取稿码');
-  const url=publicUrl();
-  try{
-    url.hash='pick='+notes.map(n=>n.num).join(',')+'&v='+await stamp(notes);
-    if(!$('modal').open || source.locked())return;
-    const canvas=node('canvas');canvas.setAttribute('aria-label','手机取稿二维码');
-    drawQRCode(canvas,url.href);
-    const buttons=node('div',undefined,'row');
-    buttons.append(action('复制取稿链接',()=>copyText(url.href),'primary fill'),link('打开预览',url.href,'button'));
-    c.append(node('b',notes.length===1?notes[0].title:'共 '+notes.length+' 篇 · 第 '+notes.map(n=>n.num).join('、')+' 篇'),canvas,
-      node('p','用手机相机扫码，打开选中的稿件。实物稿件沿用原口令。小红书原生实况预览码需到电脑工具生成。'),
-      buttons,node('small','取稿范围用于选篇，无法限制公开文件的访问。请勿转发。'));
-  }catch{c.append(node('p','生成取稿码失败，请刷新页面或减少勾选篇数。'));}
+function qr(notes){
+  if(!notes.length||source.locked())return;
+  return physical?openNative(notes):fastTransfer(notes);
 }
 $('showCode').onclick=()=>qr([current]);
 $('merge').onclick=()=>qr(picked());
 function computer(){
+  if(physical&&phone)return nativeHelp();
   if(!physical){
     if(phone)return virtualInstructions();
     const c=modal('虚拟业务 · 本机工具');
@@ -1884,10 +1908,10 @@ function computer(){
     links.append(link(name+' ↗','http://127.0.0.1:17631/#'+tab,'button'));
   }
   c.append(node('b','本机总工作台'),links,node('b',physical?'小红书账号授权 · 原生实况生码':'新增稿件 · 批量导入 · 同网高速直传'),
-    node('p','以上功能需要运行映动的 Windows 电脑。当前在线页可独立浏览已上传的稿件和生成取稿码。'),
+    node('p','原生实况、单篇码和合集码在本机发布台生成。在线页可以浏览和勾选稿件。'),
     node('p','在安装了映动的电脑上，双击 LiveDesk 文件夹里的「'+launcher+'」，会自动启动服务并打开中转站。'),
     link('打开本机'+label+'中转站 ↗','http://127.0.0.1:17631/'+path,'button primary'),
-    node('small','如果看到「拒绝连接」，请先双击上面的启动文件。在线版不会自动同步电脑上的更改。'));
+    node('small','如果看到「拒绝连接」，请先双击上面的启动文件。'));
 }
 $('local').onclick=computer;
 const marked=n=>source.readDone(n);
@@ -1909,6 +1933,7 @@ async function readRecycle(){
     if(!r.ok)throw Error();
     const data=await r.json();
     if(data.version!==1||!Array.isArray(data[mode]))throw Error();
+    recycleUnavailable=false;
     sharedTrash=new Set(data[mode]);
     save('lastArchive',JSON.stringify(data[mode]));
   }catch{
@@ -1926,14 +1951,57 @@ function syncLink(notes,trash){
   const request={biz:mode,trash,keys:notes.map(n=>n.id)};
   return 'http://127.0.0.1:17631/desk-sync.html#'+encodeURIComponent(JSON.stringify(request));
 }
+let checkingArchive=false, lastCheck=0, refreshUntil=0, refreshTimer;
+async function checkForUpdates(){
+  if(!source||source.locked()||checkingArchive||document.hidden)return;
+  checkingArchive=true;lastCheck=Date.now();
+  const before=all.map(archived);
+  try{
+    await readRecycle();
+    if(all.some((n,i)=>before[i]!==archived(n)))render(undefined,false);
+    else syncNotice();
+  }finally{
+    checkingArchive=false;
+    if(Date.now()<refreshUntil) watchSync();
+  }
+}
+function watchSync(){
+  clearTimeout(refreshTimer);
+  refreshTimer=setTimeout(checkForUpdates,12000);
+}
+function returnToDesk(){
+  if(Date.now()-lastCheck>2000)checkForUpdates();
+  else if(Date.now()<refreshUntil)watchSync();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)returnToDesk()});
+window.addEventListener('focus',returnToDesk);
+window.addEventListener('pageshow',e=>{if(e.persisted)returnToDesk()});
+function openSync(notes,trash){
+  if(!notes.length||phone||source.locked())return;
+  const a=link('',syncLink(notes,trash));
+  a.hidden=true;document.body.append(a);a.click();a.remove();
+  refreshUntil=Date.now()+150000;watchSync();
+}
 function reviewSync(notes,trash){
   if(!notes.length)return;
-  const c=modal('同步到其他设备');
+  const c=modal('同步到总工作台');
   c.append(node('b',label+' · '+(trash?'移入回收站':'恢复')+' '+notes.length+' 篇'),
-    node('p','需要在运行映动的电脑上核对并确认。同步后，其他设备刷新在线总工作台和中转站即可看到更改，原链接继续使用。'),
-    node('p','只更新在线队列的显示状态，原文件、旧版手机页、本机资料库和小红书作品均保留。'),
-    link('前往本机核对 · '+notes.length+' 篇 ↗',syncLink(notes,trash),'button primary'),
+    node('p','请在电脑上核对后确认，在线总工作台和本机稿件会一起更新。原图、旧手机页和已发布作品保留。'),
+    action('前往本机核对 · '+notes.length+' 篇 ↗',()=>{close();openSync(notes,trash)},'primary'),
     node('small','如提示拒绝连接，请先在电脑上双击「启动映动.cmd」。完成同步后稍等片刻，再刷新本页。'));
+}
+function discardLocal(pending){
+  const c=modal('按线上队列显示');
+  const controls=node('div',undefined,'row confirmButtons');
+  controls.append(action('取消',close),action('按线上状态显示',()=>{
+    loadLocalTrash();
+    const next={...localTrash};
+    for(const note of pending)delete next[note.id];
+    if(!save('recycle',JSON.stringify(next)))return msg('当前浏览器无法保存。');
+    localTrash=next;close();filter='all';resetPick();render();
+    msg('已恢复线上显示状态，未改动本机资料库或 GitHub。');
+  },'primary'));
+  c.append(node('p','放弃「'+label+'」在此浏览器尚未同步的 '+pending.length+' 篇回收站更改？只更新当前浏览器，保留线上和本机稿件。'),controls);
 }
 function syncNotice(){
   const bar=$('syncNotice');
@@ -1943,13 +2011,21 @@ function syncNotice(){
   }
   if(batch)return;
   const pending=all.filter(n=>Object.hasOwn(localTrash,n.id)&&localTrash[n.id]!==sharedTrash.has(n.id));
-  if(!pending.length)return;
-  bar.hidden=false;
-  bar.append(node('span',pending.length+' 篇的回收站更改仅存于此浏览器。'+(phone?'需要跨设备更新，请到电脑端操作。':'')));
-  if(!phone)for(const trash of [true,false]){
-    const notes=pending.filter(n=>localTrash[n.id]===trash);
-    if(notes.length)bar.append(action('同步'+(trash?'删除':'恢复')+' '+notes.length+' 篇',()=>reviewSync(notes,trash),'link'));
+  if(!pending.length){
+    if(fragment.has('repair')&&!recycleUnavailable){
+      bar.append(node('span','当前浏览器没有待同步记录。若曾在别处删除，请在原浏览器打开此链接。'));
+      bar.hidden=false;
+    }
+    return;
   }
+  bar.hidden=false;
+  bar.append(node('span',pending.length+' 篇更改尚未确认同步至总工作台。'+(phone?'复制同步链接，在运行映动的电脑上打开并确认。':'如本机页打不开，请双击「启动映动.cmd」。')));
+  for(const trash of [true,false]){
+    const notes=pending.filter(n=>localTrash[n.id]===trash);
+    if(notes.length)bar.append(action((phone?'复制同步链接 · ':'补同步')+(trash?'删除':'恢复')+' '+notes.length+' 篇 ↗',
+      ()=>phone?copyText(syncLink(notes,trash)):openSync(notes,trash),'link'));
+  }
+  if(!recycleUnavailable)bar.append(action('按线上状态显示',()=>discardLocal(pending),'link'));
 }
 function confirmRecycle(notes,trash){
   if(!notes.length||source.locked())return;
@@ -1971,14 +2047,18 @@ function confirmRecycle(notes,trash){
     const keep=list.filter(n=>!notes.includes(n));
     const jump=keep.includes(current)?current:keep[Math.min(list.indexOf(current),keep.length-1)];
     resetPick();close();render(jump?.id,false);
-    msg(trash?'已移入回收站，可批量恢复':'已恢复 '+notes.length+' 篇');
+    if(!phone){
+      openSync(notes,trash);
+      msg('已更新此浏览器，请在本机窗口确认同步。');
+    }else msg(trash?'已移入此浏览器的回收站':'已在此浏览器恢复 '+notes.length+' 篇');
   },trash?'confirmDanger':'primary');
+  if(!phone)confirm.textContent=(trash?'删除':'恢复')+'并去同步 ↗';
   confirm.id='confirmRecycle';
   const controls=node('div',undefined,'row confirmButtons');
   controls.append(action('取消',close),confirm);
   c.append(node('b',label+' · '+(scope?$('account').selectedOptions[0]?.text+' · ':'')+notes.length+' 篇'),previewList,
     node('p',trash?'从此浏览器的发布队列移除，可在回收站恢复。原图、原稿和已发布的小红书作品都会保留。':'放回原来的待发布或已发布列表，保留账号分组。'),
-    node('small','仅作用于当前浏览器。如需其他设备也更新，可在电脑上另行确认同步。'),controls);
+    node('small',phone?'仅对当前浏览器生效。跨设备同步请在电脑上操作。':'下一步会打开本机核对页。确认后，GitHub 与本机总工作台一起更新。'),controls);
 }
 $('recycle').onclick=()=>confirmRecycle(picked(),filter!=='trash');
 $('removeOne').onclick=()=>confirmRecycle([current],filter!=='trash');
@@ -1993,8 +2073,10 @@ function checks(){
   $('all').disabled=!list.length;
   $('merge').disabled=$('assign').disabled=!size;
   const trash=filter==='trash';
-  if(!physical){
-    $('fastLane').hidden=trash;
+  $('fastLane').hidden=trash;
+  if(physical){
+    $('fastGo').textContent=phone?'查看实况说明':size?'实况扫码 · 已选 '+size+' 篇':'打开完整实况发布台 ↗';
+  }else{
     $('fastGo').disabled=!list.length;
     $('fastGo').textContent=phone?'查看扫码步骤':(size?'高速扫码发布 · 已选 '+size+' 篇':'高速扫码发布 · 当前列表 '+list.length+' 篇');
   }
@@ -2037,7 +2119,7 @@ function rows(){
     if(station){
       const ops=node('div',undefined,'itemOps');
       if(filter!=='trash'){
-        ops.append(action(physical?'扫码取稿':phone?'扫码说明':'高速扫码',()=>qr([n]),'soft'),action('复制文案',()=>copyText([n.title,full(n)].filter(Boolean).join('\n\n'))),
+        ops.append(action(physical?(phone?'实况说明':'实况扫码'):phone?'扫码说明':'高速扫码',()=>qr([n]),'soft'),action('复制文案',()=>copyText([n.title,full(n)].filter(Boolean).join('\n\n'))),
           action(done?'撤回已发':'标记已发',()=>toggleDone(n)));
       }
       ops.append(action(filter==='trash'?'恢复':'删除',()=>confirmRecycle([n],filter!=='trash'),filter==='trash'?'soft':'danger'));
@@ -2126,10 +2208,10 @@ function detail(){
   $('mediaInfo').textContent=n.images.length+' 张图'+(live?' · '+live+' 张实况':'');
   $('mobile').href=source.mobile(n);
   $('mobile').textContent=physical?'打开原实况页 ↗':'出门备用 · 随身发布 ↗';
-  $('extra').textContent=physical?(phone?'仅带静图':'复制取稿链接'):'复制工作台链接';
-  $('showCode').hidden=physical&&phone;$('openEditor').hidden=!physical||!phone;
+  $('extra').textContent=physical?(phone?'仅带静图':'复制网页看稿链接'):'复制工作台链接';
+  $('showCode').hidden=physical&&phone&&!live;$('openEditor').hidden=!physical||!phone||!!live;
   $('openEditor').querySelector('span').textContent=live?'试带实况去小红书':'带图文去小红书';
-  $('hint').textContent=physical?'手机网页导入可能丢失实况。需要原生实况码，请用「电脑工具」。':
+  $('hint').textContent=physical?'实况请用小红书扫描电脑发布台生成的预览码，核对每张图的实况标识。':
     '高速码 2 小时有效。请保持映动运行，手机扫码后可直接选篇，无需下载整包。';
   if(trash)$('hint').textContent='此篇已移入回收站。恢复后可以继续取稿。';
   $('thumbs').replaceChildren();
@@ -2221,6 +2303,10 @@ function display(){
   const wanted=all.find(n=>String(n.num)===fragment.get('view'));
   if(wanted&&archived(wanted)&&fragment.has('trash'))filter='trash';
   render(batch?all[0]?.id:wanted?.id||saved('position'));
+  if(!phone&&fragment.has('repair')){
+    const missing=all.filter(n=>localTrash[n.id]===true&&!sharedTrash.has(n.id));
+    if(missing.length)reviewSync(missing,true);
+  }
 }
 $('refresh').onclick=() =>location.reload();
 $('tryAgain').onclick=$('refresh').onclick;
@@ -2229,12 +2315,16 @@ window.addEventListener('storage',e=>{
   if(!source||$('desk').hidden)return;
   if(physical&&e.key==='livedesk_gh_unlock_v1'&&!e.newValue){source.lock();gate();return;}
   if(e.key===prefix+'groups'){loadGroups();reloadScope();}
-  if(e.key===prefix+'recycle')loadLocalTrash();
+  if(e.key===prefix+'lastArchive'){
+    try{sharedTrash=new Set(JSON.parse(e.newValue||'[]'));}catch{}
+  }
+  if(!e.key||e.key===prefix+'recycle'||e.key===prefix+'lastArchive')loadLocalTrash();
   if(e.key!==prefix+'position')render(undefined,false);
 });
 (async()=>{
   try{
     [source]=await Promise.all([CloudSources.load(mode),readRecycle()]);
+    lastCheck=Date.now();
     all=source.notes;
     if(batch){
       const keys=fragment.get('pick').split(',');
