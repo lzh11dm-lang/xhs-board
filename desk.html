@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#f6f7fc">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; connect-src 'self' http://127.0.0.1:17631/desk-ready; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>发布中转站 · 映动</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#1d2036;--sub:#656b84;--muted:#777f97;--line:#e6e7f0;--bg:#f5f6fb;--accent:#5946e6;--lav:#f0efff;--green:#12765f;--h:clamp(575px,calc(100dvh - 212px),820px);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);line-height:1.55;background:var(--bg);font-size:14px}
@@ -175,6 +175,20 @@ button.confirmDanger:hover:not(:disabled){background:#9a1e37;color:white;border-
   .virtualDesk #showCode{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.loader{animation:none}*{transition:none!important}}
+#libraryBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 0;border-radius:14px;background:#fff;border:1px solid var(--line);padding:12px 16px}
+#libraryBadge{color:#65532c;font-size:14px;white-space:nowrap}
+#libraryBar.connected #libraryBadge{color:var(--green)}
+#libraryBadge:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:8px}
+#libraryBar .row{flex-wrap:wrap;gap:8px 12px}
+#libraryStatus{color:var(--sub);font-size:13px}
+#libraryBar.warning #libraryStatus{color:#a13c20}
+#libraryActions .button,#libraryActions button{min-height:34px;font-size:13px}
+#libraryBar.connected+#pending+#gate+#desk .heading{padding-top:14px}
+.item .noCover{width:49px;height:61px;flex:none;border-radius:8px;background:var(--bg);display:grid;place-content:center;font-size:12px;color:var(--sub)}
+.station .noCover{width:80px;height:104px}
+#stage.noImage:after{content:'尚未配图';position:absolute;inset:0;display:grid;place-content:center;color:var(--sub)}
+.station .itemOps .link{grid-column:1/-1}
+@media(max-width:760px){#libraryActions .button{padding:6px 9px}#libraryBar{padding:10px}.station .noCover{width:56px;height:76px}.station .itemOps{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -192,6 +206,10 @@ button.confirmDanger:hover:not(:disabled){background:#9a1e37;color:white;border-
   </div>
 </header>
 <main class="wrap">
+  <div id="libraryBar" hidden>
+    <div class="row"><b id="libraryBadge"></b><span id="libraryStatus" role="status"></span></div>
+    <div id="libraryActions" class="row"></div>
+  </div>
   <section id="pending" class="splash"><div class="loader"></div><h2 id="progress">正在读取线上稿件…</h2><p id="error"></p><button class="primary" id="tryAgain" hidden>重新读取</button></section>
   <section id="gate" class="splash" hidden>
     <div class="lockIcon"><i data-i="lock"></i></div>
@@ -1647,6 +1665,10 @@ const mode = new URL(location.href).searchParams.get('biz') === 'virtual' ? 'vir
 const physical = mode === 'physical', label = physical ? '实物电商' : '虚拟业务';
 const prefix = 'yd.desk.1.' + mode + '.';
 const device = LiveDeskEditor.platform(navigator), phone = device !== 'desktop';
+const localLibrary = !!window.LocalLibrary;
+const pagesDesk='https://lzh11dm-lang.github.io/xhs-board/desk.html';
+const desktopHost='http://127.0.0.1:17631';
+const changedKey='yd.desk.'+mode+'.changed';
 const icons = {
   shop:'M3 9l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z M5 13v8h14v-8 M10 21v-6h4v6',
   grid:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
@@ -1729,6 +1751,11 @@ function saved(key){try{return localStorage.getItem(prefix+key);}catch{return nu
 function save(key,val){try{localStorage.setItem(prefix+key,val);return true;}catch{return false;}}
 const groupName=n=>groups.find(g=>g.id===ownerMap[n.id])?.name||'';
 function loadGroups(){
+  if(localLibrary){
+    groups=source.accounts;
+    ownerMap=Object.fromEntries(source.notes.map(n=>[n.id,n.accountId]));
+    return;
+  }
   try {
     const data=JSON.parse(saved('groups'));
     if(data && Array.isArray(data.groups) && data.owners && typeof data.owners==='object'){
@@ -1763,6 +1790,7 @@ const close=()=>$('modal').close();
 $('close').onclick=close;
 $('modal').onclose=()=>{$('content').replaceChildren();$('toast').hidden=true;};
 function manager(){
+  if(localLibrary)return localTask('accounts');
   const c=modal('账号分组');
   c.append(node('p',physical?'把本组稿件分给不同账号，方便筛选和扫码。分组保存在当前浏览器，小红书登录和授权仍在电脑端管理。':'分组仅用于当前浏览器筛选。高速码使用电脑上的虚拟账号和原图，请在本机核对归属。'));
   const row=node('div',undefined,'row'),name=node('input');
@@ -1793,6 +1821,7 @@ function picked(){return list.filter(n=>selected.has(n.id));}
 $('assign').onclick=()=>{
   const notes=picked();
   if(!notes.length)return;
+  if(localLibrary)return localTask('assign',notes);
   if(!groups.length)return manager();
   const c=modal('分配 '+notes.length+' 篇稿件'),s=node('select');
   options(s,'取消分配',false);s.selectedIndex=1;s.setAttribute('aria-label','选择账号');
@@ -1811,7 +1840,7 @@ function copyText(text){
   });
 }
 function publicUrl(){
-  const url=new URL(location.href);url.hash='';url.search='?biz='+mode;return url;
+  const url=new URL(localLibrary?pagesDesk:location.href);url.hash='';url.search='?biz='+mode;return url;
 }
 const localVirtual='http://127.0.0.1:17631/virtual.html#lan';
 const lanDigests=new Map();
@@ -1834,6 +1863,7 @@ function virtualInstructions(){
 }
 function fastTransfer(notes){
   if(physical)return;
+  if(localLibrary)return localTask('qr',notes);
   if(phone)return virtualInstructions();
   if(!notes.length||notes.some(n=>!list.includes(n)||archived(n)))return msg('请先选择发布队列中的稿件。');
   if(new Set(notes.map(n=>ownerMap[n.id]||'')).size>1)return msg('请先按账号分组筛选，每次只传一个账号。');
@@ -1854,6 +1884,7 @@ function nativeHelp(){
 }
 function openNative(notes){
   if(!physical||source.locked())return;
+  if(localLibrary&&notes.length)return localTask('qr',notes);
   if(phone)return nativeHelp();
   if(notes.some(n=>!list.includes(n)||archived(n)))return msg('所选稿件已变化，请重新选择。');
   if(new Set(notes.map(n=>ownerMap[n.id]||'')).size>1)return msg('请按账号分组选篇，一次只传同一账号。');
@@ -1877,7 +1908,7 @@ $('permanent').onclick=()=>{
   drawQRCode(canvas,url.href);
   c.append(canvas,node('p',url.href),action('复制固定链接',()=>copyText(url.href),'primary'),
     node('p','这是工作台书签。发实况请用电脑「实况发布台」中的小红书原生预览码。'),
-    node('small','打开该业务全部线上稿件，不限于当前勾选或筛选结果。分组和已发标记保存在各自浏览器。'));
+    node('small','电脑运行映动时可使用最新资料库，离线查看仅含已公开的稿件。'));
 };
 async function stamp(notes){
   const bytes=new TextEncoder().encode(JSON.stringify(notes.map(n=>[n.id,n.title,n.body,n.tags,n.images.map(m=>m.url)])));
@@ -1916,7 +1947,7 @@ function computer(){
 $('local').onclick=computer;
 const marked=n=>source.readDone(n);
 let sharedTrash=new Set(),localTrash={},recycleUnavailable=false;
-const archived=n=>Object.hasOwn(localTrash,n.id)?localTrash[n.id]:sharedTrash.has(n.id);
+const archived=n=>localLibrary?n.trash:Object.hasOwn(localTrash,n.id)?localTrash[n.id]:sharedTrash.has(n.id);
 function loadLocalTrash(){
   localTrash={};
   try{
@@ -1953,6 +1984,7 @@ function syncLink(notes,trash){
 }
 let checkingArchive=false, lastCheck=0, refreshUntil=0, refreshTimer;
 async function checkForUpdates(){
+  if(localLibrary)return refreshLibrary();
   if(!source||source.locked()||checkingArchive||document.hidden)return;
   checkingArchive=true;lastCheck=Date.now();
   const before=all.map(archived);
@@ -1970,6 +2002,7 @@ function watchSync(){
   refreshTimer=setTimeout(checkForUpdates,12000);
 }
 function returnToDesk(){
+  if(localLibrary)return refreshLibrary();
   if(Date.now()-lastCheck>2000)checkForUpdates();
   else if(Date.now()<refreshUntil)watchSync();
 }
@@ -2006,6 +2039,7 @@ function discardLocal(pending){
 function syncNotice(){
   const bar=$('syncNotice');
   bar.replaceChildren();bar.hidden=true;
+  if(localLibrary)return;
   if(recycleUnavailable){
     bar.append(node('span','暂时未获取最新回收站状态，请刷新后再核对。'));bar.hidden=false;
   }
@@ -2032,6 +2066,24 @@ function confirmRecycle(notes,trash){
   const title=trash?'移入回收站':'恢复笔记',c=modal(title);
   const previewList=node('ol',undefined,'confirmNotes');
   for(const n of notes)previewList.append(node('li',n.title));
+  if(localLibrary){
+    const title=(trash?'移入回收站':'恢复')+' '+notes.length+' 篇';
+    const confirm=action(title,async()=>{
+      confirm.disabled=true;
+      await changeLibrary(notes,'trash',trash);
+      confirm.disabled=false;
+    },trash?'confirmDanger':'primary');
+    confirm.id='confirmRecycle';
+    const controls=node('div',undefined,'row confirmButtons');
+    controls.append(action('取消',close),confirm);
+    const exported=notes.filter(n=>n.cloudKey).length;
+    c.append(node('b',label+' · '+title),previewList,
+      node('p',trash?'同步移出总工作台和发布队列，保留原图、已发标记和小红书作品。可在回收站恢复。':'按原账号恢复到发布队列，保留之前的发布标记。'),
+      node('small',exported?'其中 '+exported+' 篇也将同步 GitHub 回收站，仅更新已公开的稿件编号。':'这批稿件仅更新本机资料库。'),
+      controls);
+    if(!physical&&trash)controls.before(node('small','已有高速码若包含这些稿件将会停止。'));
+    return;
+  }
   const confirm=action(trash?'确认删除 '+notes.length+' 篇':'确认恢复 '+notes.length+' 篇',()=>{
     loadLocalTrash();
     if(notes.some(n=>!list.includes(n)||archived(n)===trash)||source.locked()){
@@ -2052,7 +2104,7 @@ function confirmRecycle(notes,trash){
       msg('已更新此浏览器，请在本机窗口确认同步。');
     }else msg(trash?'已移入此浏览器的回收站':'已在此浏览器恢复 '+notes.length+' 篇');
   },trash?'confirmDanger':'primary');
-  if(!phone)confirm.textContent=(trash?'删除':'恢复')+'并去同步 ↗';
+  confirm.textContent=phone?'暂存'+(trash?'删除':'恢复')+' · 待同步':(trash?'删除':'恢复')+'并去同步 ↗';
   confirm.id='confirmRecycle';
   const controls=node('div',undefined,'row confirmButtons');
   controls.append(action('取消',close),confirm);
@@ -2084,7 +2136,7 @@ function checks(){
   $('recycle').disabled=!size;
   $('recycle').className=trash?'soft':'danger';
   $('merge').hidden=$('assign').hidden=trash;
-  $('syncTrash').hidden=!trash||phone;
+  $('syncTrash').hidden=localLibrary||!trash||phone;
   $('syncTrash').disabled=!size;
 }
 function preview(img,m,kind='thumb'){
@@ -2102,10 +2154,11 @@ function rows(){
     box.setAttribute('aria-label','选择第 '+n.num+' 篇');
     box.onchange=()=>{if(box.checked)selected.add(n.id);else selected.delete(n.id);checks();};
     const b=action('',()=>{
-      if(station){location.href='?biz='+mode+'#view='+n.num+(filter==='trash'?'&trash=1':'');return;}
+      if(station){location.href='?biz='+mode+(localLibrary?'#id='+encodeURIComponent(n.id):'#view='+n.num)+(filter==='trash'?'&trash=1':'');return;}
       go(n);if(innerWidth<=925)$('viewer').scrollIntoView({block:'start'});
     });
-    const img=node('img');img.loading='lazy';img.decoding='async';preview(img,n.images[0]);
+    const img=n.images.length?node('img'):node('span','待配图','noCover');
+    if(n.images.length){img.loading='lazy';img.decoding='async';preview(img,n.images[0]);}
     const brief=node('span',undefined,'brief'),done=marked(n);
     brief.append(node('b',n.title),node('small',[String(n.num).padStart(2,'0'),done?'已发布':n.images.length+' 张图',groupName(n)].filter(Boolean).join(' · '),done?'sent':''));
     if(station){
@@ -2123,6 +2176,7 @@ function rows(){
           action(done?'撤回已发':'标记已发',()=>toggleDone(n)));
       }
       ops.append(action(filter==='trash'?'恢复':'删除',()=>confirmRecycle([n],filter!=='trash'),filter==='trash'?'soft':'danger'));
+      if(localLibrary&&filter!=='trash')ops.append(action('编辑笔记',()=>localTask('edit',[n]),'link'));
       r.append(ops);
     }
     frame.append(r);
@@ -2207,14 +2261,24 @@ function detail(){
   $('mark').textContent=isDone?'撤回已发标记':i===list.length-1?'标记已发':'已发 · 下一篇';
   $('mediaInfo').textContent=n.images.length+' 张图'+(live?' · '+live+' 张实况':'');
   $('mobile').href=source.mobile(n);
+  $('mobile').hidden=localLibrary;
   $('mobile').textContent=physical?'打开原实况页 ↗':'出门备用 · 随身发布 ↗';
   $('extra').textContent=physical?(phone?'仅带静图':'复制网页看稿链接'):'复制工作台链接';
+  if(localLibrary)$('extra').textContent='编辑笔记';
   $('showCode').hidden=physical&&phone&&!live;$('openEditor').hidden=!physical||!phone||!!live;
   $('openEditor').querySelector('span').textContent=live?'试带实况去小红书':'带图文去小红书';
   $('hint').textContent=physical?'实况请用小红书扫描电脑发布台生成的预览码，核对每张图的实况标识。':
     '高速码 2 小时有效。请保持映动运行，手机扫码后可直接选篇，无需下载整包。';
   if(trash)$('hint').textContent='此篇已移入回收站。恢复后可以继续取稿。';
   $('thumbs').replaceChildren();
+  $('stage').classList.toggle('noImage',!n.images.length);
+  $('zoom').disabled=$('showCode').disabled=!n.images.length;
+  $('photoNum').hidden=$('original').hidden=!n.images.length;
+  if(!n.images.length){
+    stopMedia();$('live').hidden=true;$('poster').removeAttribute('src');$('poster').alt='';
+    $('hint').textContent=trash?'恢复后可以继续编辑。':'在编辑笔记中配图后再扫码。';
+    return;
+  }
   n.images.forEach((m,k)=>{
     const btn=action('',()=>showPhoto(k)),img=node('img');
     btn.setAttribute('aria-label','第 '+(k+1)+' 张'+(m.live?'实况':'图片'));
@@ -2254,6 +2318,7 @@ $('copyTitle').onclick=()=>copyText(current.title);
 $('copyText').onclick=()=>copyText(full(current));
 function toggleDone(note){
   if(archived(note))return;
+  if(localLibrary)return changeLibrary([note],'done',!note.done);
   current=note;
   const done=marked(current),i=list.indexOf(current),next=!done?list[i+1]:null;
   if(!source.writeDone(current,!done))return msg('无法保存标记，请检查浏览器存储权限。');
@@ -2275,11 +2340,117 @@ function openEditor(alternate){
 }
 $('openEditor').onclick=()=>openEditor(false);
 $('extra').onclick=async()=>{
+  if(localLibrary)return localTask('edit',[current]);
   if(!physical)return copyText(publicUrl().href);
   if(phone)return openEditor(true);
   const n=current,url=publicUrl();
   url.hash='pick='+n.num+'&v='+await stamp([n]);copyText(url.href);
 };
+let changing=false,reading=false,readVersion=0;
+function localTask(task,notes=[]){
+  if(!source||changing)return;
+  if(notes.some(n=>!list.includes(n)))return msg('列表已更新，请重新选择。');
+  try{
+    LocalLibrary.open(mode,task,scope==='-'?'':scope,notes);
+  }catch(e){msg(e.message);}
+}
+function libraryStatus(mirror,offline=false){
+  const pending=Number(mirror?.pending)||0;
+  const warn=offline||!!mirror?.error;
+  $('libraryBar').classList.toggle('warning',warn);
+  $('libraryBadge').textContent=offline?'连接中断':'实时资料库';
+  $('libraryStatus').textContent=offline?'暂时连不上本机映动，恢复后会自动刷新。':
+    warn?'本机已保存，GitHub 回收站待同步'+(pending?' '+pending+' 篇，将自动重试。':'，请检查本机待同步清单。'):
+    pending?'本机已保存，正在同步 GitHub 回收站 '+pending+' 篇…':'与'+label+'中转站共用稿件和回收站';
+}
+function localAddress(){
+  return desktopHost+'/desk.html?biz='+mode+(station?'#station':'');
+}
+function setupLibraryBar(){
+  if(batch||phone&&!localLibrary)return;
+  const bar=$('libraryBar'),ops=$('libraryActions');
+  bar.hidden=false;
+  if(!localLibrary){
+    $('libraryBadge').textContent='线上副本';
+    $('libraryStatus').textContent='只显示已公开的稿件。新增、导入和多端同步请先启动电脑上的映动。';
+    const open=link('进入实时工作台 ↗',localAddress(),'button primary');
+    open.id='goLocal';ops.append(open);
+    return;
+  }
+  bar.classList.add('connected');
+  $('refresh').title='刷新实时资料库';
+  $('manage').lastChild.textContent='账号管理';
+  const create=action('＋ 新建笔记',()=>localTask('new'),'primary');
+  create.id='addNote';
+  const files=action('文件夹导入',()=>localTask('import'));
+  files.id='importNotes';
+  ops.append(link('打开'+label+'中转站 ↗',physical?'/scan.html':'/virtual.html','button'),files,create);
+  document.querySelector('footer span:first-child').lastChild.textContent='新稿保存在本机，固定链接可重复使用';
+  document.querySelector('footer span:last-child').textContent='仅同步已公开稿件的回收站状态。扫码后请在小红书核对账号并发布。';
+  $('fastLane').hidden=false;
+  if(!physical)$('fastHelp').textContent='按账号勾选稿件，确认后用手机相机扫码。电脑和手机需连同一路由器。';
+}
+async function preferLocal(){
+  // Only a public version beacon crosses origins. Navigate before reading the
+  // library. No library data, access tokens, local credentials or IDs in CORS.
+  if(phone||batch||fragment.has('repair')||fragment.has('view')||
+      location.origin!==new URL(pagesDesk).origin||new URL(location.href).searchParams.has('online'))return false;
+  loadLocalTrash();
+  const pending=Object.keys(localTrash).length;
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),1800);
+  try{
+    const resp=await fetch(desktopHost+'/desk-ready',{mode:'cors',cache:'no-store',credentials:'omit',redirect:'error',signal:abort.signal});
+    if(!resp.ok||(await resp.json()).desk!=='local-v1')return false;
+    if(pending){
+      await readRecycle();
+      if(Object.keys(localTrash).length||recycleUnavailable)return false;
+    }
+    location.replace(localAddress());
+    return true;
+  }catch{return false;}finally{clearTimeout(timer);}
+}
+function updateLibrary(next,jump){
+  const previous=new Map(all.filter(n=>selected.has(n.id)).map(n=>[n.id,n]));
+  const fresh=new Map(next.notes.map(n=>[n.id,n]));
+  for(const [id,n] of previous){
+    const updated=fresh.get(id);
+    if(!updated||updated.accountId!==n.accountId||updated.trash!==n.trash||
+       updated.title!==n.title||updated.body!==n.body||updated.tags!==n.tags||updated.done!==n.done||
+       JSON.stringify(n.images)!==JSON.stringify(updated.images))selected.delete(id);
+  }
+  source=next;all=source.notes;
+  loadGroups();reloadScope();
+  render(jump,false);libraryStatus(source.mirror);
+}
+async function refreshLibrary(){
+  if(!localLibrary||!source||changing||reading||document.hidden||$('modal').open)return;
+  reading=true;
+  const ticket=readVersion;
+  try{
+    const data=await LocalLibrary.request(mode,source.revision);
+    if(changing||ticket!==readVersion||$('modal').open)return;
+    if(data.unchanged)libraryStatus(data.mirror);
+    else updateLibrary(data,current?.id);
+  }catch{if(ticket===readVersion)libraryStatus(null,true);}
+  finally{reading=false;}
+}
+async function changeLibrary(notes,field,value){
+  if(changing||!notes.length||notes.some(n=>!list.includes(n)))return;
+  changing=true;readVersion++;
+  const ids=notes.map(n=>n.id),index=list.indexOf(notes[0]);
+  const keep=list.filter(n=>!notes.includes(n));
+  const next=field==='done'&&value?list[index+1]:keep.includes(current)?current:keep[Math.min(index,keep.length-1)];
+  try{
+    const result=await LocalLibrary.request(mode,source.revision,{ids,field,value});
+    close();
+    for(const id of ids)selected.delete(id);
+    updateLibrary(result,next?.id);
+    try{localStorage.setItem(changedKey,String(Date.now()));}catch{}
+    msg(field==='trash'?(value?'已移入回收站 ':'已恢复 ')+ids.length+' 篇':value?'已标记已发布':'已撤回发布标记');
+  }catch(e){
+    close();msg(e.name==='Error'?e.message:'无法确认保存结果，请刷新核对。');
+  }finally{changing=false;refreshLibrary();}
+}
 function gate(){
   stopMedia();if($('modal').open)close();
   $('desk').hidden=true;$('lock').hidden=true;$('gate').hidden=false;$('pin').focus();
@@ -2300,7 +2471,7 @@ function display(){
   $('resetBatch').hidden=!batch;$('resetBatch').href=publicUrl().href;
   document.querySelector('.scope').hidden=batch;
   loadGroups();reloadScope();
-  const wanted=all.find(n=>String(n.num)===fragment.get('view'));
+  const wanted=all.find(n=>localLibrary?n.id===fragment.get('id'):String(n.num)===fragment.get('view'));
   if(wanted&&archived(wanted)&&fragment.has('trash'))filter='trash';
   render(batch?all[0]?.id:wanted?.id||saved('position'));
   if(!phone&&fragment.has('repair')){
@@ -2312,6 +2483,7 @@ $('refresh').onclick=() =>location.reload();
 $('tryAgain').onclick=$('refresh').onclick;
 window.addEventListener('hashchange',()=>location.reload());
 window.addEventListener('storage',e=>{
+  if(localLibrary){if(e.key===changedKey)refreshLibrary();return;}
   if(!source||$('desk').hidden)return;
   if(physical&&e.key==='livedesk_gh_unlock_v1'&&!e.newValue){source.lock();gate();return;}
   if(e.key===prefix+'groups'){loadGroups();reloadScope();}
@@ -2323,6 +2495,16 @@ window.addEventListener('storage',e=>{
 });
 (async()=>{
   try{
+    setupLibraryBar();
+    if(localLibrary){
+      source=await LocalLibrary.request(mode);
+      all=source.notes;
+      display();
+      libraryStatus(source.mirror);
+      setInterval(refreshLibrary,4000);
+      return;
+    }
+    if(await preferLocal())return;
     [source]=await Promise.all([CloudSources.load(mode),readRecycle()]);
     lastCheck=Date.now();
     all=source.notes;
