@@ -103,14 +103,66 @@ nav{order:3;flex:1 0 100%}nav a{flex:1;justify-content:center;font-size:14px;pad
 .handset .batch{padding-bottom:15px}#toast{bottom:14%}
 }
 @media(max-width:415px){.scope{width:100%}.scope select{flex:1;max-width:none}.heading{padding-block:10px}.brand span{display:none}.paging button{font-size:13px;padding-inline:6px}.paging i{width:15px}.tools .light{font-size:13px}.copies button{font-size:13px}.actions button{font-size:13px}}
+.brand{color:var(--ink)}
+.heading>.row:first-child,.selectBar,.batch{flex-wrap:wrap}
+#switchView{font-size:13px;padding:6px 10px;min-height:32px}
+#filters button{font-size:12px;padding-inline:1px}
+.batch{padding:12px;gap:6px}.batch button{font-size:13px;white-space:nowrap;padding-inline:8px}
+button.danger{border-color:#f0d6dc;background:#fffafb}#removeOne{color:#b03951}
+button.danger:hover:not(:disabled),#removeOne:hover{background:#ffeff1;color:#ae1a38;border-color:#ebbfca}
+button.confirmDanger{background:#b42643;color:white;border-color:transparent}
+button.confirmDanger:hover:not(:disabled){background:#9a1e37;color:white;border-color:transparent}
+.confirmButtons{justify-content:flex-end}.confirmNotes{margin:0;max-height:min(35vh,320px);overflow:auto;border-radius:10px;background:var(--bg);padding:10px 12px 10px 38px;overflow-wrap:anywhere}
+.confirmNotes li{padding-block:3px}
+.stationShortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#syncNotice{display:flex;flex-wrap:wrap;gap:7px 16px;align-items:center;padding:10px 16px;margin-bottom:14px;font-size:13px;border-radius:12px;color:#81551c;background:#fff5e6}
+.station #viewer{display:none}.station .board{display:block}
+.station #queue{height:auto;max-height:none;display:block;background:none;border:none;border-radius:0;overflow:visible}
+#permanent{font-size:13px;padding:5px}
+.station .queueTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(325px,35%);gap:16px 12px;background:white;border-radius:18px;border:1px solid var(--line);padding:20px 24px;align-items:center}
+@media(min-width:761px) and (min-height:580px){.station .queueTop{position:sticky;top:6px;z-index:2;box-shadow:0 5px 16px #18184305}.station .item{scroll-margin-top:160px}}
+.station .selectBar{justify-content:flex-start;gap:12px;padding:0;min-height:38px}
+.station #filters{justify-self:start;width:min(100%,425px)}
+.station #filters button{font-size:14px;padding:6px}
+.station .search{margin:0}.station .batch{justify-content:flex-end;padding:0;border:none;gap:10px}
+.station .batch button{font-size:14px;padding:7px 14px}
+.station #merge{flex:none}
+.station #rows{grid-column:1/-1;overflow:visible;padding:0}
+.station #rows>p{padding:50px;text-align:center}
+.station .item{display:flex;gap:20px;background:white;border:1px solid var(--line);border-radius:18px;margin-top:14px;padding:18px 24px}
+.station .item:has(input:checked){border-color:#bdb6fb;background:#faf9ff}
+.station .item>button{gap:18px;min-width:0;padding:0}
+.station .item>button:hover{background:none}
+.station .item img{width:80px;height:104px;border-radius:10px}
+.station .brief{gap:8px}.station .brief b{font-size:17px;font-weight:650}
+.summaryText{color:var(--sub);font-weight:400;line-height:1.65;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.station .itemOps{display:grid;gap:8px;grid-template-columns:repeat(2,auto)}
+.station .itemOps button{border:1px solid var(--line);justify-content:center;padding:6px 11px;font-size:13px;min-height:34px;white-space:nowrap}
+.station .itemOps .soft{background:var(--lav);border-color:transparent}
+.station .itemOps button:only-child{grid-column:1/-1}
+@media(min-width:926px) and (max-width:1100px){
+  .batch{padding:10px 7px;gap:4px}.batch button{font-size:12px;padding-inline:6px}#merge i{display:none}
+}
+@media(max-width:760px){
+  .station #queue{display:flex}
+  .station .queueTop{display:flex;flex-direction:column;align-items:stretch;padding:12px;gap:10px;border-radius:16px}
+  .station .batch{justify-content:flex-start;padding:0;gap:6px}
+  .station #filters{width:100%}.station #filters button{padding-inline:2px;font-size:13px}
+  .station .batch button{padding-inline:9px;font-size:13px}
+  .station #rows{order:1}.station .item{flex-wrap:wrap;gap:11px;padding:14px}
+  .station .item>button{gap:10px}.station .item img{width:56px;height:76px}.station .brief{gap:4px}.station .brief b{font-size:15px}
+  .summaryText{font-size:13px;-webkit-line-clamp:1}
+  .station .itemOps{display:flex;flex:1 0 100%;gap:5px;justify-content:flex-end}
+  .station .itemOps button{padding:6px 4px;font-size:12px}.station .itemOps button:only-child{flex:0 0 80px}
+}
 @media(prefers-reduced-motion:reduce){.loader{animation:none}*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="bar wrap">
-    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="v" x2="1" y2="1"><stop stop-color="#9271ff"/><stop offset="1" stop-color="#503cf2"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#v)"/><circle cx="20" cy="20" r="12" fill="none" stroke="white" stroke-width="2.2" stroke-dasharray="59 18" transform="rotate(-1 20 20)" stroke-linecap="round"/><path fill="white" d="M17 13 27 20 17 27Z"/><circle cx="29" cy="10" r="3" fill="#e6ff9d"/></svg>
-映动<span>发布中转站</span></div>
+    <a class="brand" id="home" href="desk.html#station"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="v" x2="1" y2="1"><stop stop-color="#9271ff"/><stop offset="1" stop-color="#503cf2"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#v)"/><circle cx="20" cy="20" r="12" fill="none" stroke="white" stroke-width="2.2" stroke-dasharray="59 18" transform="rotate(-1 20 20)" stroke-linecap="round"/><path fill="white" d="M17 13 27 20 17 27Z"/><circle cx="29" cy="10" r="3" fill="#e6ff9d"/></svg>
+映动<span>总工作台</span></a>
     <nav aria-label="切换业务"><a id="physical" href="?biz=physical"><i data-i="shop"></i>实物电商</a><a id="virtual" href="?biz=virtual"><i data-i="grid"></i>虚拟业务</a></nav>
     <div class="tools">
       <button id="refresh" title="刷新线上稿件" aria-label="刷新线上稿件"><i data-i="refresh"></i></button>
@@ -131,19 +183,20 @@ nav{order:3;flex:1 0 100%}nav a{flex:1;justify-content:center;font-size:14px;pad
   </section>
   <section hidden id="desk">
     <div class="heading">
-      <div class="row"><h1 id="heading">发布队列</h1><span class="badge" id="total"></span></div>
+      <div class="row"><h1 id="heading">发布队列</h1><span class="badge" id="total"></span><a id="switchView" class="button"></a><button class="link" id="permanent" hidden>固定链接</button></div>
       <div class="row scope"><select id="account" aria-label="按账号分组筛选"></select><button id="manage"><i data-i="people"></i>账号分组</button></div>
       <a id="resetBatch" class="button" hidden>返回完整队列</a>
     </div>
+    <div id="syncNotice" hidden></div>
     <div class="board">
       <aside id="queue" class="card">
         <div class="queueTop">
-          <div id="filters" class="row"><button data-filter="todo">待发布</button><button data-filter="done">已发布</button><button data-filter="all">全部</button></div>
+          <div id="filters" class="row"><button data-filter="todo">待发布</button><button data-filter="done">已发布</button><button data-filter="all">全部</button><button data-filter="trash">回收站</button></div>
           <label class="search"><i data-i="search"></i><input id="query" placeholder="搜索标题、正文或话题" type="search" aria-label="搜索笔记"></label>
           <div class="row selectBar"><label><input type="checkbox" id="all"> 全选当前列表</label><button id="clear" class="link" hidden>取消选择</button><span id="count"></span></div>
         </div>
         <div id="rows" aria-label="笔记列表"></div>
-        <div class="row batch"><button id="assign" disabled>分配</button><button id="merge" class="soft" disabled><i data-i="qr"></i>选篇合成一码</button></div>
+        <div class="row batch"><button id="assign" disabled>分配</button><button id="merge" class="soft" disabled><i data-i="qr"></i>合成一码</button><button id="recycle" class="danger" disabled>批量删除</button><button id="syncTrash" hidden>同步删除</button></div>
       </aside>
       <article class="card viewer" id="viewer">
         <div class="paging">
@@ -163,7 +216,7 @@ nav{order:3;flex:1 0 100%}nav a{flex:1;justify-content:center;font-size:14px;pad
             <div class="row details"><span id="mediaInfo"></span><a id="original" download target="_blank" rel="noopener noreferrer">查看原图 <i data-i="out"></i></a></div>
           </section>
           <section class="copy">
-            <div class="row metadata"><span class="badge" id="posted"></span><span id="owner"></span><span id="date"></span></div>
+            <div class="row metadata"><span class="badge" id="posted"></span><span id="owner"></span><span id="date"></span><button class="link" id="removeOne">删除</button></div>
             <h2 id="title"></h2>
             <div class="text" id="copyArea" tabindex="0"><p id="body"></p><p id="tags"></p></div>
             <div class="row copies"><button id="copyTitle"><i data-i="copy"></i>复制标题</button><button id="copyText"><i data-i="copy"></i>复制正文和话题</button></div>
@@ -1590,6 +1643,18 @@ $(mode).setAttribute('aria-current','page');
 $('desk').classList.toggle('handset',phone);
 const fragment=new URLSearchParams(location.hash.slice(1));
 const batch=fragment.has('pick');
+const station=!batch && fragment.has('station');
+if(station){
+  document.body.classList.add('station');
+  document.querySelector('.queueTop').append(document.querySelector('.batch'));
+  $('permanent').hidden=false;
+  document.title='总工作台 · '+label+' · 映动';
+  for(const biz of ['physical','virtual'])$(biz).href='?biz='+biz+'#station';
+}
+$('home').href='?biz='+mode+'#station';
+$('switchView').href='?biz='+mode+(station?'':'#station');
+$('switchView').textContent=station?'左右翻篇':'总工作台';
+$('switchView').hidden=batch;
 let source, all=[], list=[], current, filter='all', photo=0, selected=new Set(), toastTimer;
 let groups=[], ownerMap={}, scope='';
 function node(tag,text,cls){
@@ -1696,6 +1761,16 @@ function copyText(text){
 function publicUrl(){
   const url=new URL(location.href);url.hash='';url.search='?biz='+mode;return url;
 }
+$('permanent').onclick=()=>{
+  const c=modal(label+' · 固定链接'),url=publicUrl();
+  url.hash='station';
+  const canvas=node('canvas');
+  canvas.setAttribute('aria-label','在线总工作台固定二维码');
+  drawQRCode(canvas,url.href);
+  c.append(canvas,node('p',url.href),action('复制固定链接',()=>copyText(url.href),'primary'),
+    node('p','可收藏或用手机扫码。同步删除或恢复笔记后，刷新同一个链接即可。'),
+    node('small','打开该业务全部线上稿件，不限于当前勾选或筛选结果。分组和已发标记保存在各自浏览器。'));
+};
 async function stamp(notes){
   const bytes=new TextEncoder().encode(JSON.stringify(notes.map(n=>[n.id,n.title,n.body,n.tags,n.images.map(m=>m.url)])));
   return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -1723,7 +1798,11 @@ function computer(){
   const c=modal('电脑工具');
   const path=physical?'scan.html':'virtual.html';
   const launcher=physical?'扫码发布台.cmd':'虚拟业务.cmd';
-  c.append(node('b',physical?'小红书账号授权 · 原生实况生码':'新增稿件 · 批量导入 · 同网高速直传'),
+  const links=node('div',undefined,'stationShortcuts');
+  for(const [tab,name] of Object.entries({station:'发布中转站',templates:'爆款模板库',library:'素材库',review:'测品复盘'})){
+    links.append(link(name+' ↗','http://127.0.0.1:17631/#'+tab,'button'));
+  }
+  c.append(node('b','本机总工作台'),links,node('b',physical?'小红书账号授权 · 原生实况生码':'新增稿件 · 批量导入 · 同网高速直传'),
     node('p','以上功能需要运行映动的 Windows 电脑。当前在线页可独立浏览已上传的稿件和生成取稿码。'),
     node('p','在安装了映动的电脑上，双击 LiveDesk 文件夹里的「'+launcher+'」，会自动启动服务并打开中转站。'),
     link('打开本机'+label+'中转站 ↗','http://127.0.0.1:17631/'+path,'button primary'),
@@ -1731,6 +1810,98 @@ function computer(){
 }
 $('local').onclick=computer;
 const marked=n=>source.readDone(n);
+let sharedTrash=new Set(),localTrash={},recycleUnavailable=false;
+const archived=n=>Object.hasOwn(localTrash,n.id)?localTrash[n.id]:sharedTrash.has(n.id);
+function loadLocalTrash(){
+  localTrash={};
+  try{
+    const entries=Object.entries(JSON.parse(saved('recycle')||'{}'));
+    localTrash=Object.fromEntries(entries.filter(([key,v])=>typeof v==='boolean'&&/^[a-z0-9]+$/.test(key)));
+  }catch{}
+}
+async function readRecycle(){
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),7500);
+  try{
+    const u=new URL('desk-recycle.json',location.href);
+    u.searchParams.set('r',Math.floor(Date.now()/30000));
+    const r=await fetch(u,{credentials:'omit',redirect:'error',mode:'same-origin',cache:'no-store',signal:abort.signal});
+    if(!r.ok)throw Error();
+    const data=await r.json();
+    if(data.version!==1||!Array.isArray(data[mode]))throw Error();
+    sharedTrash=new Set(data[mode]);
+    save('lastArchive',JSON.stringify(data[mode]));
+  }catch{
+    recycleUnavailable=true;
+    try{sharedTrash=new Set(JSON.parse(saved('lastArchive')||'[]'));}catch{}
+  }finally{clearTimeout(timer);}
+  loadLocalTrash();
+  if(!recycleUnavailable){
+    const keys=Object.keys(localTrash);
+    for(const key of keys)if(localTrash[key]===sharedTrash.has(key))delete localTrash[key];
+    if(keys.length!==Object.keys(localTrash).length)save('recycle',JSON.stringify(localTrash));
+  }
+}
+function syncLink(notes,trash){
+  const request={biz:mode,trash,keys:notes.map(n=>n.id)};
+  return 'http://127.0.0.1:17631/desk-sync.html#'+encodeURIComponent(JSON.stringify(request));
+}
+function reviewSync(notes,trash){
+  if(!notes.length)return;
+  const c=modal('同步到其他设备');
+  c.append(node('b',label+' · '+(trash?'移入回收站':'恢复')+' '+notes.length+' 篇'),
+    node('p','需要在运行映动的电脑上核对并确认。同步后，其他设备刷新在线总工作台和中转站即可看到更改，原链接继续使用。'),
+    node('p','只更新在线队列的显示状态，原文件、旧版手机页、本机资料库和小红书作品均保留。'),
+    link('前往本机核对 · '+notes.length+' 篇 ↗',syncLink(notes,trash),'button primary'),
+    node('small','如提示拒绝连接，请先在电脑上双击「启动映动.cmd」。完成同步后稍等片刻，再刷新本页。'));
+}
+function syncNotice(){
+  const bar=$('syncNotice');
+  bar.replaceChildren();bar.hidden=true;
+  if(recycleUnavailable){
+    bar.append(node('span','暂时未获取最新回收站状态，请刷新后再核对。'));bar.hidden=false;
+  }
+  if(batch)return;
+  const pending=all.filter(n=>Object.hasOwn(localTrash,n.id)&&localTrash[n.id]!==sharedTrash.has(n.id));
+  if(!pending.length)return;
+  bar.hidden=false;
+  bar.append(node('span',pending.length+' 篇的回收站更改仅存于此浏览器。'+(phone?'需要跨设备更新，请到电脑端操作。':'')));
+  if(!phone)for(const trash of [true,false]){
+    const notes=pending.filter(n=>localTrash[n.id]===trash);
+    if(notes.length)bar.append(action('同步'+(trash?'删除':'恢复')+' '+notes.length+' 篇',()=>reviewSync(notes,trash),'link'));
+  }
+}
+function confirmRecycle(notes,trash){
+  if(!notes.length||source.locked())return;
+  const title=trash?'移入回收站':'恢复笔记',c=modal(title);
+  const previewList=node('ol',undefined,'confirmNotes');
+  for(const n of notes)previewList.append(node('li',n.title));
+  const confirm=action(trash?'确认删除 '+notes.length+' 篇':'确认恢复 '+notes.length+' 篇',()=>{
+    loadLocalTrash();
+    if(notes.some(n=>!list.includes(n)||archived(n)===trash)||source.locked()){
+      close();resetPick();render();return msg('列表有变化，请重新选择。');
+    }
+    const updated={...localTrash};
+    for(const n of notes){
+      if(sharedTrash.has(n.id)===trash)delete updated[n.id];
+      else updated[n.id]=trash;
+    }
+    if(!save('recycle',JSON.stringify(updated)))return msg('浏览器未能保存，未更改任何笔记。');
+    localTrash=updated;
+    const keep=list.filter(n=>!notes.includes(n));
+    const jump=keep.includes(current)?current:keep[Math.min(list.indexOf(current),keep.length-1)];
+    resetPick();close();render(jump?.id,false);
+    msg(trash?'已移入回收站，可批量恢复':'已恢复 '+notes.length+' 篇');
+  },trash?'confirmDanger':'primary');
+  confirm.id='confirmRecycle';
+  const controls=node('div',undefined,'row confirmButtons');
+  controls.append(action('取消',close),confirm);
+  c.append(node('b',label+' · '+(scope?$('account').selectedOptions[0]?.text+' · ':'')+notes.length+' 篇'),previewList,
+    node('p',trash?'从此浏览器的发布队列移除，可在回收站恢复。原图、原稿和已发布的小红书作品都会保留。':'放回原来的待发布或已发布列表，保留账号分组。'),
+    node('small','仅作用于当前浏览器。如需其他设备也更新，可在电脑上另行确认同步。'),controls);
+}
+$('recycle').onclick=()=>confirmRecycle(picked(),filter!=='trash');
+$('removeOne').onclick=()=>confirmRecycle([current],filter!=='trash');
+$('syncTrash').onclick=()=>reviewSync(picked(),true);
 function resetPick(){selected.clear();}
 function checks(){
   const size=selected.size;
@@ -1740,6 +1911,13 @@ function checks(){
   $('all').indeterminate=!!size&&size!==list.length;
   $('all').disabled=!list.length;
   $('merge').disabled=$('assign').disabled=!size;
+  const trash=filter==='trash';
+  $('recycle').textContent=(trash?'批量恢复':'批量删除')+(size?' ('+size+')':'');
+  $('recycle').disabled=!size;
+  $('recycle').className=trash?'soft':'danger';
+  $('merge').hidden=$('assign').hidden=trash;
+  $('syncTrash').hidden=!trash||phone;
+  $('syncTrash').disabled=!size;
 }
 function preview(img,m,kind='thumb'){
   img.alt='';img.onerror=()=>{if(img.src!==m.url)img.src=m.url;else img.alt='图片暂时无法读取';};
@@ -1755,11 +1933,31 @@ function rows(){
     box.type='checkbox';box.checked=selected.has(n.id);
     box.setAttribute('aria-label','选择第 '+n.num+' 篇');
     box.onchange=()=>{if(box.checked)selected.add(n.id);else selected.delete(n.id);checks();};
-    const b=action('',()=>{go(n);if(innerWidth<=925)$('viewer').scrollIntoView({block:'start'});});
+    const b=action('',()=>{
+      if(station){location.href='?biz='+mode+'#view='+n.num+(filter==='trash'?'&trash=1':'');return;}
+      go(n);if(innerWidth<=925)$('viewer').scrollIntoView({block:'start'});
+    });
     const img=node('img');img.loading='lazy';img.decoding='async';preview(img,n.images[0]);
     const brief=node('span',undefined,'brief'),done=marked(n);
     brief.append(node('b',n.title),node('small',[String(n.num).padStart(2,'0'),done?'已发布':n.images.length+' 张图',groupName(n)].filter(Boolean).join(' · '),done?'sent':''));
-    b.append(img,brief);r.append(box,b);frame.append(r);
+    if(station){
+      const t=node('span',n.body||n.tags,'summaryText');
+      brief.insertBefore(t,brief.lastChild);
+      const count=n.images.filter(i=>i.live).length;
+      if(count)brief.lastChild.textContent+=' · 实况 × '+count;
+      if(n.schedule)brief.lastChild.textContent+=' · '+n.schedule.replace('T',' ').slice(0,16);
+    }
+    b.append(img,brief);r.append(box,b);
+    if(station){
+      const ops=node('div',undefined,'itemOps');
+      if(filter!=='trash'){
+        ops.append(action('扫码取稿',()=>qr([n]),'soft'),action('复制文案',()=>copyText([n.title,full(n)].filter(Boolean).join('\n\n'))),
+          action(done?'撤回已发':'标记已发',()=>toggleDone(n)));
+      }
+      ops.append(action(filter==='trash'?'恢复':'删除',()=>confirmRecycle([n],filter!=='trash'),filter==='trash'?'soft':'danger'));
+      r.append(ops);
+    }
+    frame.append(r);
   }
   frame.scrollTop=offset;checks();
 }
@@ -1772,20 +1970,23 @@ function follow(){
 }
 function render(jump,scroll=true){
   if(!source||source.locked())return;
-  let pool=all.filter(n=>!scope||(scope==='-'?!groupName(n):ownerMap[n.id]===scope));
+  const inScope=all.filter(n=>!scope||(scope==='-'?!groupName(n):ownerMap[n.id]===scope));
+  const pool=inScope.filter(n=>!archived(n)),removed=inScope.filter(archived);
   const done=pool.filter(marked).length,q=$('query').value.trim().toLowerCase();
   $('total').textContent=done+' / '+pool.length+' 已发';
   for(const b of $('filters').children){
     const f=b.dataset.filter;
     b.setAttribute('aria-pressed',String(filter===f));
-    b.textContent=f==='todo'?'待发布 '+(pool.length-done):f==='done'?'已发布 '+done:'全部 '+pool.length;
+    b.textContent=f==='todo'?'待发布 '+(pool.length-done):f==='done'?'已发布 '+done:f==='trash'?'回收站 '+removed.length:'全部 '+pool.length;
   }
-  list=pool.filter(n=>(filter==='all'||(filter==='done')===marked(n)) &&
+  list=(filter==='trash'?removed:pool).filter(n=>(filter==='trash'||filter==='all'||(filter==='done')===marked(n)) &&
     (!q || [n.title,n.body,n.tags].join(' ').toLowerCase().includes(q)));
   selected=new Set(list.filter(n=>selected.has(n.id)).map(n=>n.id));
   current=list.find(n=>n.id===(jump||current?.id))||list[0];
-  rows();detail();
-  if(scroll)follow();
+  rows();if(!station)detail();
+  if(scroll&&!station)follow();
+  if(station&&scroll)$('rows').scrollTop=0;
+  syncNotice();
 }
 function go(n){
   if(!n)return;
@@ -1831,6 +2032,10 @@ function detail(){
   $('owner').textContent=groupName(n)||'第 '+n.num+' 篇';
   $('date').textContent=n.schedule.replace('T',' ').slice(0,16);
   $('posted').textContent=isDone?'已发布':'待发布';$('posted').classList.toggle('done',isDone);
+  const trash=filter==='trash';
+  $('removeOne').textContent=trash?'恢复':'删除';
+  $('posted').textContent=trash?'回收站':$('posted').textContent;
+  document.querySelector('.actions').hidden=document.querySelector('.links').hidden=trash;
   $('mark').textContent=isDone?'撤回已发标记':i===list.length-1?'标记已发':'已发 · 下一篇';
   $('mediaInfo').textContent=n.images.length+' 张图'+(live?' · '+live+' 张实况':'');
   $('mobile').href=source.mobile(n);
@@ -1840,6 +2045,7 @@ function detail(){
   $('openEditor').querySelector('span').textContent=live?'试带实况去小红书':'带图文去小红书';
   $('hint').textContent=physical?'手机网页导入可能丢失实况。需要原生实况码，请用「电脑工具」。':
     '发送时使用线上原图。网络慢时可在随身页提前缓存，或用电脑同网直传。';
+  if(trash)$('hint').textContent='此篇已移入回收站。恢复后可以继续取稿。';
   $('thumbs').replaceChildren();
   n.images.forEach((m,k)=>{
     const btn=action('',()=>showPhoto(k)),img=node('img');
@@ -1863,7 +2069,7 @@ $('browse').onclick=()=>{
   }
 };
 window.addEventListener('keydown',e=>{
-  if($('modal').open||$('desk').hidden||/INPUT|TEXTAREA|SELECT|VIDEO/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(station||$('modal').open||$('desk').hidden||/INPUT|TEXTAREA|SELECT|VIDEO/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='ArrowLeft')$('prev').click();
   if(e.key==='ArrowRight')$('next').click();
 });
@@ -1878,14 +2084,17 @@ $('stage').addEventListener('touchend',e=>{
 const full=n=>[n.body,n.tags].filter(Boolean).join('\n\n');
 $('copyTitle').onclick=()=>copyText(current.title);
 $('copyText').onclick=()=>copyText(full(current));
-$('mark').onclick=()=>{
+function toggleDone(note){
+  if(archived(note))return;
+  current=note;
   const done=marked(current),i=list.indexOf(current),next=!done?list[i+1]:null;
   if(!source.writeDone(current,!done))return msg('无法保存标记，请检查浏览器存储权限。');
   selected.delete(current.id);
   render(next?.id || (filter!=='all'?list[i+1]?.id||list[i-1]?.id:null));
   msg(done?'已撤回本机标记':'已在此浏览器标记为已发布');
-  if(innerWidth<=925)$('viewer').scrollIntoView({block:'start'});
-};
+  if(!station&&innerWidth<=925)$('viewer').scrollIntoView({block:'start'});
+}
+$('mark').onclick=()=>toggleDone(current);
 function openEditor(alternate){
   if(device==='embedded')return msg('请使用手机自带浏览器打开。');
   if(!phone||!current||source.locked())return;
@@ -1918,11 +2127,13 @@ $('unlock').onsubmit=async e=>{
 function display(){
   $('pending').hidden=$('gate').hidden=true;$('desk').hidden=false;
   $('lock').hidden=!physical || !source.canLock;
-  $('heading').textContent=batch?'扫码取稿':'发布队列';
+  $('heading').textContent=batch?'扫码取稿':station?'发布中转站':'发布队列';
   $('resetBatch').hidden=!batch;$('resetBatch').href=publicUrl().href;
   document.querySelector('.scope').hidden=batch;
   loadGroups();reloadScope();
-  render(batch?all[0]?.id:saved('position'));
+  const wanted=all.find(n=>String(n.num)===fragment.get('view'));
+  if(wanted&&archived(wanted)&&fragment.has('trash'))filter='trash';
+  render(batch?all[0]?.id:wanted?.id||saved('position'));
 }
 $('refresh').onclick=() =>location.reload();
 $('tryAgain').onclick=$('refresh').onclick;
@@ -1931,11 +2142,12 @@ window.addEventListener('storage',e=>{
   if(!source||$('desk').hidden)return;
   if(physical&&e.key==='livedesk_gh_unlock_v1'&&!e.newValue){source.lock();gate();return;}
   if(e.key===prefix+'groups'){loadGroups();reloadScope();}
+  if(e.key===prefix+'recycle')loadLocalTrash();
   if(e.key!==prefix+'position')render(undefined,false);
 });
 (async()=>{
   try{
-    source=await CloudSources.load(mode);
+    [source]=await Promise.all([CloudSources.load(mode),readRecycle()]);
     all=source.notes;
     if(batch){
       const keys=fragment.get('pick').split(',');
