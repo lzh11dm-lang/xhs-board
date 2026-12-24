@@ -1,0 +1,1963 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#f6f7fc">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>发布中转站 · 映动</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#1d2036;--sub:#656b84;--muted:#777f97;--line:#e6e7f0;--bg:#f5f6fb;--accent:#5946e6;--lav:#f0efff;--green:#12765f;--h:clamp(575px,calc(100dvh - 212px),820px);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);line-height:1.55;background:var(--bg);font-size:14px}
+body,h1,h2,p{margin:0}button,a,input,select{font:inherit;color:inherit}button,a,select{cursor:pointer;touch-action:manipulation}
+a{text-decoration:none;color:var(--accent)}[hidden]{display:none!important}button,.button,select,input:not([type=checkbox]){border:1px solid var(--line);border-radius:10px;background:#fff;min-height:38px;padding:7px 13px;max-width:100%}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.35;font-weight:590;transition:background .14s}
+button:hover:not(:disabled),.button:hover{background:#f5f4ff;border-color:#d5d1fe;color:var(--accent)}
+button:disabled{opacity:.43;cursor:default}button:active:not(:disabled){transform:translateY(1px)}
+button.primary,.primary{background:var(--accent);border-color:transparent;color:white}
+button.primary:hover:not(:disabled),.primary:hover{background:#4938c9;color:white}button.soft,.soft{background:var(--lav);color:#4e3bd0;border-color:transparent}
+.light{color:#5145b6}.plain,.tools button:not(.light),button.link{border:0;background:transparent;padding:6px}
+button.link{color:var(--accent);min-height:25px;padding:0}
+:focus-visible{outline:3px solid #a9a1ff;outline-offset:2px}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;cursor:pointer;margin:0;vertical-align:middle}
+i{display:inline-flex;width:18px;height:18px;flex:none;vertical-align:middle}i svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1300px,94%);margin-inline:auto}
+.row,.bar,.brand,nav,.tools,nav a,.heading,footer,.paging,.modalHeader{display:flex;align-items:center;gap:10px}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar{justify-content:space-between;min-height:72px;gap:18px}.brand{font-size:21px;font-weight:770;letter-spacing:-.04em}.brand svg{width:34px;flex:none}
+.brand span{font-weight:550;color:var(--sub);font-size:15px;letter-spacing:0;border-left:1px solid var(--line);padding-left:13px;margin-left:3px}
+nav{background:#f3f4f9;gap:2px;border-radius:13px;padding:4px}
+nav a{padding:7px 21px;gap:7px;color:var(--sub);border-radius:10px;font-size:15px;font-weight:590}
+nav a[aria-current]{background:white;color:var(--accent);box-shadow:0 2px 6px #26256e11}
+.tools{gap:9px;color:var(--sub)}.tools button:not(.light){width:36px}
+h1{font-size:22px;letter-spacing:-.03em}h2{font-size:20px;line-height:1.45;overflow-wrap:anywhere}
+.heading{justify-content:space-between;padding:22px 2px 16px;flex-wrap:wrap}.scope select{max-width:195px}select{padding-right:8px}
+.badge{display:inline-flex;align-items:center;border-radius:7px;font-size:13px;color:#5341cd;background:var(--lav);padding:3px 9px;font-weight:600;white-space:nowrap}
+.done{background:#e6f7f1;color:var(--green)}.board{display:grid;grid-template-columns:minmax(270px,28%) minmax(0,1fr);gap:18px}
+.card,dialog,.splash{border:1px solid var(--line);background:white;border-radius:20px;box-shadow:0 5px 20px #22205303}
+.card{height:var(--h);min-width:0;overflow:hidden}
+aside{display:flex;flex-direction:column}.queueTop{padding:16px 16px 0}
+#filters{background:var(--bg);border-radius:10px;gap:2px;padding:4px}
+#filters button{white-space:nowrap;border:0;background:transparent;color:var(--sub);min-height:34px;padding:6px 3px;flex:1;font-size:13px}
+#filters button[aria-pressed=true]{box-shadow:0 1px 5px #2220560f;background:white;color:var(--accent);border-radius:8px}
+.search{display:flex;align-items:center;position:relative;margin-top:14px}.search i{position:absolute;left:11px;color:var(--muted)}
+.search input[type=search]{width:100%;padding-left:35px;background:#fcfcff}
+.selectBar{padding:12px 4px;justify-content:space-between;gap:6px;color:var(--sub);font-size:13px}
+.selectBar label{display:flex;align-items:center;gap:7px;cursor:pointer}
+#rows{overflow-y:auto;flex:1;overscroll-behavior:contain;min-height:0;padding:0 10px 8px;scrollbar-width:thin}
+.item{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:13px;border:1px solid transparent}
+.item.active{background:#f3f1ff;border-color:#ded9ff}
+.item button{flex:1;min-width:0;gap:11px;padding:2px;justify-content:flex-start;background:none;border:0;text-align:left}
+.item img{display:block;width:49px;height:61px;border-radius:7px;object-fit:cover;background:var(--bg);flex:none}
+.item .brief{min-width:0;display:grid;gap:4px}.brief b{font-size:14px;font-weight:560;line-height:1.42;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+small,.brief small{font-size:12px;color:var(--sub);font-weight:400}.brief small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brief .sent{color:var(--green)}
+.batch{padding:14px;border-top:1px solid var(--line)}#merge{flex:1}
+.viewer{display:flex;flex-direction:column}.paging{padding:14px 22px;border-bottom:1px solid var(--line);justify-content:space-between}
+#browse{font-variant-numeric:tabular-nums;font-size:16px}#detail{flex:1;min-height:0;display:grid;grid-template-columns:46% minmax(0,1fr);padding:24px;gap:clamp(16px,2vw,32px)}
+.media,.copy{min-width:0;min-height:0;display:flex;flex-direction:column}.media{gap:12px}
+#stage{flex:1;border-radius:14px;overflow:hidden;position:relative;background:#f3f3f8;min-height:0}
+#zoom,#video{height:100%;width:100%;position:absolute;inset:0;object-fit:contain;border:0;padding:0;background:transparent;cursor:zoom-in}
+#video{background:#151526;cursor:auto}#poster{width:100%;height:100%;object-fit:contain}
+#photoNum,#live{position:absolute;color:white;background:#191928b8;font-size:12px;border-radius:20px;top:12px;left:12px;padding:5px 11px;line-height:1.5;pointer-events:none}
+#live{pointer-events:auto;border:none;left:auto;right:12px;min-height:0;font-size:13px}#live i{width:15px}
+#thumbs{display:flex;overflow-x:auto;gap:8px;scrollbar-width:thin;padding-bottom:2px}
+#thumbs button{padding:2px;border:2px solid transparent;flex:0 0 calc((100% - 32px)/5);min-height:0;height:clamp(54px,8.5vh,83px);border-radius:11px}
+#thumbs button[aria-pressed=true]{border-color:var(--accent)}#thumbs img{display:block;width:100%;height:100%;object-fit:cover;border-radius:6px;background:var(--bg)}
+.details,.links,.metadata{font-size:13px;color:var(--sub);justify-content:space-between}.details i{width:14px;height:14px}
+.metadata{justify-content:flex-start;flex-wrap:wrap;gap:6px 11px}
+#owner{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%}#date{margin-left:auto}
+.copy{gap:13px;overflow:auto;scrollbar-width:thin}
+#title{font-size:clamp(19px,1.6vw,24px);letter-spacing:-.02em}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;flex:1;overflow-y:auto;min-height:95px;padding-right:6px;scrollbar-width:thin;font-size:15px;line-height:1.85;color:#45485f}
+#tags{color:#4857a5;margin-top:15px;line-height:1.8}#tags:empty{margin-top:0}
+.copies button,.actions button{flex:1;font-size:14px;min-height:40px;padding-inline:5px;white-space:nowrap}.copies button+button{flex:1.4}.actions{display:flex;gap:10px}.actions button{min-height:48px;font-size:15px}
+.links{flex-wrap:wrap;gap:4px 10px}.links a,button.link{font-weight:550}.hint,footer,#content p,.splash p,.dim{font-size:13px;line-height:1.6;color:var(--sub)}
+footer{padding:16px 2px 25px;justify-content:space-between}footer span:first-child{color:var(--green)}footer i{margin-right:5px}
+.splash{text-align:center;margin:10vh auto 0;padding:34px;max-width:435px}.splash p{margin:12px 0}
+.lockIcon{display:inline-grid;place-items:center;padding:12px;border-radius:14px;color:var(--accent);background:var(--lav);margin-bottom:10px}.lockIcon i{width:26px;height:26px}
+#unlock{display:flex;gap:8px;margin:20px auto 0}#pin{min-width:0;flex:1}#pinError,.danger{color:#ad3b4f}
+.loader{width:32px;height:32px;margin:0 auto 18px;border-radius:50%;border:3px solid var(--lav);border-top-color:var(--accent);animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#empty{margin:auto;text-align:center}#empty p{margin:14px 0;color:var(--sub)}
+dialog{width:min(472px,93vw);max-height:90dvh;padding:0;color:inherit;box-shadow:0 24px 74px #1a1b3340}
+dialog::backdrop{background:#18183270;backdrop-filter:blur(3px)}
+.modalHeader{justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:2}
+.modalHeader h2{font-size:18px}#content{padding:20px;display:grid;gap:14px}
+#content p{font-size:14px;overflow-wrap:anywhere}#content .row>*{min-width:0}#content .row input,#content .row a,#content .row select,#content .row .fill{flex:1}
+#content canvas{display:block;width:min(100%,252px);margin:auto;height:auto;image-rendering:pixelated}
+#content .quick{display:flex;gap:8px;align-items:center;text-align:left;justify-content:flex-start;overflow-wrap:anywhere}#content .quick span{flex:none;color:var(--sub)}#content .here{background:var(--lav);color:var(--accent)}
+#content .full{max-width:100%;max-height:70dvh;object-fit:contain;margin:auto}#modal.full{width:min(90vw,900px)}
+#toast{position:fixed;bottom:7%;left:50%;transform:translateX(-50%);max-width:92%;width:max-content;background:#24253f;color:white;padding:10px 20px;border-radius:12px;box-shadow:0 5px 20px #14142a30;z-index:5}
+@media(max-width:1060px){.wrap{width:96%}#detail{padding:18px;gap:16px;grid-template-columns:44% minmax(0,1fr)}.board{gap:12px}nav a{padding-inline:13px}.actions button{font-size:14px}.brand span{display:none}.copy{gap:11px}.item img{width:41px;height:55px}.item{gap:7px}.queueTop{padding-inline:12px}}
+@media(max-width:925px){.wrap{max-width:760px}.board{display:flex;flex-direction:column}.viewer{order:-1}.card{height:auto}.text{max-height:305px}.copy{overflow:visible}#queue{max-height:620px;margin-bottom:10px}#rows{flex:auto}#stage{flex:none;aspect-ratio:3/4}.media{align-self:start}.brand{font-size:18px}.bar{gap:8px}.tools{gap:2px}footer{align-items:flex-start;flex-direction:column}.heading{padding:15px 0}.scope{gap:6px}button,select{font-size:14px}}
+@media(max-width:700px){
+.wrap{width:94%}.bar{flex-wrap:wrap;padding:10px 0 12px;min-height:0}.brand span{display:block;font-size:14px}
+nav{order:3;flex:1 0 100%}nav a{flex:1;justify-content:center;font-size:14px;padding:6px}
+.heading{gap:8px}.heading h1{font-size:18px}.heading>.row:first-child{gap:6px}.scope{justify-content:space-between}.scope select{max-width:136px}.scope button,.scope select,#resetBatch{min-height:34px;padding:5px 9px;font-size:13px}
+.card{border-radius:16px}.paging{padding:10px;gap:3px}.paging button{padding-inline:9px;min-height:35px}#browse{font-size:14px;gap:3px}
+#detail{display:flex;flex-direction:column;padding:14px}.media{width:100%;gap:8px}#stage{width:100%;height:clamp(215px,40dvh,460px);aspect-ratio:auto}#thumbs button{height:64px;flex-basis:min(18%,70px)}
+.text{max-height:none;overflow:visible;flex:auto;min-height:0}#title{font-size:19px}.copy{gap:12px}.metadata{font-size:12px}.actions button{font-size:15px}
+#detail .copies{margin-top:4px}input:not([type=checkbox]){font-size:16px}
+#desk.handset #detail{padding-bottom:12px}#desk.handset .actions{position:fixed;z-index:3;bottom:0;left:0;width:100%;padding:10px 4% calc(10px + env(safe-area-inset-bottom));background:white;border-top:1px solid var(--line)}
+#desk.handset footer{padding-bottom:calc(92px + env(safe-area-inset-bottom))}#desk.handset .actions .primary{flex:1.5}
+.handset .batch{padding-bottom:15px}#toast{bottom:14%}
+}
+@media(max-width:415px){.scope{width:100%}.scope select{flex:1;max-width:none}.heading{padding-block:10px}.brand span{display:none}.paging button{font-size:13px;padding-inline:6px}.paging i{width:15px}.tools .light{font-size:13px}.copies button{font-size:13px}.actions button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.loader{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar wrap">
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="v" x2="1" y2="1"><stop stop-color="#9271ff"/><stop offset="1" stop-color="#503cf2"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#v)"/><circle cx="20" cy="20" r="12" fill="none" stroke="white" stroke-width="2.2" stroke-dasharray="59 18" transform="rotate(-1 20 20)" stroke-linecap="round"/><path fill="white" d="M17 13 27 20 17 27Z"/><circle cx="29" cy="10" r="3" fill="#e6ff9d"/></svg>
+映动<span>发布中转站</span></div>
+    <nav aria-label="切换业务"><a id="physical" href="?biz=physical"><i data-i="shop"></i>实物电商</a><a id="virtual" href="?biz=virtual"><i data-i="grid"></i>虚拟业务</a></nav>
+    <div class="tools">
+      <button id="refresh" title="刷新线上稿件" aria-label="刷新线上稿件"><i data-i="refresh"></i></button>
+      <button id="lock" title="锁定实物稿件" aria-label="锁定实物稿件" hidden><i data-i="lock"></i></button>
+      <button id="local" class="light"><i data-i="pc"></i>电脑工具</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="pending" class="splash"><div class="loader"></div><h2 id="progress">正在读取线上稿件…</h2><p id="error"></p><button class="primary" id="tryAgain" hidden>重新读取</button></section>
+  <section id="gate" class="splash" hidden>
+    <div class="lockIcon"><i data-i="lock"></i></div>
+    <h1>解锁实物中转站</h1>
+    <p>使用实物手机版的原口令，在此浏览器验证。</p>
+    <form id="unlock"><input id="pin" type="password" aria-label="原口令" placeholder="输入口令" autocomplete="off" required><button class="primary">解锁</button></form>
+    <p id="pinError" role="alert"></p>
+    <small>口令用于锁定界面，公开仓库里的素材仍可直接读取。</small>
+  </section>
+  <section hidden id="desk">
+    <div class="heading">
+      <div class="row"><h1 id="heading">发布队列</h1><span class="badge" id="total"></span></div>
+      <div class="row scope"><select id="account" aria-label="按账号分组筛选"></select><button id="manage"><i data-i="people"></i>账号分组</button></div>
+      <a id="resetBatch" class="button" hidden>返回完整队列</a>
+    </div>
+    <div class="board">
+      <aside id="queue" class="card">
+        <div class="queueTop">
+          <div id="filters" class="row"><button data-filter="todo">待发布</button><button data-filter="done">已发布</button><button data-filter="all">全部</button></div>
+          <label class="search"><i data-i="search"></i><input id="query" placeholder="搜索标题、正文或话题" type="search" aria-label="搜索笔记"></label>
+          <div class="row selectBar"><label><input type="checkbox" id="all"> 全选当前列表</label><button id="clear" class="link" hidden>取消选择</button><span id="count"></span></div>
+        </div>
+        <div id="rows" aria-label="笔记列表"></div>
+        <div class="row batch"><button id="assign" disabled>分配</button><button id="merge" class="soft" disabled><i data-i="qr"></i>选篇合成一码</button></div>
+      </aside>
+      <article class="card viewer" id="viewer">
+        <div class="paging">
+          <button id="prev"><i data-i="left"></i>上一篇</button>
+          <button class="plain" id="browse"><span id="index"></span><i data-i="down"></i></button>
+          <button id="next">下一篇<i data-i="right"></i></button>
+        </div>
+        <section id="empty" hidden><h2>这里还没有笔记</h2><p>换个筛选条件试试。</p><button id="reset">查看全部稿件</button></section>
+        <div id="detail">
+          <section class="media">
+            <div id="stage">
+              <button id="zoom" aria-label="放大查看原图"><img id="poster" alt="当前图片"></button>
+              <video id="video" controls playsinline muted hidden></video>
+              <span id="photoNum"></span><button id="live" hidden><i data-i="play"></i>播放实况</button>
+            </div>
+            <div id="thumbs"></div>
+            <div class="row details"><span id="mediaInfo"></span><a id="original" download target="_blank" rel="noopener noreferrer">查看原图 <i data-i="out"></i></a></div>
+          </section>
+          <section class="copy">
+            <div class="row metadata"><span class="badge" id="posted"></span><span id="owner"></span><span id="date"></span></div>
+            <h2 id="title"></h2>
+            <div class="text" id="copyArea" tabindex="0"><p id="body"></p><p id="tags"></p></div>
+            <div class="row copies"><button id="copyTitle"><i data-i="copy"></i>复制标题</button><button id="copyText"><i data-i="copy"></i>复制正文和话题</button></div>
+            <div class="actions">
+              <button id="showCode" class="primary"><i data-i="qr"></i>扫码取稿</button>
+              <button id="openEditor" class="primary" hidden><i data-i="send"></i><span>带图文去小红书</span></button>
+              <button id="mark" class="soft"></button>
+            </div>
+            <div class="row links"><a id="mobile" target="_blank" rel="noopener noreferrer"></a><button id="extra" class="link"></button></div>
+            <p class="hint" id="hint"></p>
+          </section>
+        </div>
+      </article>
+    </div>
+    <footer><span><i data-i="check"></i>线上稿件 · 无需电脑开机</span><span>分组和发布标记仅保存在当前浏览器。请在小红书核对账号后手动发布。</span></footer>
+  </section>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="modalHeader"><h2 id="modalTitle"></h2><button id="close" class="plain" aria-label="关闭"><i data-i="x"></i></button></div>
+  <div id="content"></div>
+</dialog>
+<div id="toast" hidden role="status"></div>
+<script>
+/*! qrcode 1.5.4, adapted for offline byte-mode URLs.
+Copyright (c) 2009 Kazuhiko Arase
+Copyright (c) 2011 Ryan Day
+The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
+
+The MIT License (MIT)
+
+Copyright (c) 2012 Ryan Day
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+;(function(){
+'use strict'
+const qr_utils = (function(){
+const exports = {}, module = {exports}
+let toSJISFunction
+const CODEWORDS_COUNT = [
+  0, // Not used
+  26, 44, 70, 100, 134, 172, 196, 242, 292, 346,
+  404, 466, 532, 581, 655, 733, 815, 901, 991, 1085,
+  1156, 1258, 1364, 1474, 1588, 1706, 1828, 1921, 2051, 2185,
+  2323, 2465, 2611, 2761, 2876, 3034, 3196, 3362, 3532, 3706
+]
+exports.getSymbolSize = function getSymbolSize (version) {
+  if (!version) throw new Error('"version" cannot be null or undefined')
+  if (version < 1 || version > 40) throw new Error('"version" should be in range from 1 to 40')
+  return version * 4 + 17
+}
+exports.getSymbolTotalCodewords = function getSymbolTotalCodewords (version) {
+  return CODEWORDS_COUNT[version]
+}
+exports.getBCHDigit = function (data) {
+  let digit = 0
+  while (data !== 0) {
+    digit++
+    data >>>= 1
+  }
+  return digit
+}
+exports.setToSJISFunction = function setToSJISFunction (f) {
+  if (typeof f !== 'function') {
+    throw new Error('"toSJISFunc" is not a valid function.')
+  }
+  toSJISFunction = f
+}
+exports.isKanjiModeEnabled = function () {
+  return typeof toSJISFunction !== 'undefined'
+}
+exports.toSJIS = function toSJIS (kanji) {
+  return toSJISFunction(kanji)
+}
+return module.exports
+})()
+
+const qr_error_correction_level = (function(){
+const exports = {}, module = {exports}
+exports.L = { bit: 1 }
+exports.M = { bit: 0 }
+exports.Q = { bit: 3 }
+exports.H = { bit: 2 }
+function fromString (string) {
+  if (typeof string !== 'string') {
+    throw new Error('Param is not a string')
+  }
+  const lcStr = string.toLowerCase()
+  switch (lcStr) {
+    case 'l':
+    case 'low':
+      return exports.L
+    case 'm':
+    case 'medium':
+      return exports.M
+    case 'q':
+    case 'quartile':
+      return exports.Q
+    case 'h':
+    case 'high':
+      return exports.H
+    default:
+      throw new Error('Unknown EC Level: ' + string)
+  }
+}
+exports.isValid = function isValid (level) {
+  return level && typeof level.bit !== 'undefined' &&
+    level.bit >= 0 && level.bit < 4
+}
+exports.from = function from (value, defaultValue) {
+  if (exports.isValid(value)) {
+    return value
+  }
+  try {
+    return fromString(value)
+  } catch (e) {
+    return defaultValue
+  }
+}
+return module.exports
+})()
+
+const qr_bit_buffer = (function(){
+const exports = {}, module = {exports}
+function BitBuffer () {
+  this.buffer = []
+  this.length = 0
+}
+BitBuffer.prototype = {
+  get: function (index) {
+    const bufIndex = Math.floor(index / 8)
+    return ((this.buffer[bufIndex] >>> (7 - index % 8)) & 1) === 1
+  },
+  put: function (num, length) {
+    for (let i = 0; i < length; i++) {
+      this.putBit(((num >>> (length - i - 1)) & 1) === 1)
+    }
+  },
+  getLengthInBits: function () {
+    return this.length
+  },
+  putBit: function (bit) {
+    const bufIndex = Math.floor(this.length / 8)
+    if (this.buffer.length <= bufIndex) {
+      this.buffer.push(0)
+    }
+    if (bit) {
+      this.buffer[bufIndex] |= (0x80 >>> (this.length % 8))
+    }
+    this.length++
+  }
+}
+module.exports = BitBuffer
+return module.exports
+})()
+
+const qr_bit_matrix = (function(){
+const exports = {}, module = {exports}
+function BitMatrix (size) {
+  if (!size || size < 1) {
+    throw new Error('BitMatrix size must be defined and greater than 0')
+  }
+  this.size = size
+  this.data = new Uint8Array(size * size)
+  this.reservedBit = new Uint8Array(size * size)
+}
+BitMatrix.prototype.set = function (row, col, value, reserved) {
+  const index = row * this.size + col
+  this.data[index] = value
+  if (reserved) this.reservedBit[index] = true
+}
+BitMatrix.prototype.get = function (row, col) {
+  return this.data[row * this.size + col]
+}
+BitMatrix.prototype.xor = function (row, col, value) {
+  this.data[row * this.size + col] ^= value
+}
+BitMatrix.prototype.isReserved = function (row, col) {
+  return this.reservedBit[row * this.size + col]
+}
+module.exports = BitMatrix
+return module.exports
+})()
+
+const qr_alignment_pattern = (function(){
+const exports = {}, module = {exports}
+const getSymbolSize = qr_utils.getSymbolSize
+exports.getRowColCoords = function getRowColCoords (version) {
+  if (version === 1) return []
+  const posCount = Math.floor(version / 7) + 2
+  const size = getSymbolSize(version)
+  const intervals = size === 145 ? 26 : Math.ceil((size - 13) / (2 * posCount - 2)) * 2
+  const positions = [size - 7] // Last coord is always (size - 7)
+  for (let i = 1; i < posCount - 1; i++) {
+    positions[i] = positions[i - 1] - intervals
+  }
+  positions.push(6) // First coord is always 6
+  return positions.reverse()
+}
+exports.getPositions = function getPositions (version) {
+  const coords = []
+  const pos = exports.getRowColCoords(version)
+  const posLength = pos.length
+  for (let i = 0; i < posLength; i++) {
+    for (let j = 0; j < posLength; j++) {
+      if ((i === 0 && j === 0) || // top-left
+          (i === 0 && j === posLength - 1) || // bottom-left
+          (i === posLength - 1 && j === 0)) { // top-right
+        continue
+      }
+      coords.push([pos[i], pos[j]])
+    }
+  }
+  return coords
+}
+return module.exports
+})()
+
+const qr_finder_pattern = (function(){
+const exports = {}, module = {exports}
+const getSymbolSize = qr_utils.getSymbolSize
+const FINDER_PATTERN_SIZE = 7
+exports.getPositions = function getPositions (version) {
+  const size = getSymbolSize(version)
+  return [
+    [0, 0],
+    [size - FINDER_PATTERN_SIZE, 0],
+    [0, size - FINDER_PATTERN_SIZE]
+  ]
+}
+return module.exports
+})()
+
+const qr_mask_pattern = (function(){
+const exports = {}, module = {exports}
+exports.Patterns = {
+  PATTERN000: 0,
+  PATTERN001: 1,
+  PATTERN010: 2,
+  PATTERN011: 3,
+  PATTERN100: 4,
+  PATTERN101: 5,
+  PATTERN110: 6,
+  PATTERN111: 7
+}
+const PenaltyScores = {
+  N1: 3,
+  N2: 3,
+  N3: 40,
+  N4: 10
+}
+exports.isValid = function isValid (mask) {
+  return mask != null && mask !== '' && !isNaN(mask) && mask >= 0 && mask <= 7
+}
+exports.from = function from (value) {
+  return exports.isValid(value) ? parseInt(value, 10) : undefined
+}
+exports.getPenaltyN1 = function getPenaltyN1 (data) {
+  const size = data.size
+  let points = 0
+  let sameCountCol = 0
+  let sameCountRow = 0
+  let lastCol = null
+  let lastRow = null
+  for (let row = 0; row < size; row++) {
+    sameCountCol = sameCountRow = 0
+    lastCol = lastRow = null
+    for (let col = 0; col < size; col++) {
+      let module = data.get(row, col)
+      if (module === lastCol) {
+        sameCountCol++
+      } else {
+        if (sameCountCol >= 5) points += PenaltyScores.N1 + (sameCountCol - 5)
+        lastCol = module
+        sameCountCol = 1
+      }
+      module = data.get(col, row)
+      if (module === lastRow) {
+        sameCountRow++
+      } else {
+        if (sameCountRow >= 5) points += PenaltyScores.N1 + (sameCountRow - 5)
+        lastRow = module
+        sameCountRow = 1
+      }
+    }
+    if (sameCountCol >= 5) points += PenaltyScores.N1 + (sameCountCol - 5)
+    if (sameCountRow >= 5) points += PenaltyScores.N1 + (sameCountRow - 5)
+  }
+  return points
+}
+exports.getPenaltyN2 = function getPenaltyN2 (data) {
+  const size = data.size
+  let points = 0
+  for (let row = 0; row < size - 1; row++) {
+    for (let col = 0; col < size - 1; col++) {
+      const last = data.get(row, col) +
+        data.get(row, col + 1) +
+        data.get(row + 1, col) +
+        data.get(row + 1, col + 1)
+      if (last === 4 || last === 0) points++
+    }
+  }
+  return points * PenaltyScores.N2
+}
+exports.getPenaltyN3 = function getPenaltyN3 (data) {
+  const size = data.size
+  let points = 0
+  let bitsCol = 0
+  let bitsRow = 0
+  for (let row = 0; row < size; row++) {
+    bitsCol = bitsRow = 0
+    for (let col = 0; col < size; col++) {
+      bitsCol = ((bitsCol << 1) & 0x7FF) | data.get(row, col)
+      if (col >= 10 && (bitsCol === 0x5D0 || bitsCol === 0x05D)) points++
+      bitsRow = ((bitsRow << 1) & 0x7FF) | data.get(col, row)
+      if (col >= 10 && (bitsRow === 0x5D0 || bitsRow === 0x05D)) points++
+    }
+  }
+  return points * PenaltyScores.N3
+}
+exports.getPenaltyN4 = function getPenaltyN4 (data) {
+  let darkCount = 0
+  const modulesCount = data.data.length
+  for (let i = 0; i < modulesCount; i++) darkCount += data.data[i]
+  const k = Math.abs(Math.ceil((darkCount * 100 / modulesCount) / 5) - 10)
+  return k * PenaltyScores.N4
+}
+function getMaskAt (maskPattern, i, j) {
+  switch (maskPattern) {
+    case exports.Patterns.PATTERN000: return (i + j) % 2 === 0
+    case exports.Patterns.PATTERN001: return i % 2 === 0
+    case exports.Patterns.PATTERN010: return j % 3 === 0
+    case exports.Patterns.PATTERN011: return (i + j) % 3 === 0
+    case exports.Patterns.PATTERN100: return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0
+    case exports.Patterns.PATTERN101: return (i * j) % 2 + (i * j) % 3 === 0
+    case exports.Patterns.PATTERN110: return ((i * j) % 2 + (i * j) % 3) % 2 === 0
+    case exports.Patterns.PATTERN111: return ((i * j) % 3 + (i + j) % 2) % 2 === 0
+    default: throw new Error('bad maskPattern:' + maskPattern)
+  }
+}
+exports.applyMask = function applyMask (pattern, data) {
+  const size = data.size
+  for (let col = 0; col < size; col++) {
+    for (let row = 0; row < size; row++) {
+      if (data.isReserved(row, col)) continue
+      data.xor(row, col, getMaskAt(pattern, row, col))
+    }
+  }
+}
+exports.getBestMask = function getBestMask (data, setupFormatFunc) {
+  const numPatterns = Object.keys(exports.Patterns).length
+  let bestPattern = 0
+  let lowerPenalty = Infinity
+  for (let p = 0; p < numPatterns; p++) {
+    setupFormatFunc(p)
+    exports.applyMask(p, data)
+    const penalty =
+      exports.getPenaltyN1(data) +
+      exports.getPenaltyN2(data) +
+      exports.getPenaltyN3(data) +
+      exports.getPenaltyN4(data)
+    exports.applyMask(p, data)
+    if (penalty < lowerPenalty) {
+      lowerPenalty = penalty
+      bestPattern = p
+    }
+  }
+  return bestPattern
+}
+return module.exports
+})()
+
+const qr_error_correction_code = (function(){
+const exports = {}, module = {exports}
+const ECLevel = qr_error_correction_level
+const EC_BLOCKS_TABLE = [
+  1, 1, 1, 1,
+  1, 1, 1, 1,
+  1, 1, 2, 2,
+  1, 2, 2, 4,
+  1, 2, 4, 4,
+  2, 4, 4, 4,
+  2, 4, 6, 5,
+  2, 4, 6, 6,
+  2, 5, 8, 8,
+  4, 5, 8, 8,
+  4, 5, 8, 11,
+  4, 8, 10, 11,
+  4, 9, 12, 16,
+  4, 9, 16, 16,
+  6, 10, 12, 18,
+  6, 10, 17, 16,
+  6, 11, 16, 19,
+  6, 13, 18, 21,
+  7, 14, 21, 25,
+  8, 16, 20, 25,
+  8, 17, 23, 25,
+  9, 17, 23, 34,
+  9, 18, 25, 30,
+  10, 20, 27, 32,
+  12, 21, 29, 35,
+  12, 23, 34, 37,
+  12, 25, 34, 40,
+  13, 26, 35, 42,
+  14, 28, 38, 45,
+  15, 29, 40, 48,
+  16, 31, 43, 51,
+  17, 33, 45, 54,
+  18, 35, 48, 57,
+  19, 37, 51, 60,
+  19, 38, 53, 63,
+  20, 40, 56, 66,
+  21, 43, 59, 70,
+  22, 45, 62, 74,
+  24, 47, 65, 77,
+  25, 49, 68, 81
+]
+const EC_CODEWORDS_TABLE = [
+  7, 10, 13, 17,
+  10, 16, 22, 28,
+  15, 26, 36, 44,
+  20, 36, 52, 64,
+  26, 48, 72, 88,
+  36, 64, 96, 112,
+  40, 72, 108, 130,
+  48, 88, 132, 156,
+  60, 110, 160, 192,
+  72, 130, 192, 224,
+  80, 150, 224, 264,
+  96, 176, 260, 308,
+  104, 198, 288, 352,
+  120, 216, 320, 384,
+  132, 240, 360, 432,
+  144, 280, 408, 480,
+  168, 308, 448, 532,
+  180, 338, 504, 588,
+  196, 364, 546, 650,
+  224, 416, 600, 700,
+  224, 442, 644, 750,
+  252, 476, 690, 816,
+  270, 504, 750, 900,
+  300, 560, 810, 960,
+  312, 588, 870, 1050,
+  336, 644, 952, 1110,
+  360, 700, 1020, 1200,
+  390, 728, 1050, 1260,
+  420, 784, 1140, 1350,
+  450, 812, 1200, 1440,
+  480, 868, 1290, 1530,
+  510, 924, 1350, 1620,
+  540, 980, 1440, 1710,
+  570, 1036, 1530, 1800,
+  570, 1064, 1590, 1890,
+  600, 1120, 1680, 1980,
+  630, 1204, 1770, 2100,
+  660, 1260, 1860, 2220,
+  720, 1316, 1950, 2310,
+  750, 1372, 2040, 2430
+]
+exports.getBlocksCount = function getBlocksCount (version, errorCorrectionLevel) {
+  switch (errorCorrectionLevel) {
+    case ECLevel.L:
+      return EC_BLOCKS_TABLE[(version - 1) * 4 + 0]
+    case ECLevel.M:
+      return EC_BLOCKS_TABLE[(version - 1) * 4 + 1]
+    case ECLevel.Q:
+      return EC_BLOCKS_TABLE[(version - 1) * 4 + 2]
+    case ECLevel.H:
+      return EC_BLOCKS_TABLE[(version - 1) * 4 + 3]
+    default:
+      return undefined
+  }
+}
+exports.getTotalCodewordsCount = function getTotalCodewordsCount (version, errorCorrectionLevel) {
+  switch (errorCorrectionLevel) {
+    case ECLevel.L:
+      return EC_CODEWORDS_TABLE[(version - 1) * 4 + 0]
+    case ECLevel.M:
+      return EC_CODEWORDS_TABLE[(version - 1) * 4 + 1]
+    case ECLevel.Q:
+      return EC_CODEWORDS_TABLE[(version - 1) * 4 + 2]
+    case ECLevel.H:
+      return EC_CODEWORDS_TABLE[(version - 1) * 4 + 3]
+    default:
+      return undefined
+  }
+}
+return module.exports
+})()
+
+const qr_galois_field = (function(){
+const exports = {}, module = {exports}
+const EXP_TABLE = new Uint8Array(512)
+const LOG_TABLE = new Uint8Array(256)
+;(function initTables () {
+  let x = 1
+  for (let i = 0; i < 255; i++) {
+    EXP_TABLE[i] = x
+    LOG_TABLE[x] = i
+    x <<= 1 // multiply by 2
+    if (x & 0x100) { // similar to x >= 256, but a lot faster (because 0x100 == 256)
+      x ^= 0x11D
+    }
+  }
+  for (let i = 255; i < 512; i++) {
+    EXP_TABLE[i] = EXP_TABLE[i - 255]
+  }
+}())
+exports.log = function log (n) {
+  if (n < 1) throw new Error('log(' + n + ')')
+  return LOG_TABLE[n]
+}
+exports.exp = function exp (n) {
+  return EXP_TABLE[n]
+}
+exports.mul = function mul (x, y) {
+  if (x === 0 || y === 0) return 0
+  return EXP_TABLE[LOG_TABLE[x] + LOG_TABLE[y]]
+}
+return module.exports
+})()
+
+const qr_polynomial = (function(){
+const exports = {}, module = {exports}
+const GF = qr_galois_field
+exports.mul = function mul (p1, p2) {
+  const coeff = new Uint8Array(p1.length + p2.length - 1)
+  for (let i = 0; i < p1.length; i++) {
+    for (let j = 0; j < p2.length; j++) {
+      coeff[i + j] ^= GF.mul(p1[i], p2[j])
+    }
+  }
+  return coeff
+}
+exports.mod = function mod (divident, divisor) {
+  let result = new Uint8Array(divident)
+  while ((result.length - divisor.length) >= 0) {
+    const coeff = result[0]
+    for (let i = 0; i < divisor.length; i++) {
+      result[i] ^= GF.mul(divisor[i], coeff)
+    }
+    let offset = 0
+    while (offset < result.length && result[offset] === 0) offset++
+    result = result.slice(offset)
+  }
+  return result
+}
+exports.generateECPolynomial = function generateECPolynomial (degree) {
+  let poly = new Uint8Array([1])
+  for (let i = 0; i < degree; i++) {
+    poly = exports.mul(poly, new Uint8Array([1, GF.exp(i)]))
+  }
+  return poly
+}
+return module.exports
+})()
+
+const qr_reed_solomon_encoder = (function(){
+const exports = {}, module = {exports}
+const Polynomial = qr_polynomial
+function ReedSolomonEncoder (degree) {
+  this.genPoly = undefined
+  this.degree = degree
+  if (this.degree) this.initialize(this.degree)
+}
+ReedSolomonEncoder.prototype.initialize = function initialize (degree) {
+  this.degree = degree
+  this.genPoly = Polynomial.generateECPolynomial(this.degree)
+}
+ReedSolomonEncoder.prototype.encode = function encode (data) {
+  if (!this.genPoly) {
+    throw new Error('Encoder not initialized')
+  }
+  const paddedData = new Uint8Array(data.length + this.degree)
+  paddedData.set(data)
+  const remainder = Polynomial.mod(paddedData, this.genPoly)
+  const start = this.degree - remainder.length
+  if (start > 0) {
+    const buff = new Uint8Array(this.degree)
+    buff.set(remainder, start)
+    return buff
+  }
+  return remainder
+}
+module.exports = ReedSolomonEncoder
+return module.exports
+})()
+
+const qr_version_check = (function(){
+const exports = {}, module = {exports}
+exports.isValid = function isValid (version) {
+  return !isNaN(version) && version >= 1 && version <= 40
+}
+return module.exports
+})()
+
+const qr_mode = (function(){
+const exports = {}, module = {exports}
+const VersionCheck = qr_version_check
+exports.NUMERIC = {
+  id: 'Numeric',
+  bit: 1 << 0,
+  ccBits: [10, 12, 14]
+}
+exports.ALPHANUMERIC = {
+  id: 'Alphanumeric',
+  bit: 1 << 1,
+  ccBits: [9, 11, 13]
+}
+exports.BYTE = {
+  id: 'Byte',
+  bit: 1 << 2,
+  ccBits: [8, 16, 16]
+}
+exports.KANJI = {
+  id: 'Kanji',
+  bit: 1 << 3,
+  ccBits: [8, 10, 12]
+}
+exports.MIXED = {
+  bit: -1
+}
+exports.getCharCountIndicator = function getCharCountIndicator (mode, version) {
+  if (!mode.ccBits) throw new Error('Invalid mode: ' + mode)
+  if (!VersionCheck.isValid(version)) {
+    throw new Error('Invalid version: ' + version)
+  }
+  if (version >= 1 && version < 10) return mode.ccBits[0]
+  else if (version < 27) return mode.ccBits[1]
+  return mode.ccBits[2]
+}
+exports.isValid = function isValid (mode) {
+  return mode && mode.bit && mode.ccBits
+}
+return module.exports
+})()
+
+const qr_version = (function(){
+const exports = {}, module = {exports}
+const Utils = qr_utils
+const ECCode = qr_error_correction_code
+const ECLevel = qr_error_correction_level
+const Mode = qr_mode
+const VersionCheck = qr_version_check
+const G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0)
+const G18_BCH = Utils.getBCHDigit(G18)
+function getBestVersionForDataLength (mode, length, errorCorrectionLevel) {
+  for (let currentVersion = 1; currentVersion <= 40; currentVersion++) {
+    if (length <= exports.getCapacity(currentVersion, errorCorrectionLevel, mode)) {
+      return currentVersion
+    }
+  }
+  return undefined
+}
+function getReservedBitsCount (mode, version) {
+  return Mode.getCharCountIndicator(mode, version) + 4
+}
+function getTotalBitsFromDataArray (segments, version) {
+  let totalBits = 0
+  segments.forEach(function (data) {
+    const reservedBits = getReservedBitsCount(data.mode, version)
+    totalBits += reservedBits + data.getBitsLength()
+  })
+  return totalBits
+}
+function getBestVersionForMixedData (segments, errorCorrectionLevel) {
+  for (let currentVersion = 1; currentVersion <= 40; currentVersion++) {
+    const length = getTotalBitsFromDataArray(segments, currentVersion)
+    if (length <= exports.getCapacity(currentVersion, errorCorrectionLevel, Mode.MIXED)) {
+      return currentVersion
+    }
+  }
+  return undefined
+}
+exports.from = function from (value, defaultValue) {
+  if (VersionCheck.isValid(value)) {
+    return parseInt(value, 10)
+  }
+  return defaultValue
+}
+exports.getCapacity = function getCapacity (version, errorCorrectionLevel, mode) {
+  if (!VersionCheck.isValid(version)) {
+    throw new Error('Invalid QR Code version')
+  }
+  if (typeof mode === 'undefined') mode = Mode.BYTE
+  const totalCodewords = Utils.getSymbolTotalCodewords(version)
+  const ecTotalCodewords = ECCode.getTotalCodewordsCount(version, errorCorrectionLevel)
+  const dataTotalCodewordsBits = (totalCodewords - ecTotalCodewords) * 8
+  if (mode === Mode.MIXED) return dataTotalCodewordsBits
+  const usableBits = dataTotalCodewordsBits - getReservedBitsCount(mode, version)
+  switch (mode) {
+    case Mode.NUMERIC:
+      return Math.floor((usableBits / 10) * 3)
+    case Mode.ALPHANUMERIC:
+      return Math.floor((usableBits / 11) * 2)
+    case Mode.KANJI:
+      return Math.floor(usableBits / 13)
+    case Mode.BYTE:
+    default:
+      return Math.floor(usableBits / 8)
+  }
+}
+exports.getBestVersionForData = function getBestVersionForData (data, errorCorrectionLevel) {
+  let seg
+  const ecl = ECLevel.from(errorCorrectionLevel, ECLevel.M)
+  if (Array.isArray(data)) {
+    if (data.length > 1) {
+      return getBestVersionForMixedData(data, ecl)
+    }
+    if (data.length === 0) {
+      return 1
+    }
+    seg = data[0]
+  } else {
+    seg = data
+  }
+  return getBestVersionForDataLength(seg.mode, seg.getLength(), ecl)
+}
+exports.getEncodedBits = function getEncodedBits (version) {
+  if (!VersionCheck.isValid(version) || version < 7) {
+    throw new Error('Invalid QR Code version')
+  }
+  let d = version << 12
+  while (Utils.getBCHDigit(d) - G18_BCH >= 0) {
+    d ^= (G18 << (Utils.getBCHDigit(d) - G18_BCH))
+  }
+  return (version << 12) | d
+}
+return module.exports
+})()
+
+const qr_format_info = (function(){
+const exports = {}, module = {exports}
+const Utils = qr_utils
+const G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0)
+const G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1)
+const G15_BCH = Utils.getBCHDigit(G15)
+exports.getEncodedBits = function getEncodedBits (errorCorrectionLevel, mask) {
+  const data = ((errorCorrectionLevel.bit << 3) | mask)
+  let d = data << 10
+  while (Utils.getBCHDigit(d) - G15_BCH >= 0) {
+    d ^= (G15 << (Utils.getBCHDigit(d) - G15_BCH))
+  }
+  return ((data << 10) | d) ^ G15_MASK
+}
+return module.exports
+})()
+
+const qr_byte_data = (function(){
+const exports = {}, module = {exports}
+const Mode = qr_mode
+function ByteData (data) {
+  this.mode = Mode.BYTE
+  if (typeof (data) === 'string') {
+    this.data = new TextEncoder().encode(data)
+  } else {
+    this.data = new Uint8Array(data)
+  }
+}
+ByteData.getBitsLength = function getBitsLength (length) {
+  return length * 8
+}
+ByteData.prototype.getLength = function getLength () {
+  return this.data.length
+}
+ByteData.prototype.getBitsLength = function getBitsLength () {
+  return ByteData.getBitsLength(this.data.length)
+}
+ByteData.prototype.write = function (bitBuffer) {
+  for (let i = 0, l = this.data.length; i < l; i++) {
+    bitBuffer.put(this.data[i], 8)
+  }
+}
+module.exports = ByteData
+return module.exports
+})()
+
+const qr_qrcode = (function(){
+const exports = {}, module = {exports}
+const Utils = qr_utils
+const ECLevel = qr_error_correction_level
+const BitBuffer = qr_bit_buffer
+const BitMatrix = qr_bit_matrix
+const AlignmentPattern = qr_alignment_pattern
+const FinderPattern = qr_finder_pattern
+const MaskPattern = qr_mask_pattern
+const ECCode = qr_error_correction_code
+const ReedSolomonEncoder = qr_reed_solomon_encoder
+const Version = qr_version
+const FormatInfo = qr_format_info
+const Mode = qr_mode
+const ByteData = qr_byte_data
+function setupFinderPattern (matrix, version) {
+  const size = matrix.size
+  const pos = FinderPattern.getPositions(version)
+  for (let i = 0; i < pos.length; i++) {
+    const row = pos[i][0]
+    const col = pos[i][1]
+    for (let r = -1; r <= 7; r++) {
+      if (row + r <= -1 || size <= row + r) continue
+      for (let c = -1; c <= 7; c++) {
+        if (col + c <= -1 || size <= col + c) continue
+        if ((r >= 0 && r <= 6 && (c === 0 || c === 6)) ||
+          (c >= 0 && c <= 6 && (r === 0 || r === 6)) ||
+          (r >= 2 && r <= 4 && c >= 2 && c <= 4)) {
+          matrix.set(row + r, col + c, true, true)
+        } else {
+          matrix.set(row + r, col + c, false, true)
+        }
+      }
+    }
+  }
+}
+function setupTimingPattern (matrix) {
+  const size = matrix.size
+  for (let r = 8; r < size - 8; r++) {
+    const value = r % 2 === 0
+    matrix.set(r, 6, value, true)
+    matrix.set(6, r, value, true)
+  }
+}
+function setupAlignmentPattern (matrix, version) {
+  const pos = AlignmentPattern.getPositions(version)
+  for (let i = 0; i < pos.length; i++) {
+    const row = pos[i][0]
+    const col = pos[i][1]
+    for (let r = -2; r <= 2; r++) {
+      for (let c = -2; c <= 2; c++) {
+        if (r === -2 || r === 2 || c === -2 || c === 2 ||
+          (r === 0 && c === 0)) {
+          matrix.set(row + r, col + c, true, true)
+        } else {
+          matrix.set(row + r, col + c, false, true)
+        }
+      }
+    }
+  }
+}
+function setupVersionInfo (matrix, version) {
+  const size = matrix.size
+  const bits = Version.getEncodedBits(version)
+  let row, col, mod
+  for (let i = 0; i < 18; i++) {
+    row = Math.floor(i / 3)
+    col = i % 3 + size - 8 - 3
+    mod = ((bits >> i) & 1) === 1
+    matrix.set(row, col, mod, true)
+    matrix.set(col, row, mod, true)
+  }
+}
+function setupFormatInfo (matrix, errorCorrectionLevel, maskPattern) {
+  const size = matrix.size
+  const bits = FormatInfo.getEncodedBits(errorCorrectionLevel, maskPattern)
+  let i, mod
+  for (i = 0; i < 15; i++) {
+    mod = ((bits >> i) & 1) === 1
+    if (i < 6) {
+      matrix.set(i, 8, mod, true)
+    } else if (i < 8) {
+      matrix.set(i + 1, 8, mod, true)
+    } else {
+      matrix.set(size - 15 + i, 8, mod, true)
+    }
+    if (i < 8) {
+      matrix.set(8, size - i - 1, mod, true)
+    } else if (i < 9) {
+      matrix.set(8, 15 - i - 1 + 1, mod, true)
+    } else {
+      matrix.set(8, 15 - i - 1, mod, true)
+    }
+  }
+  matrix.set(size - 8, 8, 1, true)
+}
+function setupData (matrix, data) {
+  const size = matrix.size
+  let inc = -1
+  let row = size - 1
+  let bitIndex = 7
+  let byteIndex = 0
+  for (let col = size - 1; col > 0; col -= 2) {
+    if (col === 6) col--
+    while (true) {
+      for (let c = 0; c < 2; c++) {
+        if (!matrix.isReserved(row, col - c)) {
+          let dark = false
+          if (byteIndex < data.length) {
+            dark = (((data[byteIndex] >>> bitIndex) & 1) === 1)
+          }
+          matrix.set(row, col - c, dark)
+          bitIndex--
+          if (bitIndex === -1) {
+            byteIndex++
+            bitIndex = 7
+          }
+        }
+      }
+      row += inc
+      if (row < 0 || size <= row) {
+        row -= inc
+        inc = -inc
+        break
+      }
+    }
+  }
+}
+function createData (version, errorCorrectionLevel, segments) {
+  const buffer = new BitBuffer()
+  segments.forEach(function (data) {
+    buffer.put(data.mode.bit, 4)
+    buffer.put(data.getLength(), Mode.getCharCountIndicator(data.mode, version))
+    data.write(buffer)
+  })
+  const totalCodewords = Utils.getSymbolTotalCodewords(version)
+  const ecTotalCodewords = ECCode.getTotalCodewordsCount(version, errorCorrectionLevel)
+  const dataTotalCodewordsBits = (totalCodewords - ecTotalCodewords) * 8
+  if (buffer.getLengthInBits() + 4 <= dataTotalCodewordsBits) {
+    buffer.put(0, 4)
+  }
+  while (buffer.getLengthInBits() % 8 !== 0) {
+    buffer.putBit(0)
+  }
+  const remainingByte = (dataTotalCodewordsBits - buffer.getLengthInBits()) / 8
+  for (let i = 0; i < remainingByte; i++) {
+    buffer.put(i % 2 ? 0x11 : 0xEC, 8)
+  }
+  return createCodewords(buffer, version, errorCorrectionLevel)
+}
+function createCodewords (bitBuffer, version, errorCorrectionLevel) {
+  const totalCodewords = Utils.getSymbolTotalCodewords(version)
+  const ecTotalCodewords = ECCode.getTotalCodewordsCount(version, errorCorrectionLevel)
+  const dataTotalCodewords = totalCodewords - ecTotalCodewords
+  const ecTotalBlocks = ECCode.getBlocksCount(version, errorCorrectionLevel)
+  const blocksInGroup2 = totalCodewords % ecTotalBlocks
+  const blocksInGroup1 = ecTotalBlocks - blocksInGroup2
+  const totalCodewordsInGroup1 = Math.floor(totalCodewords / ecTotalBlocks)
+  const dataCodewordsInGroup1 = Math.floor(dataTotalCodewords / ecTotalBlocks)
+  const dataCodewordsInGroup2 = dataCodewordsInGroup1 + 1
+  const ecCount = totalCodewordsInGroup1 - dataCodewordsInGroup1
+  const rs = new ReedSolomonEncoder(ecCount)
+  let offset = 0
+  const dcData = new Array(ecTotalBlocks)
+  const ecData = new Array(ecTotalBlocks)
+  let maxDataSize = 0
+  const buffer = new Uint8Array(bitBuffer.buffer)
+  for (let b = 0; b < ecTotalBlocks; b++) {
+    const dataSize = b < blocksInGroup1 ? dataCodewordsInGroup1 : dataCodewordsInGroup2
+    dcData[b] = buffer.slice(offset, offset + dataSize)
+    ecData[b] = rs.encode(dcData[b])
+    offset += dataSize
+    maxDataSize = Math.max(maxDataSize, dataSize)
+  }
+  const data = new Uint8Array(totalCodewords)
+  let index = 0
+  let i, r
+  for (i = 0; i < maxDataSize; i++) {
+    for (r = 0; r < ecTotalBlocks; r++) {
+      if (i < dcData[r].length) {
+        data[index++] = dcData[r][i]
+      }
+    }
+  }
+  for (i = 0; i < ecCount; i++) {
+    for (r = 0; r < ecTotalBlocks; r++) {
+      data[index++] = ecData[r][i]
+    }
+  }
+  return data
+}
+function createSymbol (data, version, errorCorrectionLevel, maskPattern) {
+  const segments = [new ByteData(data)]
+  const bestVersion = Version.getBestVersionForData(segments, errorCorrectionLevel)
+  if (!bestVersion) {
+    throw new Error('The amount of data is too big to be stored in a QR Code')
+  }
+  if (!version) {
+    version = bestVersion
+  } else if (version < bestVersion) {
+    throw new Error('\n' +
+      'The chosen QR Code version cannot contain this amount of data.\n' +
+      'Minimum version required to store current data is: ' + bestVersion + '.\n'
+    )
+  }
+  const dataBits = createData(version, errorCorrectionLevel, segments)
+  const moduleCount = Utils.getSymbolSize(version)
+  const modules = new BitMatrix(moduleCount)
+  setupFinderPattern(modules, version)
+  setupTimingPattern(modules)
+  setupAlignmentPattern(modules, version)
+  setupFormatInfo(modules, errorCorrectionLevel, 0)
+  if (version >= 7) {
+    setupVersionInfo(modules, version)
+  }
+  setupData(modules, dataBits)
+  if (isNaN(maskPattern)) {
+    maskPattern = MaskPattern.getBestMask(modules,
+      setupFormatInfo.bind(null, modules, errorCorrectionLevel))
+  }
+  MaskPattern.applyMask(maskPattern, modules)
+  setupFormatInfo(modules, errorCorrectionLevel, maskPattern)
+  return {
+    modules: modules,
+    version: version,
+    errorCorrectionLevel: errorCorrectionLevel,
+    maskPattern: maskPattern,
+    segments: segments
+  }
+}
+exports.create = function create (data, options) {
+  if (typeof data === 'undefined' || data === '') {
+    throw new Error('No input text')
+  }
+  let errorCorrectionLevel = ECLevel.M
+  let version
+  let mask
+  if (typeof options !== 'undefined') {
+    errorCorrectionLevel = ECLevel.from(options.errorCorrectionLevel, ECLevel.M)
+    version = Version.from(options.version)
+    mask = MaskPattern.from(options.maskPattern)
+    if (options.toSJISFunc) {
+      Utils.setToSJISFunction(options.toSJISFunc)
+    }
+  }
+  return createSymbol(data, version, errorCorrectionLevel, mask)
+}
+return module.exports
+})()
+
+window.drawQRCode = function drawQRCode(canvas, absoluteUrl) {
+  const {modules} = qr_qrcode.create(absoluteUrl)
+  const quiet = 4, scale = Math.max(4, Math.ceil(480 / (modules.size + quiet * 2)))
+  const size = (modules.size + quiet * 2) * scale
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, size, size)
+  ctx.fillStyle = '#000'
+  for (let y = 0; y < modules.size; y++) {
+    for (let x = 0; x < modules.size; x++) {
+      if (modules.get(y, x)) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale)
+    }
+  }
+}
+})();
+
+;
+/* Shared by the expiring receiver and the exported mobile board.
+   App links are version-dependent. Opening an editor never confirms a post. */
+(function (root) {
+  'use strict';
+
+  function platform(nav) {
+    var ua = nav.userAgent || '';
+    if (/MicroMessenger|wxwork|WeCom|\bQQ\/|Weibo|DingTalk|Lark|Feishu|AlipayClient|Aweme/i.test(ua)) return 'embedded';
+    if (/iPhone|iPod|iPad/i.test(ua) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1)) return 'ios';
+    if (/HarmonyOS|OpenHarmony|ArkWeb|HMOS|Harmony\/|huawei_hm/i.test(ua)) return 'harmony';
+    return /Android|\bAdr\b/i.test(ua) ? 'android' : 'desktop';
+  }
+
+  function prepare(note, page) {
+    var site = new URL(page);
+    if (site.protocol !== 'https:') throw Error('带图打开需要 HTTPS。请用公网接收码，或使用下方手动存图。');
+    var board = Array.isArray(note.images);
+    var items = board ? note.images : note.media;
+    if (!items || !items.length) throw Error('这篇还没有可带入的图片或视频。');
+    if (items.length > 18) throw Error('图片超过 18 张，请先拆分笔记。');
+    var base = site.origin + site.pathname.replace(/(?:\/(?:index|editor)\.html)?\/*$/i, '') + '/';
+    // Never give the app a batch URL: /m/<token> can also mark drafts as sent.
+    function file(name, video) {
+      var src;
+      if (board) {
+        if (!/^\.\/[\w-]+\.(?:jpe?g|mp4|mov)$/i.test(name)) throw Error('素材地址无效，请重新同步文案板。');
+        src = new URL(name, base).href;
+      } else {
+        var alias = (note.editorFiles || {})[name];
+        if (!/^\/e\/[0-9a-f]{32}\.[a-z0-9]+$/i.test(alias)) throw Error('缺少单张素材链接。请重启工作台并重新生成接收码。');
+        src = site.origin + alias;
+      }
+      if (!(video ? /\.(mp4|mov)$/i : /\.(jpe?g|webp|png)$/i).test(src)) throw Error('素材格式不支持，请手动导入。');
+      return src;
+    }
+    var draft = {
+      title: note.title || '',
+      text: [note.body, note.tags].filter(Boolean).join('\n\n'),
+      images: [], stills: [], pairs: []
+    };
+    function photo(name, live, mp4, mov) {
+      var url = file(name);
+      draft.images.push(url);
+      if (!live) {
+        draft.stills.push(url);
+        return;
+      }
+      // A lone JPEG would silently lose the motion. Validate the pairing before
+      // replacing temporary filenames with individual, opaque download URLs.
+      var stem = name.replace(/\.jpe?g$/i, '');
+      if (board) mov = stem + '.MOV';
+      if (mp4 !== stem + '.mp4' || mov !== stem + '.MOV') {
+        throw Error('第 ' + draft.images.length + ' 张实况缺少配对视频，请重新同步。');
+      }
+      var clip = file(mp4, true), original = file(mov, true);
+      if (!/\.mp4$/i.test(clip) || !/\.mov$/i.test(original)) throw Error('实况视频格式不匹配，请重新同步。');
+      draft.pairs.push({url: url, clip: clip, original: original});
+    }
+    items.forEach(function (item) {
+      if (board) {
+        photo(item.src, item.wasLive, item.mp4);
+      } else if (item.kind === 'video') {
+        if (items.length !== 1) throw Error('视频需单独成篇，请检查素材。');
+        draft.video = file(item.url, true);
+        if (note.poster) draft.cover = file(note.poster);
+      } else if (item.kind === 'image') {
+        photo(item.url);
+      } else if (item.kind === 'live') {
+        photo(item.jpg, true, item.mp4, item.mov);
+      } else throw Error('无法识别素材，请手动导入。');
+    });
+    return draft;
+  }
+
+  function asTopics(text) {
+    // Keep existing topic tokens intact and leave URL fragments untouched.
+    return text.replace(/(^|\s)#([^\s#\[\]【】()（）{}<>《》.,，。!！?？:：;；、\/"“”‘’@\$%&*=+]+)(\[话题\]#|#)?/g,
+      function (_, lead, topic) { return lead + '#' + topic + '[话题]#'; });
+  }
+
+  function composeLink(draft, mode) {
+    var text = asTopics(draft.text);
+    var page = draft.video ? 'video_publish' : 'photo_publish';
+    var attach = {
+      note_title: draft.title, note_text: text, note_text_v2: {content: text},
+      now_edit_info: {tti_open_keyboard: false}
+    };
+    if (draft.video) {
+      attach.video_resources = {video_url: draft.video};
+      if (draft.cover) attach.video_resources.cover_url = draft.cover;
+    } else if (draft.pairs.length && mode !== 'still' && mode !== 'cover') {
+      // Experimental on Safari: the client may not support the mini-tool
+      // resource format with HTTPS URLs. Never repeat Live faces as stills.
+      if (mode !== 'mov') page = 'slides_edit';
+      if (draft.stills.length) {
+        attach.image_resources = draft.stills.map(function (url) { return {url: url}; });
+      }
+      attach.live_photo_resources = draft.pairs.map(function (pair) {
+        return {url: pair.url, video_url: mode === 'mov' ? pair.original : pair.clip};
+      });
+    } else {
+      attach.images = mode === 'cover' ? draft.stills : draft.images;
+      attach.image_resources = attach.images.map(function (url) {
+        return {url: url, image_url: url, imageUrl: url, uri: url};
+      });
+    }
+    function field(data) { return encodeURIComponent(JSON.stringify(data)); }
+    var source = {type: 'system_album_other', externalSource: 'livedesk', extraInfo: {subType: 'external_app'}};
+    return 'xhsdiscover://post_new_note?attach=' + field(attach) +
+      '&page=' + field({page_type: page}) +
+      '&source=' + field(source);
+  }
+
+  function shareLink(draft, device) {
+    function media(url) { return {url: url, uri: null}; }
+    var note = {title: {value: draft.title}, content: {value: draft.text}};
+    if (draft.video) {
+      note.video_info = {video: media(draft.video)};
+      if (draft.cover) note.video_info.cover = media(draft.cover);
+    } else note.image_info = draft.images.map(media);
+    var payload = {
+      share_type: 'note', note_info: note, sdk_version: device === 'harmony' ? '1.0.4' : '1.0.0',
+      third_app_package: 'system_album_other', third_app_version: '1.0.0',
+      share_session_id: root.crypto && root.crypto.randomUUID ? root.crypto.randomUUID() : 'livedesk_' + Date.now(),
+      did: '', start_share_timestamp: Date.now(), fromJsSdk: false
+    };
+    var bytes = new TextEncoder().encode(JSON.stringify(payload));
+    var binary = '';
+    for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return 'xhsdiscover://share_sdk?data=' + encodeURIComponent(btoa(binary));
+  }
+
+  function bind(panel, note, footer, cover) {
+    var open = panel.querySelector('[data-editor-open]');
+    var status = panel.querySelector('[data-editor-status]');
+    var retry = panel.querySelector('[data-editor-retry]');
+    var device = platform(navigator);
+    var draft;
+    retry.hidden = true;
+    open.hidden = true;
+    if (cover) cover.hidden = true;
+    if (footer) footer.hidden = true;
+    try {
+      if (device === 'embedded') throw Error('请从右上角菜单选择在系统浏览器打开，再带图文去小红书。');
+      if (device === 'desktop') throw Error('请用手机浏览器打开此页，即可尝试带图文去小红书。');
+      draft = prepare(note, location.href);
+    } catch (e) {
+      status.textContent = e.message;
+      return;
+    }
+    var count = draft.pairs.length, iosLive = device === 'ios' && count > 0;
+    var summary = draft.video ? '1 个视频' : draft.images.length + ' 张图片';
+    var firstCover = draft.stills.length === 1 && draft.stills[0] === draft.images[0];
+    if (count) summary = (draft.stills.length ? draft.stills.length + (firstCover ? ' 张静态封面' : ' 张静图') + ' + ' : '') + count + ' 张实况';
+    var check = '请检查' + (firstCover ? '第 2 张起' : '实况图') + '能否播放、图序是否正确。缺图或不动时先别发布。';
+    var stillHint = '此按钮只带静图。需要动态请先存入相册，再在小红书中选择实况。';
+    open.textContent = iosLive ? '带实况和文案去小红书' : count ? '带静图和文案去小红书' : '打开小红书编辑器';
+    status.textContent = summary + ' · ' + (iosLive ? '试用中，' + check : count ? stillHint : '尝试带入标题、正文和话题，由你确认发布。');
+    open.hidden = false;
+    if (cover && iosLive && firstCover) {
+      cover.hidden = false;
+      cover.onclick = function () { launch('cover'); };
+    }
+    if (footer) {
+      footer.hidden = false;
+      footer.textContent = iosLive ? '试传实况' : count ? '带静图去小红书' : '去小红书编辑';
+    }
+    function launch(mode) {
+      if (note.expires && Date.now() >= note.expires * 1000) {
+        status.textContent = '接收码已失效，请重新生成。';
+        return;
+      }
+      try {
+        var alternate = mode === 'retry';
+        var useCompose = iosLive || (device === 'ios') !== alternate;
+        var format = iosLive ? (alternate ? 'mov' : mode) : 'still';
+        var href = useCompose ? composeLink(draft, format) : shareLink(draft, device);
+        retry.hidden = false;
+        retry.textContent = alternate ? '重试默认方式' : iosLive ? '改用原始 MOV 重试实况' : '换一种打开方式';
+        retry.onclick = function () { launch(alternate ? 'default' : 'retry'); };
+        status.textContent = mode === 'cover' ? '只带首图和文案。请在小红书点「+」，按顺序补选相册中的 ' + count + ' 张实况。'
+          : iosLive ? summary + ' · ' + check + ' 若无法识别，请从相册添加。'
+          : count ? stillHint : '请核对素材、文案和当前账号。未跳转或内容不全，可换一种方式重试。';
+        // Keep the OS gesture. Do not fetch, navigate through an external gateway,
+        // or set the published flag merely because the page lost focus.
+        if (device === 'ios') {
+          var a = document.createElement('a');
+          a.href = href;
+          a.rel = 'noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } else location.href = href;
+      } catch (e) {
+        status.textContent = '浏览器未能唤起编辑器，请用系统浏览器或手动存图。';
+      }
+    }
+    open.onclick = function () { launch('default'); };
+    if (footer) footer.onclick = function () { panel.scrollIntoView({block:'center'}); launch('default'); };
+  }
+  root.LiveDeskEditor = {bind:bind, prepare:prepare, platform:platform, composeLink:composeLink, shareLink:shareLink};
+})(typeof window === 'undefined' ? globalThis : window);
+
+;
+/* Read only the two existing Pages exports. The desktop library is never queried. */
+;(() => {
+  'use strict';
+  const root = new URL('./', location.href);
+  const slug = 'c45b263d571094d5';
+  const virtualRoot = new URL('v/' + slug + '/', root);
+  const unlockKey = 'livedesk_gh_unlock_v1';
+  const physicalMarks = 'livedesk_gh_done_v1';
+  const virtualMarks = 'yd.virtual.static.' + slug + '.';
+  const text = value => typeof value === 'string' ? value : '';
+  const pad = n => String(n).padStart(2, '0');
+
+  function check(valid) {
+    if (!valid) throw Error('在线稿件格式有变化，请刷新重试或使用原手机入口。');
+  }
+  async function read(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25000);
+    try {
+      const r = await fetch(url.href, {mode:'same-origin', credentials:'omit', redirect:'error',
+        cache:'no-cache', signal:controller.signal});
+      if (!r.ok) throw Error('HTTP ' + r.status);
+      return await r.text();
+    } catch {
+      throw Error('暂时无法读取在线稿件，请检查网络后重试。');
+    } finally { clearTimeout(timer); }
+  }
+
+  function parseVirtual(html) {
+    // The existing export embeds one JSON array before the storage prefix.
+    // Only parse that literal, never run script or mount HTML from the export.
+    const field = /^\s*const notes\s*=\s*(\[[^\r\n]*\]);\s*const prefix\s*=\s*'yd\.virtual\.static\.'/m.exec(html);
+    check(field);
+    return {notes:JSON.parse(field[1]), updatedAt:'', pinHash:''};
+  }
+  function image(item, row, i, physical, screens) {
+    // Construct fixed asset paths from validated indices. Never pass a free-form
+    // URL from exported content to the browser or the editor.
+    if (physical) {
+      const key = pad(row.num) + '-' + pad(i + 1);
+      const src = './' + key;
+      check(item && (item.src === src + '.jpg' || item.src === src + '.JPG')
+        && item.thumb === './thumb/' + key + '.jpg'
+        && (!item.mp4 || item.mp4 === src + '.mp4'));
+      const url = new URL(item.src, root).href;
+      return {url, thumb:new URL(item.thumb, root).href, screen:url,
+        live:item.mp4 ? new URL(item.mp4, root).href : ''};
+    }
+    const stem = pad(row.num) + '-' + (i + 1);
+    check(item === stem + '.jpg');
+    const url = new URL(item, virtualRoot).href;
+    const screen = screens?.[i] === stem + '-screen.webp'
+      ? new URL(screens[i], virtualRoot).href : url;
+    return {url, thumb:screen, screen, live:''};
+  }
+
+  function saved(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function marked() {
+    try {
+      const map = JSON.parse(saved(physicalMarks));
+      if (map && typeof map === 'object' && !Array.isArray(map)) return map;
+    } catch {}
+    return {};
+  }
+  async function load(mode) {
+    const physical = mode === 'physical';
+    check(physical || mode === 'virtual');
+    const raw = physical ? JSON.parse(await read(new URL('data.json', root)))
+      : parseVirtual(await read(new URL('?v=cache8', virtualRoot)));
+    check(raw && Array.isArray(raw.notes) && typeof raw.pinHash === 'string'
+      && (!raw.pinHash || /^[a-f0-9]{64}$/.test(raw.pinHash)));
+    const ids = new Set(), numbers = new Set();
+    const notes = raw.notes.map((n, index) => {
+      check(n && typeof n.id === 'string' && !ids.has(n.id)
+        && (physical ? /^[a-f0-9]{12,64}$/.test(n.id)
+          : n.accountId === slug && n.id === 'n' + pad(index+1))
+        && Array.isArray(n.images) && n.images.length && n.images.length <= 18);
+      const row = {id:n.id, num:physical ? n.num : index+1, title:text(n.title), body:text(n.body),
+        tags:text(n.tags), schedule:text(n.schedule)};
+      check(Number.isSafeInteger(row.num) && row.num > 0 && !numbers.has(row.num));
+      ids.add(row.id);
+      numbers.add(row.num);
+      row.images = n.images.map((item, i) => image(item, row, i, physical, n.screen));
+      return row;
+    });
+
+    const pinHash = raw.pinHash;
+    let granted = !pinHash || saved(unlockKey) === pinHash;
+    function locked() { return !granted; }
+    function lock() {
+      if (!pinHash) return;
+      granted = false;
+      try { localStorage.removeItem(unlockKey); } catch {}
+    }
+    async function unlock(pin) {
+      if (!pinHash) return true;
+      const value = text(pin).trim();
+      if (!value) return false;
+      const input = new TextEncoder().encode('xhs-board:' + value);
+      const digest = await crypto.subtle.digest('SHA-256', input);
+      const result = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2,'0')).join('');
+      if (result !== pinHash) return false;
+      granted = true;
+      try { localStorage.setItem(unlockKey, pinHash); } catch {}
+      return true;
+    }
+    function mobile(note, name = '') {
+      if (physical) {
+        const url = new URL('editor.html', root);
+        if (note && ids.has(note.id) && numbers.has(note.num)) url.hash = 'note-' + note.num;
+        return url.href;
+      }
+      const url = new URL('?v=cache8', virtualRoot);
+      const alias = text(name).trim().slice(0,48);
+      if (alias) url.hash = encodeURIComponent(alias);
+      return url.href;
+    }
+    function readDone(note) {
+      if (!ids.has(note?.id)) return false;
+      return physical ? !!marked()[note.id] : saved(virtualMarks + note.id) === '1';
+    }
+    function writeDone(note, done) {
+      if (locked() || !ids.has(note?.id) || typeof done !== 'boolean') return false;
+      try {
+        if (physical) {
+          const map = marked();
+          if (done) map[note.id] = Date.now();
+          else delete map[note.id];
+          localStorage.setItem(physicalMarks, JSON.stringify(map));
+        } else {
+          localStorage.setItem(virtualMarks + note.id, done ? '1' : '0');
+        }
+        return readDone(note) === done;
+      } catch { return false; }
+    }
+    return {notes, updatedAt:text(raw.updatedAt), canLock:!!pinHash, locked, unlock, lock, mobile, readDone, writeDone};
+  }
+  window.CloudSources = Object.freeze({load});
+})();
+
+;
+;(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const mode = new URL(location.href).searchParams.get('biz') === 'virtual' ? 'virtual' : 'physical';
+const physical = mode === 'physical', label = physical ? '实物电商' : '虚拟业务';
+const prefix = 'yd.desk.1.' + mode + '.';
+const device = LiveDeskEditor.platform(navigator), phone = device !== 'desktop';
+const icons = {
+  shop:'M3 9l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z M5 13v8h14v-8 M10 21v-6h4v6',
+  grid:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
+  qr:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h-3z M21 14v3 M14 21h3 M21 20v1',
+  refresh:'M20 4v6h-6 M4 20v-6h6 M4 10a8 8 0 0 1 14-4l2 3 M20 14A8 8 0 0 1 6 18l-2-3',
+  lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+  pc:'M3 4h18v13H3z M12 17v3 M8 21h8', people:'M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2 M9 10a3.5 3.5 0 1 1 .01 0 M16 4a3 3 0 0 1 0 6 M18 14a5 5 0 0 1 3 5',
+  search:'M16.5 16.5L21 21 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0',
+  left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',
+  copy:'M9 9h12v12H9z M15 5V3H3v12h2',out:'M6 18L19 5 M7 5h12v12',
+  x:'M6 6l12 12 M18 6L6 18',check:'M4 12l5 5L20 6',play:'M7 4l12 8-12 8z',
+  send:'M3 10L21 3l-7 18-3-8z M11 13L21 3'
+};
+for(const i of document.querySelectorAll('[data-i]')){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',icons[i.dataset.i]);svg.append(path);i.append(svg);
+}
+document.title=label+'发布中转站 · 映动';
+$(mode).setAttribute('aria-current','page');
+$('desk').classList.toggle('handset',phone);
+const fragment=new URLSearchParams(location.hash.slice(1));
+const batch=fragment.has('pick');
+let source, all=[], list=[], current, filter='all', photo=0, selected=new Set(), toastTimer;
+let groups=[], ownerMap={}, scope='';
+function node(tag,text,cls){
+  const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;
+}
+function action(title,fn,cls){
+  const b=node('button',title,cls);b.type='button';b.onclick=fn;return b;
+}
+function link(text,url,cls){
+  const a=node('a',text,cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+}
+function msg(t){
+  clearTimeout(toastTimer);
+  const toast=$('toast');
+  ($('modal').open?$('modal'):document.body).append(toast);
+  toast.textContent=t;toast.hidden=false;
+  toastTimer=setTimeout(()=>{toast.hidden=true;},2900);
+}
+function saved(key){try{return localStorage.getItem(prefix+key);}catch{return null;}}
+function save(key,val){try{localStorage.setItem(prefix+key,val);return true;}catch{return false;}}
+const groupName=n=>groups.find(g=>g.id===ownerMap[n.id])?.name||'';
+function loadGroups(){
+  try {
+    const data=JSON.parse(saved('groups'));
+    if(data && Array.isArray(data.groups) && data.owners && typeof data.owners==='object'){
+      groups=data.groups.filter(g=>g && typeof g.id==='string' && typeof g.name==='string');
+      ownerMap=data.owners;
+    }
+  }catch{}
+}
+function options(select,first,unassigned){
+  select.replaceChildren(new Option(first,''));
+  for(const g of groups)select.add(new Option(g.name,g.id));
+  if(unassigned)select.add(new Option('未分配','-'));
+}
+function reloadScope(){
+  if(scope!=='-'&&!groups.some(g=>g.id===scope))scope='';
+  options($('account'),'全部账号',groups.length>0);
+  $('account').value=scope;
+}
+function saveGroups(next,owners){
+  if(!save('groups',JSON.stringify({groups:next,owners}))) {msg('浏览器未能保存分组，请检查存储设置。');return false;}
+  ownerMap=owners;groups=next;reloadScope();resetPick();render();return true;
+}
+function modal(title,full=false){
+  $('modal').classList.toggle('full',full);
+  $('modalTitle').textContent=title;
+  const c=$('content'); c.replaceChildren();
+  if(!$('modal').open)$('modal').showModal();
+  $('modal').scrollTop=0;
+  return c;
+}
+const close=()=>$('modal').close();
+$('close').onclick=close;
+$('modal').onclose=()=>{$('content').replaceChildren();$('toast').hidden=true;};
+function manager(){
+  const c=modal('账号分组');
+  c.append(node('p','把本组稿件分给不同账号，方便筛选和扫码。分组保存在当前浏览器，小红书登录和授权仍在电脑端管理。'));
+  const row=node('div',undefined,'row'),name=node('input');
+  name.placeholder='输入账号备注';name.maxLength=32;name.setAttribute('aria-label','新增账号备注');
+  const add=action('新增',()=>{
+    const value=name.value.trim();
+    if(!value||groups.some(g=>g.name===value))return msg('请输入不重复的账号备注。');
+    if(saveGroups([...groups,{id:crypto.randomUUID(),name:value}],ownerMap))manager();
+  },'primary');
+  name.onkeyup=e=>{if(e.key==='Enter')add.click();};
+  row.append(name,add);c.append(row);
+  for(const g of groups){
+    const item=node('div',undefined,'row'),box=node('input');box.value=g.name;box.maxLength=32;box.setAttribute('aria-label','账号备注');
+    item.append(box,action('保存',()=>{
+      const value=box.value.trim();
+      if(!value||groups.some(x=>x.id!==g.id && x.name===value))return msg('请输入不重复的账号备注。');
+      if(saveGroups(groups.map(x=>x.id===g.id?{id:g.id,name:value}:x),ownerMap)){manager();msg('已保存');}
+    }),action('删除',()=>{
+      if(!confirm('删除「'+g.name+'」的分组？已分配的稿件会保留。'))return;
+      const owners=Object.fromEntries(Object.entries(ownerMap).filter(([,v])=>v!==g.id));
+      if(saveGroups(groups.filter(x=>x.id!==g.id),owners))manager();
+    },'danger'));
+    c.append(item);
+  }
+}
+$('manage').onclick=manager;
+function picked(){return list.filter(n=>selected.has(n.id));}
+$('assign').onclick=()=>{
+  const notes=picked();
+  if(!notes.length)return;
+  if(!groups.length)return manager();
+  const c=modal('分配 '+notes.length+' 篇稿件'),s=node('select');
+  options(s,'取消分配',false);s.selectedIndex=1;s.setAttribute('aria-label','选择账号');
+  c.append(s,node('p','只修改当前浏览器的账号分组，不会更改电脑上的稿件。'),action('确认分配',()=>{
+    const next={...ownerMap};
+    for(const n of notes){if(s.value)next[n.id]=s.value;else delete next[n.id];}
+    if(saveGroups(groups,next)){close();msg('已更新 '+notes.length+' 篇的分组');}
+  },'primary'));
+};
+$('account').onchange=()=>{scope=$('account').value;resetPick();render();};
+function copyText(text){
+  if(!text)return msg('没有可复制的内容');
+  navigator.clipboard.writeText(text).then(()=>msg('已复制')).catch(()=>{
+    const c=modal('手动复制'),a=node('textarea');a.value=text;a.rows=9;a.readOnly=true;
+    c.append(node('p','当前浏览器阻止自动复制，请长按或按 Ctrl+C 复制。'),a);a.select();
+  });
+}
+function publicUrl(){
+  const url=new URL(location.href);url.hash='';url.search='?biz='+mode;return url;
+}
+async function stamp(notes){
+  const bytes=new TextEncoder().encode(JSON.stringify(notes.map(n=>[n.id,n.title,n.body,n.tags,n.images.map(m=>m.url)])));
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function qr(notes){
+  if(!notes.length || source.locked())return;
+  if(new Set(notes.map(n=>groupName(n))).size>1)return msg('请先选择同一账号的稿件，再生成合集码。');
+  const c=modal(notes.length===1?'手机扫码取稿':'合成一个取稿码');
+  const url=publicUrl();
+  try{
+    url.hash='pick='+notes.map(n=>n.num).join(',')+'&v='+await stamp(notes);
+    if(!$('modal').open || source.locked())return;
+    const canvas=node('canvas');canvas.setAttribute('aria-label','手机取稿二维码');
+    drawQRCode(canvas,url.href);
+    const buttons=node('div',undefined,'row');
+    buttons.append(action('复制取稿链接',()=>copyText(url.href),'primary fill'),link('打开预览',url.href,'button'));
+    c.append(node('b',notes.length===1?notes[0].title:'共 '+notes.length+' 篇 · 第 '+notes.map(n=>n.num).join('、')+' 篇'),canvas,
+      node('p','用手机相机扫码，打开选中的稿件。'+(physical?'实物稿件沿用原口令。小红书原生实况预览码需到电脑工具生成。':'点「带图文去小红书」，检查图片和话题再发布。')),
+      buttons,node('small','取稿范围用于选篇，无法限制公开文件的访问。请勿转发。'));
+  }catch{c.append(node('p','生成取稿码失败，请刷新页面或减少勾选篇数。'));}
+}
+$('showCode').onclick=()=>qr([current]);
+$('merge').onclick=()=>qr(picked());
+function computer(){
+  const c=modal('电脑工具');
+  const path=physical?'scan.html':'virtual.html';
+  const launcher=physical?'扫码发布台.cmd':'虚拟业务.cmd';
+  c.append(node('b',physical?'小红书账号授权 · 原生实况生码':'新增稿件 · 批量导入 · 同网高速直传'),
+    node('p','以上功能需要运行映动的 Windows 电脑。当前在线页可独立浏览已上传的稿件和生成取稿码。'),
+    node('p','在安装了映动的电脑上，双击 LiveDesk 文件夹里的「'+launcher+'」，会自动启动服务并打开中转站。'),
+    link('打开本机'+label+'中转站 ↗','http://127.0.0.1:17631/'+path,'button primary'),
+    node('small','如果看到「拒绝连接」，请先双击上面的启动文件。在线版不会自动同步电脑上的更改。'));
+}
+$('local').onclick=computer;
+const marked=n=>source.readDone(n);
+function resetPick(){selected.clear();}
+function checks(){
+  const size=selected.size;
+  $('count').textContent=size?'已选 '+size+' 篇':list.length+' 篇';
+  $('clear').hidden=!size;
+  $('all').checked=!!size&&size===list.length;
+  $('all').indeterminate=!!size&&size!==list.length;
+  $('all').disabled=!list.length;
+  $('merge').disabled=$('assign').disabled=!size;
+}
+function preview(img,m,kind='thumb'){
+  img.alt='';img.onerror=()=>{if(img.src!==m.url)img.src=m.url;else img.alt='图片暂时无法读取';};
+  img.src=m[kind]||m.url;
+}
+function rows(){
+  const frame=$('rows'),offset=frame.scrollTop;
+  frame.replaceChildren();
+  if(!list.length)frame.append(node('p','没有匹配的笔记','dim'));
+  for(const n of list){
+    const r=node('div',undefined,'item'),box=node('input');
+    r.classList.toggle('active',n===current);
+    box.type='checkbox';box.checked=selected.has(n.id);
+    box.setAttribute('aria-label','选择第 '+n.num+' 篇');
+    box.onchange=()=>{if(box.checked)selected.add(n.id);else selected.delete(n.id);checks();};
+    const b=action('',()=>{go(n);if(innerWidth<=925)$('viewer').scrollIntoView({block:'start'});});
+    const img=node('img');img.loading='lazy';img.decoding='async';preview(img,n.images[0]);
+    const brief=node('span',undefined,'brief'),done=marked(n);
+    brief.append(node('b',n.title),node('small',[String(n.num).padStart(2,'0'),done?'已发布':n.images.length+' 张图',groupName(n)].filter(Boolean).join(' · '),done?'sent':''));
+    b.append(img,brief);r.append(box,b);frame.append(r);
+  }
+  frame.scrollTop=offset;checks();
+}
+function follow(){
+  const frame=$('rows'),active=frame.querySelector('.active');
+  if(!active)return;
+  const a=active.getBoundingClientRect(),f=frame.getBoundingClientRect();
+  if(a.top<f.top)frame.scrollTop-=f.top-a.top;
+  else if(a.bottom>f.bottom)frame.scrollTop+=a.bottom-f.bottom;
+}
+function render(jump,scroll=true){
+  if(!source||source.locked())return;
+  let pool=all.filter(n=>!scope||(scope==='-'?!groupName(n):ownerMap[n.id]===scope));
+  const done=pool.filter(marked).length,q=$('query').value.trim().toLowerCase();
+  $('total').textContent=done+' / '+pool.length+' 已发';
+  for(const b of $('filters').children){
+    const f=b.dataset.filter;
+    b.setAttribute('aria-pressed',String(filter===f));
+    b.textContent=f==='todo'?'待发布 '+(pool.length-done):f==='done'?'已发布 '+done:'全部 '+pool.length;
+  }
+  list=pool.filter(n=>(filter==='all'||(filter==='done')===marked(n)) &&
+    (!q || [n.title,n.body,n.tags].join(' ').toLowerCase().includes(q)));
+  selected=new Set(list.filter(n=>selected.has(n.id)).map(n=>n.id));
+  current=list.find(n=>n.id===(jump||current?.id))||list[0];
+  rows();detail();
+  if(scroll)follow();
+}
+function go(n){
+  if(!n)return;
+  current=n;
+  document.querySelectorAll('#rows .item').forEach((e,i)=>e.classList.toggle('active',list[i]===n));
+  detail();follow();
+}
+function stopMedia(){
+  const v=$('video');v.pause();v.hidden=true;v.removeAttribute('src');v.load();$('zoom').hidden=false;
+}
+function showPhoto(index){
+  if(!current?.images[index])return;
+  stopMedia();photo=index;
+  const image=current.images[index];
+  $('photoNum').textContent=(index+1)+' / '+current.images.length;
+  $('live').hidden=!image.live;$('live').lastChild.nodeValue='播放实况';
+  $('original').href=image.url;
+  preview($('poster'),image,'screen');$('poster').alt='第 '+(index+1)+' 张图';
+  for(const [i,b] of [...$('thumbs').children].entries())b.setAttribute('aria-pressed',String(index===i));
+  const b=$('thumbs').children[index],f=$('thumbs');
+  if(b){const a=b.getBoundingClientRect(),r=f.getBoundingClientRect();if(a.left<r.left)f.scrollLeft+=a.left-r.left;else if(a.right>r.right)f.scrollLeft+=a.right-r.right;}
+}
+$('live').onclick=async()=>{
+  const v=$('video');
+  if(!v.hidden)return showPhoto(photo);
+  v.src=current.images[photo].live;v.hidden=false;$('zoom').hidden=true;$('live').lastChild.nodeValue='返回图片';
+  try{await v.play();}catch{if(!v.hidden){showPhoto(photo);msg('暂时无法播放实况，请稍后重试。');}}
+};
+$('zoom').onclick=()=>{
+  const c=modal('原图 · '+(photo+1)+' / '+current.images.length,true);
+  const img=node('img',undefined,'full');img.src=current.images[photo].url;img.alt='原图';c.append(img);
+};
+function detail(){
+  const i=list.indexOf(current);
+  $('detail').hidden=!current;$('empty').hidden=!!current;
+  $('prev').disabled=i<=0;$('next').disabled=i<0||i>=list.length-1;
+  $('index').textContent=current?(i+1)+' / '+list.length+' 篇':'0 篇';$('browse').disabled=!current;
+  if(!current){stopMedia();return;}
+  if(!batch)save('position',current.id);
+  const n=current,isDone=marked(n),live=n.images.filter(m=>m.live).length;
+  $('title').textContent=n.title;$('body').textContent=n.body;$('tags').textContent=n.tags;
+  $('copyArea').scrollTop=0;
+  $('owner').textContent=groupName(n)||'第 '+n.num+' 篇';
+  $('date').textContent=n.schedule.replace('T',' ').slice(0,16);
+  $('posted').textContent=isDone?'已发布':'待发布';$('posted').classList.toggle('done',isDone);
+  $('mark').textContent=isDone?'撤回已发标记':i===list.length-1?'标记已发':'已发 · 下一篇';
+  $('mediaInfo').textContent=n.images.length+' 张图'+(live?' · '+live+' 张实况':'');
+  $('mobile').href=source.mobile(n);
+  $('mobile').textContent=physical?'打开原实况页 ↗':'原图缓存与随身发布 ↗';
+  $('extra').textContent=phone?(physical?'仅带静图':'备用打开'):'复制取稿链接';
+  $('showCode').hidden=phone;$('openEditor').hidden=!phone;
+  $('openEditor').querySelector('span').textContent=live?'试带实况去小红书':'带图文去小红书';
+  $('hint').textContent=physical?'手机网页导入可能丢失实况。需要原生实况码，请用「电脑工具」。':
+    '发送时使用线上原图。网络慢时可在随身页提前缓存，或用电脑同网直传。';
+  $('thumbs').replaceChildren();
+  n.images.forEach((m,k)=>{
+    const btn=action('',()=>showPhoto(k)),img=node('img');
+    btn.setAttribute('aria-label','第 '+(k+1)+' 张'+(m.live?'实况':'图片'));
+    preview(img,m);btn.append(img);$('thumbs').append(btn);
+  });
+  showPhoto(0);
+}
+$('all').onchange=()=>{selected=new Set($('all').checked?list.map(n=>n.id):[]);rows();};
+$('clear').onclick=()=>{resetPick();rows();};
+$('filters').onclick=e=>{if(e.target.dataset.filter){filter=e.target.dataset.filter;resetPick();render();}};
+$('query').oninput=()=>{resetPick();render();};
+$('reset').onclick=()=>{scope='';reloadScope();filter='all';$('query').value='';resetPick();render();};
+$('prev').onclick=()=>go(list[list.indexOf(current)-1]);
+$('next').onclick=()=>go(list[list.indexOf(current)+1]);
+$('browse').onclick=()=>{
+  const c=modal('选择笔记');
+  for(const n of list){
+    const b=action('',()=>{close();go(n);},'quick'+(current===n?' here':''));
+    b.append(node('span',String(n.num).padStart(2,'0')),node('b',n.title));c.append(b);
+  }
+};
+window.addEventListener('keydown',e=>{
+  if($('modal').open||$('desk').hidden||/INPUT|TEXTAREA|SELECT|VIDEO/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='ArrowLeft')$('prev').click();
+  if(e.key==='ArrowRight')$('next').click();
+});
+let start;
+$('stage').addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;},{passive:true});
+$('stage').addEventListener('touchend',e=>{
+  if(!start || !$('video').hidden)return;
+  const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+  if(Math.abs(dx)>48 && Math.abs(dy)<Math.abs(dx)*.6)showPhoto(photo+(dx<0?1:-1));
+  start=null;
+},{passive:true});
+const full=n=>[n.body,n.tags].filter(Boolean).join('\n\n');
+$('copyTitle').onclick=()=>copyText(current.title);
+$('copyText').onclick=()=>copyText(full(current));
+$('mark').onclick=()=>{
+  const done=marked(current),i=list.indexOf(current),next=!done?list[i+1]:null;
+  if(!source.writeDone(current,!done))return msg('无法保存标记，请检查浏览器存储权限。');
+  selected.delete(current.id);
+  render(next?.id || (filter!=='all'?list[i+1]?.id||list[i-1]?.id:null));
+  msg(done?'已撤回本机标记':'已在此浏览器标记为已发布');
+  if(innerWidth<=925)$('viewer').scrollIntoView({block:'start'});
+};
+function openEditor(alternate){
+  if(device==='embedded')return msg('请使用手机自带浏览器打开。');
+  if(!phone||!current||source.locked())return;
+  const n=current,images=n.images.map(m=>m.url);
+  const pairs=n.images.filter(m=>m.live).map(m=>({url:m.url,clip:m.live,original:m.live.replace(/\.mp4$/,'.MOV')}));
+  const draft={title:n.title,text:full(n),images,stills:n.images.filter(m=>!m.live).map(m=>m.url),pairs};
+  const href=alternate&&!physical ? LiveDeskEditor.shareLink(draft,device) :
+    LiveDeskEditor.composeLink(draft,physical&&!alternate?'mov':'still');
+  const a=link('',href);a.removeAttribute('target');document.body.append(a);a.click();a.remove();
+}
+$('openEditor').onclick=()=>openEditor(false);
+$('extra').onclick=async()=>{
+  if(phone)return openEditor(true);
+  const n=current,url=publicUrl();
+  url.hash='pick='+n.num+'&v='+await stamp([n]);copyText(url.href);
+};
+function gate(){
+  stopMedia();if($('modal').open)close();
+  $('desk').hidden=true;$('lock').hidden=true;$('gate').hidden=false;$('pin').focus();
+}
+$('lock').onclick=()=>{source.lock();gate();};
+$('unlock').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    const value=$('pin').value;$('pin').value='';
+    if(!await source.unlock(value)){$('pinError').textContent='口令不正确，请重试。';$('pin').focus();return;}
+    $('pinError').textContent='';display();
+  }catch{$('pinError').textContent='无法验证，请在系统浏览器中重新打开。';}
+};
+function display(){
+  $('pending').hidden=$('gate').hidden=true;$('desk').hidden=false;
+  $('lock').hidden=!physical || !source.canLock;
+  $('heading').textContent=batch?'扫码取稿':'发布队列';
+  $('resetBatch').hidden=!batch;$('resetBatch').href=publicUrl().href;
+  document.querySelector('.scope').hidden=batch;
+  loadGroups();reloadScope();
+  render(batch?all[0]?.id:saved('position'));
+}
+$('refresh').onclick=() =>location.reload();
+$('tryAgain').onclick=$('refresh').onclick;
+window.addEventListener('hashchange',()=>location.reload());
+window.addEventListener('storage',e=>{
+  if(!source||$('desk').hidden)return;
+  if(physical&&e.key==='livedesk_gh_unlock_v1'&&!e.newValue){source.lock();gate();return;}
+  if(e.key===prefix+'groups'){loadGroups();reloadScope();}
+  if(e.key!==prefix+'position')render(undefined,false);
+});
+(async()=>{
+  try{
+    source=await CloudSources.load(mode);
+    all=source.notes;
+    if(batch){
+      const keys=fragment.get('pick').split(',');
+      const lookup=new Map(all.map(n=>[String(n.num),n]));
+      const notes=keys.map(k=>lookup.get(k));
+      if(notes.length>all.length||new Set(keys).size!==keys.length||notes.some(n=>!n)||
+          fragment.get('v')!==await stamp(notes)){
+        $('tryAgain').textContent='返回完整队列';$('tryAgain').onclick=()=>location.href=publicUrl().href;
+        throw Error('稿件已更新或链接不完整。请重新选篇取码。');
+      }
+      all=notes;
+    }
+    $('pending').hidden=true;
+    if(source.locked())gate();else display();
+  }catch(err){
+    $('pending').hidden=false;$('desk').hidden=true;
+    $('progress').textContent='还没能打开队列';document.querySelector('.loader').hidden=true;
+    $('error').textContent=err.message;$('tryAgain').hidden=false;
+  }
+})();
+})();
+
+</script>
+</body>
+</html>
