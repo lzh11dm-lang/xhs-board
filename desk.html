@@ -155,6 +155,20 @@ button.confirmDanger:hover:not(:disabled){background:#9a1e37;color:white;border-
   .station .itemOps{display:flex;flex:1 0 100%;gap:5px;justify-content:flex-end}
   .station .itemOps button{padding:6px 4px;font-size:12px}.station .itemOps button:only-child{flex:0 0 80px}
 }
+#fastLane,.fastInfo{display:flex;align-items:center;gap:13px}
+#fastLane{justify-content:space-between;border:1px solid #ded9ff;background:#efedff;border-radius:14px;padding:13px 18px;margin-bottom:15px}
+#fastLane strong{color:#403399;font-size:15px}
+#fastLane p{margin-top:2px;font-size:13px;line-height:1.6;color:#565276}
+.fastInfo i{width:27px;height:27px;color:var(--accent)}
+#fastGo{flex:none;min-height:42px;padding-inline:18px}
+.virtualDesk{--h:clamp(575px,calc(100dvh - 304px),820px)}
+.virtualDesk #showCode{flex:1.3}
+@media(max-width:760px){
+  #fastLane{padding:12px;gap:8px;flex-direction:column;align-items:stretch}
+  .fastInfo{gap:10px}.fastInfo i{width:22px;height:22px}
+  #fastGo{min-height:38px}.virtualDesk.handset #fastGo{display:none}
+  .virtualDesk #showCode{font-size:13px}
+}
 @media(prefers-reduced-motion:reduce){.loader{animation:none}*{transition:none!important}}
 </style>
 </head>
@@ -188,6 +202,13 @@ button.confirmDanger:hover:not(:disabled){background:#9a1e37;color:white;border-
       <a id="resetBatch" class="button" hidden>返回完整队列</a>
     </div>
     <div id="syncNotice" hidden></div>
+    <section id="fastLane" hidden aria-label="虚拟业务高速扫码发布">
+      <div class="fastInfo"><i data-i="qr"></i><div>
+        <strong id="fastTitle">同网直传原图</strong>
+        <p id="fastHelp">电脑运行映动，手机连同一路由器。确认后用手机相机扫码选篇，无需下载图片包。</p>
+      </div></div>
+      <button id="fastGo" class="primary"></button>
+    </section>
     <div class="board">
       <aside id="queue" class="card">
         <div class="queueTop">
@@ -1607,7 +1628,7 @@ window.drawQRCode = function drawQRCode(canvas, absoluteUrl) {
         return readDone(note) === done;
       } catch { return false; }
     }
-    return {notes, updatedAt:text(raw.updatedAt), canLock:!!pinHash, locked, unlock, lock, mobile, readDone, writeDone};
+    return {notes, slug:physical?'':slug, updatedAt:text(raw.updatedAt), canLock:!!pinHash, locked, unlock, lock, mobile, readDone, writeDone};
   }
   window.CloudSources = Object.freeze({load});
 })();
@@ -1641,6 +1662,17 @@ for(const i of document.querySelectorAll('[data-i]')){
 document.title=label+'发布中转站 · 映动';
 $(mode).setAttribute('aria-current','page');
 $('desk').classList.toggle('handset',phone);
+if(!physical) {
+  $('desk').classList.add('virtualDesk');
+  $('merge').lastChild.textContent=phone?'扫码说明':'高速扫码';
+  $('showCode').lastChild.textContent=phone?'如何高速扫码':'本篇高速扫码';
+  $('local').lastChild.textContent=phone?'扫码说明':'本机工具';
+  document.querySelector('footer span:first-child').lastChild.textContent='电脑关机也能看稿 · 高速扫码需保持电脑开机';
+  if(phone){
+    $('fastTitle').textContent='用手机相机扫电脑上的高速码';
+    $('fastHelp').textContent='手机和电脑连同一路由器。在电脑点「高速扫码发布」生成二维码，扫码后从电脑直取原图。';
+  }
+}
 const fragment=new URLSearchParams(location.hash.slice(1));
 const batch=fragment.has('pick');
 const station=!batch && fragment.has('station');
@@ -1712,7 +1744,7 @@ $('close').onclick=close;
 $('modal').onclose=()=>{$('content').replaceChildren();$('toast').hidden=true;};
 function manager(){
   const c=modal('账号分组');
-  c.append(node('p','把本组稿件分给不同账号，方便筛选和扫码。分组保存在当前浏览器，小红书登录和授权仍在电脑端管理。'));
+  c.append(node('p',physical?'把本组稿件分给不同账号，方便筛选和扫码。分组保存在当前浏览器，小红书登录和授权仍在电脑端管理。':'分组仅用于当前浏览器筛选。高速码使用电脑上的虚拟账号和原图，请在本机核对归属。'));
   const row=node('div',undefined,'row'),name=node('input');
   name.placeholder='输入账号备注';name.maxLength=32;name.setAttribute('aria-label','新增账号备注');
   const add=action('新增',()=>{
@@ -1761,9 +1793,48 @@ function copyText(text){
 function publicUrl(){
   const url=new URL(location.href);url.hash='';url.search='?biz='+mode;return url;
 }
+const localVirtual='http://127.0.0.1:17631/virtual.html#lan';
+const lanDigests=new Map();
+async function prepareLan(notes){
+  if(physical||phone||!crypto.subtle)return;
+  await Promise.all(notes.map(async n=>{
+    const text=JSON.stringify([n.title,n.body,n.tags,n.schedule,n.images.length]);
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+    lanDigests.set(n.id,[...new Uint8Array(hash).slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join(''));
+  }));
+}
+function virtualInstructions(){
+  const c=modal('虚拟业务 · 高速扫码发布');
+  c.append(node('b','电脑生成直传码，手机相机扫码'),
+    node('p','1. 在电脑上双击「虚拟业务.cmd」，选好稿件，点「高速扫码发布」。'),
+    node('p','2. 核对账号和稿件，确认生成临时二维码。有效期 2 小时，请勿转发。'),
+    node('p','3. 手机连同一路由器，用相机扫码。选篇后点「带图文去小红书」，原图从电脑读取，不用下载整包。'),
+    action('复制电脑端工作台地址',()=>copyText(publicUrl().href),'primary'),
+    node('small','电脑不在身边时，可用「随身发布」提前缓存原图。'));
+}
+function fastTransfer(notes){
+  if(physical)return;
+  if(phone)return virtualInstructions();
+  if(!notes.length||notes.some(n=>!list.includes(n)||archived(n)))return msg('请先选择发布队列中的稿件。');
+  if(new Set(notes.map(n=>ownerMap[n.id]||'')).size>1)return msg('请先按账号分组筛选，每次只传一个账号。');
+  if(notes.some(n=>!lanDigests.has(n.id)))return msg('无法核对选篇，请在电脑上双击「虚拟业务.cmd」选稿。');
+  // Only opaque export keys and content fingerprints leave the online view.
+  // A top-level navigation reaches the local confirmation UI, never its start API.
+  const req={v:1,slug:source.slug,rows:notes.map(n=>[n.id,lanDigests.get(n.id)])};
+  const a=link('',localVirtual+'='+encodeURIComponent(JSON.stringify(req)));
+  a.hidden=true;
+  document.body.append(a);a.click();a.remove();
+  $('fastHelp').textContent='请在本机窗口核对 '+notes.length+' 篇稿件并生成高速码。若拒绝连接，双击「虚拟业务.cmd」后再试。';
+}
+$('fastGo').onclick=()=>fastTransfer(selected.size?picked():list);
 $('permanent').onclick=()=>{
   const c=modal(label+' · 固定链接'),url=publicUrl();
   url.hash='station';
+  if(!physical){
+    c.append(node('p',url.href),action('复制工作台固定链接',()=>copyText(url.href),'primary'),
+      node('p','收藏此地址即可反复选稿。要让手机从电脑读取原图，请在电脑点「高速扫码发布」。直传码 2 小时有效。'));
+    return;
+  }
   const canvas=node('canvas');
   canvas.setAttribute('aria-label','在线总工作台固定二维码');
   drawQRCode(canvas,url.href);
@@ -1777,6 +1848,7 @@ async function stamp(notes){
 }
 async function qr(notes){
   if(!notes.length || source.locked())return;
+  if(!physical)return fastTransfer(notes);
   if(new Set(notes.map(n=>groupName(n))).size>1)return msg('请先选择同一账号的稿件，再生成合集码。');
   const c=modal(notes.length===1?'手机扫码取稿':'合成一个取稿码');
   const url=publicUrl();
@@ -1788,13 +1860,22 @@ async function qr(notes){
     const buttons=node('div',undefined,'row');
     buttons.append(action('复制取稿链接',()=>copyText(url.href),'primary fill'),link('打开预览',url.href,'button'));
     c.append(node('b',notes.length===1?notes[0].title:'共 '+notes.length+' 篇 · 第 '+notes.map(n=>n.num).join('、')+' 篇'),canvas,
-      node('p','用手机相机扫码，打开选中的稿件。'+(physical?'实物稿件沿用原口令。小红书原生实况预览码需到电脑工具生成。':'点「带图文去小红书」，检查图片和话题再发布。')),
+      node('p','用手机相机扫码，打开选中的稿件。实物稿件沿用原口令。小红书原生实况预览码需到电脑工具生成。'),
       buttons,node('small','取稿范围用于选篇，无法限制公开文件的访问。请勿转发。'));
   }catch{c.append(node('p','生成取稿码失败，请刷新页面或减少勾选篇数。'));}
 }
 $('showCode').onclick=()=>qr([current]);
 $('merge').onclick=()=>qr(picked());
 function computer(){
+  if(!physical){
+    if(phone)return virtualInstructions();
+    const c=modal('虚拟业务 · 本机工具');
+    c.append(node('b','高速扫码发布 · 原图同网直传'),
+      node('p','在电脑上双击「虚拟业务.cmd」启动映动。要传在线勾选的稿件，请返回列表点「高速扫码」。'),
+      link('管理虚拟账号与稿件 ↗','http://127.0.0.1:17631/virtual.html','button primary'),
+      node('small','电脑关机时可用在线工作台查看稿件。出门前可在「随身发布」提前缓存原图。'));
+    return;
+  }
   const c=modal('电脑工具');
   const path=physical?'scan.html':'virtual.html';
   const launcher=physical?'扫码发布台.cmd':'虚拟业务.cmd';
@@ -1912,6 +1993,11 @@ function checks(){
   $('all').disabled=!list.length;
   $('merge').disabled=$('assign').disabled=!size;
   const trash=filter==='trash';
+  if(!physical){
+    $('fastLane').hidden=trash;
+    $('fastGo').disabled=!list.length;
+    $('fastGo').textContent=phone?'查看扫码步骤':(size?'高速扫码发布 · 已选 '+size+' 篇':'高速扫码发布 · 当前列表 '+list.length+' 篇');
+  }
   $('recycle').textContent=(trash?'批量恢复':'批量删除')+(size?' ('+size+')':'');
   $('recycle').disabled=!size;
   $('recycle').className=trash?'soft':'danger';
@@ -1951,7 +2037,7 @@ function rows(){
     if(station){
       const ops=node('div',undefined,'itemOps');
       if(filter!=='trash'){
-        ops.append(action('扫码取稿',()=>qr([n]),'soft'),action('复制文案',()=>copyText([n.title,full(n)].filter(Boolean).join('\n\n'))),
+        ops.append(action(physical?'扫码取稿':phone?'扫码说明':'高速扫码',()=>qr([n]),'soft'),action('复制文案',()=>copyText([n.title,full(n)].filter(Boolean).join('\n\n'))),
           action(done?'撤回已发':'标记已发',()=>toggleDone(n)));
       }
       ops.append(action(filter==='trash'?'恢复':'删除',()=>confirmRecycle([n],filter!=='trash'),filter==='trash'?'soft':'danger'));
@@ -2039,12 +2125,12 @@ function detail(){
   $('mark').textContent=isDone?'撤回已发标记':i===list.length-1?'标记已发':'已发 · 下一篇';
   $('mediaInfo').textContent=n.images.length+' 张图'+(live?' · '+live+' 张实况':'');
   $('mobile').href=source.mobile(n);
-  $('mobile').textContent=physical?'打开原实况页 ↗':'原图缓存与随身发布 ↗';
-  $('extra').textContent=phone?(physical?'仅带静图':'备用打开'):'复制取稿链接';
-  $('showCode').hidden=phone;$('openEditor').hidden=!phone;
+  $('mobile').textContent=physical?'打开原实况页 ↗':'出门备用 · 随身发布 ↗';
+  $('extra').textContent=physical?(phone?'仅带静图':'复制取稿链接'):'复制工作台链接';
+  $('showCode').hidden=physical&&phone;$('openEditor').hidden=!physical||!phone;
   $('openEditor').querySelector('span').textContent=live?'试带实况去小红书':'带图文去小红书';
   $('hint').textContent=physical?'手机网页导入可能丢失实况。需要原生实况码，请用「电脑工具」。':
-    '发送时使用线上原图。网络慢时可在随身页提前缓存，或用电脑同网直传。';
+    '高速码 2 小时有效。请保持映动运行，手机扫码后可直接选篇，无需下载整包。';
   if(trash)$('hint').textContent='此篇已移入回收站。恢复后可以继续取稿。';
   $('thumbs').replaceChildren();
   n.images.forEach((m,k)=>{
@@ -2096,17 +2182,18 @@ function toggleDone(note){
 }
 $('mark').onclick=()=>toggleDone(current);
 function openEditor(alternate){
+  if(!physical)return virtualInstructions();
   if(device==='embedded')return msg('请使用手机自带浏览器打开。');
   if(!phone||!current||source.locked())return;
   const n=current,images=n.images.map(m=>m.url);
   const pairs=n.images.filter(m=>m.live).map(m=>({url:m.url,clip:m.live,original:m.live.replace(/\.mp4$/,'.MOV')}));
   const draft={title:n.title,text:full(n),images,stills:n.images.filter(m=>!m.live).map(m=>m.url),pairs};
-  const href=alternate&&!physical ? LiveDeskEditor.shareLink(draft,device) :
-    LiveDeskEditor.composeLink(draft,physical&&!alternate?'mov':'still');
+  const href=LiveDeskEditor.composeLink(draft,!alternate?'mov':'still');
   const a=link('',href);a.removeAttribute('target');document.body.append(a);a.click();a.remove();
 }
 $('openEditor').onclick=()=>openEditor(false);
 $('extra').onclick=async()=>{
+  if(!physical)return copyText(publicUrl().href);
   if(phone)return openEditor(true);
   const n=current,url=publicUrl();
   url.hash='pick='+n.num+'&v='+await stamp([n]);copyText(url.href);
@@ -2127,7 +2214,7 @@ $('unlock').onsubmit=async e=>{
 function display(){
   $('pending').hidden=$('gate').hidden=true;$('desk').hidden=false;
   $('lock').hidden=!physical || !source.canLock;
-  $('heading').textContent=batch?'扫码取稿':station?'发布中转站':'发布队列';
+  $('heading').textContent=station?'发布中转站':!physical?'虚拟发布队列':batch?'扫码取稿':'发布队列';
   $('resetBatch').hidden=!batch;$('resetBatch').href=publicUrl().href;
   document.querySelector('.scope').hidden=batch;
   loadGroups();reloadScope();
@@ -2160,6 +2247,7 @@ window.addEventListener('storage',e=>{
       }
       all=notes;
     }
+    if(!physical)await prepareLan(all).catch(()=>lanDigests.clear());
     $('pending').hidden=true;
     if(source.locked())gate();else display();
   }catch(err){
