@@ -1675,14 +1675,17 @@ window.drawQRCode = function drawQRCode(canvas, absoluteUrl) {
     check(raw && Array.isArray(raw.notes) && typeof raw.pinHash === 'string'
       && (!raw.pinHash || /^[a-f0-9]{64}$/.test(raw.pinHash)));
     const ids = new Set(), numbers = new Set();
-    const notes = raw.notes.map((n, index) => {
+    const notes = raw.notes.map(n => {
       check(n && typeof n.id === 'string' && !ids.has(n.id)
         && (physical ? /^[a-f0-9]{12,64}$/.test(n.id)
-          : n.accountId === slug && n.id === 'n' + pad(index+1))
+          : n.accountId === slug && /^n[0-9]{2,}$/.test(n.id))
         && Array.isArray(n.images) && n.images.length && n.images.length <= 18);
-      const row = {id:n.id, num:physical ? n.num : index+1, title:text(n.title), body:text(n.body),
+      // Removing a Pages draft leaves a gap. Keep the original asset stem,
+      // selection key and published mark tied to the exported ID.
+      const row = {id:n.id, num:physical ? n.num : Number(n.id.slice(1)), title:text(n.title), body:text(n.body),
         tags:text(n.tags), schedule:text(n.schedule)};
       check(Number.isSafeInteger(row.num) && row.num > 0 && !numbers.has(row.num));
+      check(physical || row.id === 'n' + pad(row.num));
       ids.add(row.id);
       numbers.add(row.num);
       row.images = n.images.map((item, i) => image(item, row, i, physical, n.screen));
@@ -1830,12 +1833,12 @@ function action(title,fn,cls){
 function link(text,url,cls){
   const a=node('a',text,cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
 }
-function msg(t){
+function msg(t,duration=2900){
   clearTimeout(toastTimer);
   const toast=$('toast');
   ($('modal').open?$('modal'):document.body).append(toast);
   toast.textContent=t;toast.hidden=false;
-  toastTimer=setTimeout(()=>{toast.hidden=true;},2900);
+  toastTimer=setTimeout(()=>{toast.hidden=true;},duration);
 }
 function saved(key){try{return localStorage.getItem(prefix+key);}catch{return null;}}
 function save(key,val){try{localStorage.setItem(prefix+key,val);return true;}catch{return false;}}
@@ -2307,14 +2310,25 @@ function confirmPurge(notes){
   controls.append(action('取消',close));
   if(!localLibrary){
     const url=desktopHost+'/desk.html?biz='+mode+'#station&trash=1&review='+encodeURIComponent(notes.map(n=>n.id).join(','));
-    c.append(node('p','请在运行映动的电脑上打开实时回收站，核对勾选的笔记后再确认。仅在此浏览器删除的笔记需要先同步到回收站。'));
+    c.append(node('p','请在电脑实时回收站核对笔记和 GitHub Pages 清理范围后确认。仅在此浏览器删除的笔记需要先同步到回收站。'));
     controls.append(phone?action('复制电脑核对链接',()=>copyText(url),'primary'):link('打开实时回收站 ↗',url,'button primary'));
     c.append(controls);
     return;
   }
-  const linked=notes.filter(n=>n.cloudKey).length;
-  c.append(node('p','将从总工作台和对应中转站彻底删除这 '+count+' 篇笔记，删除后无法恢复。','purgeWarning'),
-    node('small',(physical?'包含这些笔记的整组临时分享链接将失效。':'')+'保留原图、实况素材、备份、已导出的文件和小红书作品。'+(linked?'其中 '+linked+' 篇会同步更新 GitHub 回收站状态。':'')));
+  let plan;
+  try{
+    if(!window.DeskPurge)throw Error('请等高速直传结束，重启映动后刷新再试。');
+    plan=DeskPurge.review(mode,source,notes,source.revision);
+  }catch(e){
+    c.append(node('p',e.message,'purgeWarning'),controls);
+    return;
+  }
+  c.append(node('p',plan.warning,'purgeWarning'),node('p',plan.cloud),node('small',plan.keep));
+  if(plan.summary){
+    const summary=node('small',plan.summary);
+    summary.append(' ',link('查看测品复盘 ↗','/#review','link'));
+    c.append(summary);
+  }
   const input=node('input');
   const confirm=action('确认彻底删除 '+count+' 篇',async event=>{
     if(!(event instanceof Event)||!event.isTrusted||event.currentTarget!==confirm||!$('modal').open||
@@ -2323,7 +2337,7 @@ function confirmPurge(notes){
     const hold=e=>e.preventDefault();
     $('modal').addEventListener('cancel',hold);
     $('modal').inert=true;
-    try{await changeLibrary(notes,'purge',true);}
+    try{await changeLibrary(notes,'purge',true,plan);}
     finally{$('modal').inert=false;$('modal').removeEventListener('cancel',hold);}
   },'confirmDanger');
   confirm.id='confirmPurge';
@@ -2384,7 +2398,7 @@ function preview(img,m,kind='thumb'){
 function rows(){
   const frame=$('rows'),offset=frame.scrollTop;
   frame.replaceChildren();
-  if(!list.length)frame.append(node('p','没有匹配的笔记','dim'));
+  if(!list.length)frame.append(node('p',$('query').value.trim()?'没有匹配的笔记':filter==='trash'?'回收站是空的':'当前列表没有笔记','dim'));
   for(const n of list){
     const r=node('div',undefined,'item'),box=node('input');
     r.classList.toggle('active',n===current);
@@ -2500,7 +2514,12 @@ function detail(){
   $('detail').hidden=!current;$('empty').hidden=!!current;
   $('prev').disabled=i<=0;$('next').disabled=i<0||i>=list.length-1;
   $('index').textContent=current?(i+1)+' / '+list.length+' 篇':'0 篇';$('browse').disabled=!current;
-  if(!current){stopMedia();return;}
+  if(!current){
+    stopMedia();$('poster').removeAttribute('src');$('original').removeAttribute('href');
+    $('thumbs').replaceChildren();
+    for(const id of ['title','body','tags','owner','date'])$(id).textContent='';
+    return;
+  }
   if(!batch)save('position',current.id);
   const n=current,isDone=marked(n),live=n.images.filter(m=>m.live).length;
   $('title').textContent=n.title;$('body').textContent=n.body;$('tags').textContent=n.tags;
@@ -2628,14 +2647,13 @@ function localTask(task,notes=[]){
   }catch(e){msg(e.message);}
 }
 function libraryStatus(mirror,offline=false){
-  const pending=Number(mirror?.pending)||0;
+  const status=window.DeskPurge?.syncStatus(mirror);
   const warn=offline||!!mirror?.error;
   $('libraryBar').classList.toggle('warning',warn);
-  $('libraryBar').classList.toggle('quiet',!warn&&!pending);
+  $('libraryBar').classList.toggle('quiet',!warn&&!status);
   $('libraryBadge').textContent=offline?'连接中断':'实时资料库';
   $('libraryStatus').textContent=offline?'暂时连不上本机映动，恢复后会自动刷新。':
-    warn?'本机已保存，GitHub 回收站待同步'+(pending?' '+pending+' 篇，将自动重试。':'，请检查本机待同步清单。'):
-    pending?'本机已保存，正在同步 GitHub 回收站 '+pending+' 篇…':'与'+label+'中转站共用稿件和回收站';
+    status?'本机已保存。'+status:'与'+label+'中转站共用稿件和回收站';
 }
 function localAddress(){
   return desktopHost+'/desk.html?biz='+mode+(station?'#station'+(fragment.has('trash')?'&trash=1':''):'');
@@ -2663,7 +2681,7 @@ function setupLibraryBar(){
     document.querySelector('.heading>.row').insertBefore(bar,$('permanent'));
   }else ops.append(files,create);
   document.querySelector('footer span:first-child').lastChild.textContent='新稿保存在本机，固定链接可重复使用';
-  document.querySelector('footer span:last-child').textContent='仅同步已公开稿件的回收站状态。扫码后请在小红书核对账号并发布。';
+  document.querySelector('footer span:last-child').textContent='移入回收站可恢复。彻底删除前请核对云端清理范围。';
   $('fastLane').hidden=false;
   if(!physical)$('fastHelp').textContent='按账号勾选稿件，确认后用手机相机扫码。电脑和手机需连同一路由器。';
 }
@@ -2706,12 +2724,15 @@ async function refreshLibrary(){
   try{
     const data=await LocalLibrary.request(mode,source.revision);
     if(changing||ticket!==readVersion||$('modal').open)return;
-    if(data.unchanged)libraryStatus(data.mirror);
+    if(data.unchanged){
+      source.canCleanCloud=data.canCleanCloud;
+      libraryStatus(data.mirror);
+    }
     else updateLibrary(data,current?.id);
   }catch{if(ticket===readVersion)libraryStatus(null,true);}
   finally{reading=false;}
 }
-async function changeLibrary(notes,field,value){
+async function changeLibrary(notes,field,value,plan){
   if(changing||!notes.length||notes.some(n=>!list.includes(n)))return;
   changing=true;readVersion++;
   const ids=notes.map(n=>n.id),index=list.indexOf(notes[0]);
@@ -2720,16 +2741,24 @@ async function changeLibrary(notes,field,value){
   const next=marking?nextPending(notes[0]):keep.includes(current)?current:keep[Math.min(index,keep.length-1)];
   if(field==='done')$('mark').disabled=true;
   try{
-    const result=await LocalLibrary.request(mode,source.revision,{ids,field,value});
+    const change={ids,field,value};
+    if(field==='purge'){
+      if(!plan||source.canCleanCloud!==true)throw Error('请刷新后重新核对清理范围。');
+      change.cloudCleanup=true;
+      change.cloudKeys=plan.cloudKeys;
+    }
+    const result=await LocalLibrary.request(mode,source.revision,change);
+    const receipt=field==='purge'?DeskPurge.resultText(result,ids,plan):'';
     close();
     for(const id of ids)selected.delete(id);
     if(marking)keepAccountOnFinish(notes[0],next);
     updateLibrary(result,field==='done'&&filter==='all'&&(!marking||!next)?notes[0].id:next?.id);
     try{localStorage.setItem(changedKey,String(Date.now()));}catch{}
     if(field==='done')markFeedback(value,next);
-    else msg((field==='purge'?'已彻底删除 ':value?'已移入回收站 ':'已恢复 ')+ids.length+' 篇');
+    else if(receipt)msg(receipt,6000);
+    else msg((value?'已移入回收站 ':'已恢复 ')+ids.length+' 篇');
   }catch(e){
-    close();msg(e.name==='Error'?e.message:'无法确认保存结果，请刷新核对。');
+    close();msg(e.name==='Error'?e.message:'无法确认保存结果，请刷新核对。',6000);
   }finally{changing=false;$('mark').disabled=false;refreshLibrary();}
 }
 function gate(){
@@ -2752,8 +2781,18 @@ function display(){
   $('resetBatch').hidden=!batch;$('resetBatch').href=publicUrl().href;
   document.querySelector('.scope').hidden=batch;
   loadGroups();reloadScope();
-  const wanted=all.find(n=>localLibrary?n.id===fragment.get('id'):String(n.num)===fragment.get('view'));
+  const direct=localLibrary?'id':'view';
+  const wanted=all.find(n=>!sharedPurged.has(n.id)&&(localLibrary?n.id:String(n.num))===fragment.get(direct));
   if((station||wanted&&archived(wanted))&&fragment.has('trash'))filter='trash';
+  if(!station&&!batch&&fragment.has(direct)&&(!wanted||archived(wanted)!==(filter==='trash'))){
+    // A removed draft's link must not silently open a different draft.
+    $('desk').hidden=true;$('pending').hidden=false;document.querySelector('.loader').hidden=true;
+    $('progress').textContent='这篇笔记已不在当前列表';
+    $('error').textContent='请返回总工作台重新选篇。';
+    $('tryAgain').hidden=false;$('tryAgain').textContent='返回总工作台';
+    $('tryAgain').onclick=()=>location.href=$('home').href;
+    return;
+  }
   render(batch?all[0]?.id:wanted?.id||saved('position'));
   if(localLibrary&&physical&&desktop&&station&&filter!=='trash'&&fragment.has('grade')){
     const keys=fragment.get('grade').split(','),requested=new Set(keys);
@@ -2813,7 +2852,7 @@ window.addEventListener('storage',e=>{
       const keys=fragment.get('pick').split(',');
       const lookup=new Map(all.map(n=>[String(n.num),n]));
       const notes=keys.map(k=>lookup.get(k));
-      if(notes.length>all.length||new Set(keys).size!==keys.length||notes.some(n=>!n)||
+      if(notes.length>all.length||new Set(keys).size!==keys.length||notes.some(n=>!n||sharedPurged.has(n.id))||
           fragment.get('v')!==await stamp(notes)){
         $('tryAgain').textContent='返回完整队列';$('tryAgain').onclick=()=>location.href=publicUrl().href;
         throw Error('稿件已更新或链接不完整。请重新选篇取码。');
