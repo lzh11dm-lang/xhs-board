@@ -1,0 +1,1966 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-itunes-app" content="app-id=510909506">
+<meta name="theme-color" content="#f6f6fb">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'">
+<title>闲鱼工作台 · 映动</title>
+<style>*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#1b1c35;--muted:#686b85;--purple:#5544d4;--light:#eeecff;--border:#e3e3f0;--paper:#f6f6fb}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:-.7px}h2{font-size:17px;letter-spacing:-.4px}small,p{color:var(--muted);font-size:13px;font-weight:400}
+button,input,textarea{font:inherit;color:inherit;min-width:0}button,.button{cursor:pointer;border:1px solid var(--border);background:#fff;font-weight:550;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:39px;border-radius:11px;line-height:1.4;padding:8px 14px;color:inherit;touch-action:manipulation}
+button:hover,.button:hover{border-color:#b2aafa;filter:brightness(.98)}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #a28fff;outline-offset:2px}
+.plain{color:var(--purple);border-color:transparent;background:transparent;padding:6px}.plain:hover{background:var(--light);border-color:transparent}.primary{background:var(--purple);border-color:transparent;color:white}.soft{background:var(--light);border-color:transparent;color:var(--purple)}.danger{color:#b23451}
+i{display:inline-flex;align-items:center;justify-content:center;flex:none}i svg{width:18px;height:18px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;fill:none}
+.wrap{margin:auto;width:min(1240px,94%)}header{background:#fff;border-bottom:1px solid var(--border)}
+.top,.brand,.inline,.line,.buttons,.tabs,.sideFoot,.source{display:flex;align-items:center;gap:12px}.line,.sideFoot{justify-content:space-between}.top{min-height:74px}.brand{font-size:21px;font-weight:800;gap:10px;white-space:nowrap}.brand svg{width:36px;height:36px}.brand span{border-left:1px solid var(--border);padding-left:14px;margin-left:3px;font-weight:600;font-size:16px}.spacer{flex:1}
+#new{gap:0}#new i{margin-right:6px}#saveState{display:flex;align-items:center;gap:7px;margin-right:6px}#saveState:before{content:"";width:7px;height:7px;background:#189579;border-radius:50%}#saveState.fail{color:#b23451}#saveState.fail:before{background:#b23451}
+.panel{border:1px solid var(--border);border-radius:18px;background:#fff;padding:20px;box-shadow:0 4px 10px #24235002;min-width:0}
+.layout{display:grid;grid-template-columns:256px minmax(0,1fr);gap:26px;padding:26px 0 38px}
+#library{align-self:start;display:flex;flex-direction:column;padding:12px;position:sticky;top:14px;max-height:calc(100vh - 110px)}
+#library>.line{padding:0 4px 6px 6px}.tabs{background:#f3f3f9;border-radius:11px;gap:2px;padding:4px}
+.tabs button{flex:1;border:none;color:var(--muted);background:transparent;padding:7px 0;font-size:13px;min-height:31px;border-radius:8px}.tabs [aria-pressed=true]{box-shadow:0 1px 5px #31326316;color:var(--purple);background:#fff}
+#list{overflow-y:auto;padding:10px 0;min-height:138px}.entry{display:flex;width:100%;text-align:left;overflow:hidden;justify-content:flex-start;gap:10px;background:transparent;border-color:transparent;padding:11px;margin-bottom:5px}.entry.chosen{background:#f4f2ff;border-color:#d5cffa;color:var(--purple)}.entry .square{display:grid;place-items:center;flex:none;background:#eeedf8;border-radius:8px;color:#75719e;font-size:13px;width:41px;height:47px;object-fit:cover}.entry div{min-width:0}
+.entry b{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:14px}.entry small{display:block;margin-top:4px;font-size:12px}
+.sideFoot{border-top:1px solid var(--border);padding-top:6px}.sideFoot button{color:var(--muted);font-size:13px}
+main{min-width:0}.hero{margin-bottom:14px}.paging{gap:4px}.paging button{font-variant-numeric:tabular-nums;min-width:36px;color:#393953}.paging #remove{border-left:1px solid var(--border);border-radius:0;padding-left:15px;color:#8b88a3;margin-left:6px}
+#doneTag{font-size:12px;color:#06705f;background:#dff7ee;padding:4px 9px;border-radius:8px}
+.source{padding:10px 13px 10px 18px;gap:10px;border-radius:15px;flex-wrap:wrap}.source>i{color:var(--purple)}.source input{flex:1;border:none;outline:none;padding:0;box-shadow:none;background:transparent}.source:focus-within{border-color:#a195f5}
+#referenceTitle{flex-basis:100%;overflow-wrap:anywhere;font-size:13px;color:var(--muted);padding:4px 0 0 28px;border-top:1px solid var(--border)}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;margin:16px 0}
+.columns .panel{display:flex;flex-direction:column;gap:12px;padding:16px 20px 20px}.pictures h2 small{margin-left:5px;font-size:14px}
+#drop{background:#f8f8fd;position:relative;border-radius:13px;overflow:hidden;min-height:275px;flex:1;display:grid;align-items:center}#drop.over{outline:2px solid var(--purple)}
+.empty{border:1.5px dashed #ccc9e5;border-radius:13px;display:flex;flex-direction:column;color:var(--purple);height:100%;width:100%;font-size:16px;gap:10px;padding:24px 6px;background:transparent}
+.empty span{color:var(--muted);font-size:13px;font-weight:400}.bubble{position:absolute;bottom:10px;right:10px;background:#27254bcf;color:white;border:none;font-size:13px;min-height:35px}
+#mainPic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.strip{display:flex;gap:7px;overflow-x:auto;padding:2px}.strip button{flex:none;width:54px;height:56px;min-height:0;padding:2px}.strip .chosen{border:2px solid var(--purple)}.strip img{height:100%;width:100%;object-fit:cover;border-radius:7px}.imageTools{flex-wrap:wrap;gap:2px}.imageTools button{font-size:13px;padding:3px;min-height:30px}.imageTools #delPic{color:#ae3652}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) 98px;gap:12px;margin-bottom:4px}
+label{display:block;font-weight:550;font-size:14px}input,textarea{outline:none;display:block;width:100%;border:1px solid var(--border);border-radius:10px;background:#fcfcfe;padding:11px 12px;font-weight:400;font-size:15px}
+label input{margin-top:7px}.text textarea{flex:1;min-height:187px}textarea{resize:vertical;line-height:1.8;min-height:126px}
+input:focus,textarea:focus{background:white;border-color:#948bf2;box-shadow:0 0 0 3px #eeedff}
+::placeholder{color:#9091a7;opacity:1}
+.dock{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-direction:row-reverse;padding:15px 20px}.buttons{gap:9px;flex-shrink:0}
+.dock button{font-size:15px;min-height:44px}.dock p{max-width:420px}
+dialog{border:0;border-radius:20px;padding:22px;color:inherit;max-width:min(94vw,532px);width:100%;max-height:88vh}dialog::backdrop{background:#1b173a65;backdrop-filter:blur(3px)}
+#content{display:grid;gap:14px;margin-top:12px}#content p{font-size:14px}#content canvas{width:min(244px,100%);margin:auto}#content textarea{min-height:120px}#content pre{font:inherit;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f5fb;border-radius:10px;max-height:28vh;overflow:auto;padding:12px;margin:0}
+#toast{background:#252340;color:white;position:fixed;z-index:50;max-width:90%;padding:12px 18px;border-radius:12px;left:50%;transform:translateX(-50%);bottom:132px;box-shadow:0 5px 20px #1f194420}
+@media(max-width:1080px){.layout{grid-template-columns:212px minmax(0,1fr);gap:14px}.columns .panel{padding:13px}.dock p{max-width:320px}.dock{flex-wrap:wrap;gap:6px}.buttons{flex-shrink:1}.entry{padding:7px}}
+@media(max-width:940px){.layout{display:block;padding-top:14px}#library{display:none}.wrap{width:min(94%,838px)}.dock{display:block}.dock p{max-width:none;text-align:center;margin-top:6px}.buttons{justify-content:center}.top{min-height:63px}#saveState{font-size:12px}}
+@media(max-width:720px){
+  .wrap{width:calc(100% - 26px)}.top{gap:6px}.brand{font-size:17px;gap:7px}.brand svg{width:30px;height:30px}.brand span{font-size:14px;padding-left:8px;margin:0}#new span,.top #saveState,#transfer i{display:none}#transfer,#new{font-size:13px;padding:7px;min-height:36px}
+  .columns{display:flex;flex-direction:column;gap:12px;margin:12px 0}.columns .panel{padding:11px 14px 14px}.hero{margin-bottom:9px}h1{font-size:18px}h2{font-size:16px}.hero,.hero .inline{gap:3px}.paging #remove{padding-left:6px;margin-left:0}.paging button{padding:4px;min-width:30px}
+  .source{padding:8px;gap:6px}.source>i{display:none}.source input{padding-left:4px;font-size:16px}.source button{font-size:13px;padding:7px}.source input::placeholder{font-size:13px}
+  #referenceTitle{padding-left:5px}.panel{border-radius:15px}#drop{min-height:220px}#drop.filled{min-height:322px}
+  input,textarea{font-size:16px}.text textarea{min-height:175px}.dock{position:sticky;bottom:0;z-index:2;margin:0 -13px;border-radius:16px 16px 0 0;box-shadow:0 -4px 14px #17104d08;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .buttons{display:grid;grid-template-columns:1fr 1.75fr;gap:8px}.buttons button{min-height:44px;padding:8px 5px;font-size:14px}.buttons #mark,.buttons #pack{grid-column:1/-1}.dock p{font-size:12px}.layout{padding-bottom:0}#toast{bottom:180px;font-size:14px}dialog{padding:16px}.plain{padding:4px}
+}
+@media(max-width:370px){.brand{font-size:0;gap:0}.brand span{border:none;font-size:14px}.buttons button{font-size:13px}#doneTag{display:none}#app i{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="v" x2="1" y2="1"><stop stop-color="#9271ff"/><stop offset="1" stop-color="#503cf2"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#v)"/><circle cx="20" cy="20" r="12" fill="none" stroke="white" stroke-width="2.2" stroke-dasharray="59 18" transform="rotate(-1 20 20)" stroke-linecap="round"/><path fill="white" d="M17 13 27 20 17 27Z"/><circle cx="29" cy="10" r="3" fill="#e6ff9d"/></svg>
+映动<span>闲鱼工作台</span></div>
+  <span class="spacer"></span>
+  <small id="saveState" role="status">正在读取本机草稿</small>
+  <button id="transfer"><i data-icon="send"></i>传到手机</button>
+  <button id="new" class="primary"><i data-icon="plus"></i>新建<span>商品</span></button>
+</div></header>
+<div class="wrap layout">
+<aside class="panel" id="library">
+  <div class="line"><h2>本机草稿</h2><button id="import" class="plain"><i data-icon="in"></i>导入</button></div>
+  <div class="tabs"><button id="pending" aria-pressed="true">待整理</button><button id="done" aria-pressed="false">已存稿</button></div>
+  <div id="list"></div>
+  <div class="sideFoot"><button class="plain" id="archive">回收站</button><button class="plain" id="backup">导出全部</button></div>
+</aside>
+<main>
+  <div class="line hero"><div class="inline"><h1 id="label">整理商品</h1><span id="doneTag" hidden>已手动标记</span></div>
+    <div class="inline paging"><button class="plain" id="prev" aria-label="上一篇"><i data-icon="prev"></i></button><button class="plain" id="jump">1 / 1</button><button class="plain" id="next" aria-label="下一篇"><i data-icon="next"></i></button><button id="remove" class="plain" aria-label="移至回收站" title="移至回收站"><i data-icon="trash"></i></button></div>
+  </div>
+  <section class="panel source">
+    <i data-icon="link"></i><input type="text" id="source" maxlength="3000" placeholder="粘贴闲鱼商品分享链接或整段分享文字" aria-label="闲鱼商品链接">
+    <button id="open" class="soft">打开商品<i data-icon="out"></i></button>
+  </section>
+  <div class="columns">
+    <section class="panel pictures">
+      <div class="line"><h2>商品截图 <small id="picCount">0 / 9</small></h2><button id="capture" class="plain" hidden><i data-icon="screen"></i>截取标签页</button></div>
+      <div id="drop">
+        <button class="empty" id="pick">
+          <svg viewBox="0 0 134 100" width="118" aria-hidden="true">
+           <rect x="28" y="13" width="81" height="69" rx="12" transform="rotate(10 68 47)" fill="#dfddfd"/>
+           <rect x="21" y="16" width="81" height="67" rx="10" stroke="#9689fc" stroke-width="2" fill="white"/>
+           <rect x="28" y="23" width="67" height="53" rx="6" fill="#f2f1ff"/>
+           <circle cx="45" cy="39" r="7" fill="#ffce65"/>
+           <path d="M28 67 44 51Q47 48 50 51L59 60 76 42Q79 39 82 42L95 56V70Q95 76 89 76H34Q28 76 28 70Z" fill="#aaa2ff"/>
+           <circle cx="100" cy="73" r="17" fill="#5844e3"/><path d="M93 73H107M100 66V80" stroke="white" stroke-linecap="round" stroke-width="2.8"/>
+          </svg>
+          <b>添加截图并裁剪</b><span id="dropHelp">支持多张截图使用同一裁剪框</span>
+        </button>
+        <img id="mainPic" hidden alt="当前裁剪图，可长按保存">
+        <button class="bubble" id="recrop" hidden><i data-icon="crop"></i>再裁剪</button>
+      </div>
+      <div class="strip" id="strip" hidden></div>
+      <div class="line imageTools" id="tools" hidden>
+        <button id="cover" class="plain">设为首图</button><button id="left" class="plain">前移</button><button id="right" class="plain">后移</button><button id="savePic" class="plain">保存这张</button><button id="delPic" class="plain">移除</button>
+      </div>
+      <p id="helper">打开商品后，截取可使用的图片区域。仅保留裁剪结果，不读取原图地址。</p>
+    </section>
+    <section class="panel text">
+      <div class="line"><h2>商品文案</h2><button class="plain" id="referenceOpen"><i data-icon="align"></i>参考同行排版</button></div>
+      <div class="fields">
+        <label>商品名<input id="title" maxlength="120" placeholder="填写自己的商品名"></label>
+        <label>售价（元）<input id="price" inputmode="decimal" maxlength="12" placeholder="选填"></label>
+      </div>
+      <div class="line"><label for="body">商品描述</label><small id="length">0 字</small></div>
+      <textarea id="body" maxlength="6000" placeholder="写下你的商品信息，每个卖点单独一行。&#10;&#10;点右上角「参考同行排版」，可以沿用对方的分段、空行和列表样式。"></textarea>
+      <div class="line copy"><button id="copyPrice" class="plain">复制价格</button><button id="copy" class="soft"><i data-icon="copy"></i>复制完整文案</button></div>
+    </section>
+  </div>
+  <div class="panel dock">
+    <div class="buttons">
+      <button id="share" class="primary"><i data-icon="send"></i>分享图文</button>
+      <button id="app" class="primary">复制文案并打开闲鱼<i data-icon="out"></i></button>
+      <button id="pack" class="primary"><i data-icon="down"></i>导出图文包</button>
+      <button id="mark" class="soft">标记已存并下一篇</button>
+    </div>
+    <p id="guide">草稿保存在当前浏览器。到闲鱼确认存入草稿箱后，再回来标记。</p>
+  </div>
+</main>
+</div>
+<input type="file" accept="image/png,image/jpeg,image/webp" multiple id="files" hidden>
+<input type="file" accept=".json,application/json" id="bundle" hidden>
+<dialog id="modal"><div class="line"><h2 id="modalName"></h2><button class="plain" aria-label="关闭" id="close"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+/*! qrcode 1.5.4, adapted for offline byte-mode URLs.
+Copyright (c) 2009 Kazuhiko Arase
+Copyright (c) 2011 Ryan Day
+The word "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
+
+The MIT License (MIT)
+
+Copyright (c) 2012 Ryan Day
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+;(function(){
+'use strict'
+const qr_utils = (function(){
+const exports = {}, module = {exports}
+let toSJISFunction
+const CODEWORDS_COUNT = [
+  0, // Not used
+  26, 44, 70, 100, 134, 172, 196, 242, 292, 346,
+  404, 466, 532, 581, 655, 733, 815, 901, 991, 1085,
+  1156, 1258, 1364, 1474, 1588, 1706, 1828, 1921, 2051, 2185,
+  2323, 2465, 2611, 2761, 2876, 3034, 3196, 3362, 3532, 3706
+]
+exports.getSymbolSize = function getSymbolSize (version) {
+  if (!version) throw new Error('"version" cannot be null or undefined')
+  if (version < 1 || version > 40) throw new Error('"version" should be in range from 1 to 40')
+  return version * 4 + 17
+}
+exports.getSymbolTotalCodewords = function getSymbolTotalCodewords (version) {
+  return CODEWORDS_COUNT[version]
+}
+exports.getBCHDigit = function (data) {
+  let digit = 0
+  while (data !== 0) {
+    digit++
+    data >>>= 1
+  }
+  return digit
+}
+exports.setToSJISFunction = function setToSJISFunction (f) {
+  if (typeof f !== 'function') {
+    throw new Error('"toSJISFunc" is not a valid function.')
+  }
+  toSJISFunction = f
+}
+exports.isKanjiModeEnabled = function () {
+  return typeof toSJISFunction !== 'undefined'
+}
+exports.toSJIS = function toSJIS (kanji) {
+  return toSJISFunction(kanji)
+}
+return module.exports
+})()
+
+const qr_error_correction_level = (function(){
+const exports = {}, module = {exports}
+exports.L = { bit: 1 }
+exports.M = { bit: 0 }
+exports.Q = { bit: 3 }
+exports.H = { bit: 2 }
+function fromString (string) {
+  if (typeof string !== 'string') {
+    throw new Error('Param is not a string')
+  }
+  const lcStr = string.toLowerCase()
+  switch (lcStr) {
+    case 'l':
+    case 'low':
+      return exports.L
+    case 'm':
+    case 'medium':
+      return exports.M
+    case 'q':
+    case 'quartile':
+      return exports.Q
+    case 'h':
+    case 'high':
+      return exports.H
+    default:
+      throw new Error('Unknown EC Level: ' + string)
+  }
+}
+exports.isValid = function isValid (level) {
+  return level && typeof level.bit !== 'undefined' &&
+    level.bit >= 0 && level.bit < 4
+}
+exports.from = function from (value, defaultValue) {
+  if (exports.isValid(value)) {
+    return value
+  }
+  try {
+    return fromString(value)
+  } catch (e) {
+    return defaultValue
+  }
+}
+return module.exports
+})()
+
+const qr_bit_buffer = (function(){
+const exports = {}, module = {exports}
+function BitBuffer () {
+  this.buffer = []
+  this.length = 0
+}
+BitBuffer.prototype = {
+  get: function (index) {
+    const bufIndex = Math.floor(index / 8)
+    return ((this.buffer[bufIndex] >>> (7 - index % 8)) & 1) === 1
+  },
+  put: function (num, length) {
+    for (let i = 0; i < length; i++) {
+      this.putBit(((num >>> (length - i - 1)) & 1) === 1)
+    }
+  },
+  getLengthInBits: function () {
+    return this.length
+  },
+  putBit: function (bit) {
+    const bufIndex = Math.floor(this.length / 8)
+    if (this.buffer.length <= bufIndex) {
+      this.buffer.push(0)
+    }
+    if (bit) {
+      this.buffer[bufIndex] |= (0x80 >>> (this.length % 8))
+    }
+    this.length++
+  }
+}
+module.exports = BitBuffer
+return module.exports
+})()
+
+const qr_bit_matrix = (function(){
+const exports = {}, module = {exports}
+function BitMatrix (size) {
+  if (!size || size < 1) {
+    throw new Error('BitMatrix size must be defined and greater than 0')
+  }
+  this.size = size
+  this.data = new Uint8Array(size * size)
+  this.reservedBit = new Uint8Array(size * size)
+}
+BitMatrix.prototype.set = function (row, col, value, reserved) {
+  const index = row * this.size + col
+  this.data[index] = value
+  if (reserved) this.reservedBit[index] = true
+}
+BitMatrix.prototype.get = function (row, col) {
+  return this.data[row * this.size + col]
+}
+BitMatrix.prototype.xor = function (row, col, value) {
+  this.data[row * this.size + col] ^= value
+}
+BitMatrix.prototype.isReserved = function (row, col) {
+  return this.reservedBit[row * this.size + col]
+}
+module.exports = BitMatrix
+return module.exports
+})()
+
+const qr_alignment_pattern = (function(){
+const exports = {}, module = {exports}
+const getSymbolSize = qr_utils.getSymbolSize
+exports.getRowColCoords = function getRowColCoords (version) {
+  if (version === 1) return []
+  const posCount = Math.floor(version / 7) + 2
+  const size = getSymbolSize(version)
+  const intervals = size === 145 ? 26 : Math.ceil((size - 13) / (2 * posCount - 2)) * 2
+  const positions = [size - 7] // Last coord is always (size - 7)
+  for (let i = 1; i < posCount - 1; i++) {
+    positions[i] = positions[i - 1] - intervals
+  }
+  positions.push(6) // First coord is always 6
+  return positions.reverse()
+}
+exports.getPositions = function getPositions (version) {
+  const coords = []
+  const pos = exports.getRowColCoords(version)
+  const posLength = pos.length
+  for (let i = 0; i < posLength; i++) {
+    for (let j = 0; j < posLength; j++) {
+      if ((i === 0 && j === 0) || // top-left
+          (i === 0 && j === posLength - 1) || // bottom-left
+          (i === posLength - 1 && j === 0)) { // top-right
+        continue
+      }
+      coords.push([pos[i], pos[j]])
+    }
+  }
+  return coords
+}
+return module.exports
+})()
+
+const qr_finder_pattern = (function(){
+const exports = {}, module = {exports}
+const getSymbolSize = qr_utils.getSymbolSize
+const FINDER_PATTERN_SIZE = 7
+exports.getPositions = function getPositions (version) {
+  const size = getSymbolSize(version)
+  return [
+    [0, 0],
+    [size - FINDER_PATTERN_SIZE, 0],
+    [0, size - FINDER_PATTERN_SIZE]
+  ]
+}
+return module.exports
+})()
+
+const qr_mask_pattern = (function(){
+const exports = {}, module = {exports}
+exports.Patterns = {
+  PATTERN000: 0,
+  PATTERN001: 1,
+  PATTERN010: 2,
+  PATTERN011: 3,
+  PATTERN100: 4,
+  PATTERN101: 5,
+  PATTERN110: 6,
+  PATTERN111: 7
+}
+const PenaltyScores = {
+  N1: 3,
+  N2: 3,
+  N3: 40,
+  N4: 10
+}
+exports.isValid = function isValid (mask) {
+  return mask != null && mask !== '' && !isNaN(mask) && mask >= 0 && mask <= 7
+}
+exports.from = function from (value) {
+  return exports.isValid(value) ? parseInt(value, 10) : undefined
+}
+exports.getPenaltyN1 = function getPenaltyN1 (data) {
+  const size = data.size
+  let points = 0
+  let sameCountCol = 0
+  let sameCountRow = 0
+  let lastCol = null
+  let lastRow = null
+  for (let row = 0; row < size; row++) {
+    sameCountCol = sameCountRow = 0
+    lastCol = lastRow = null
+    for (let col = 0; col < size; col++) {
+      let module = data.get(row, col)
+      if (module === lastCol) {
+        sameCountCol++
+      } else {
+        if (sameCountCol >= 5) points += PenaltyScores.N1 + (sameCountCol - 5)
+        lastCol = module
+        sameCountCol = 1
+      }
+      module = data.get(col, row)
+      if (module === lastRow) {
+        sameCountRow++
+      } else {
+        if (sameCountRow >= 5) points += PenaltyScores.N1 + (sameCountRow - 5)
+        lastRow = module
+        sameCountRow = 1
+      }
+    }
+    if (sameCountCol >= 5) points += PenaltyScores.N1 + (sameCountCol - 5)
+    if (sameCountRow >= 5) points += PenaltyScores.N1 + (sameCountRow - 5)
+  }
+  return points
+}
+exports.getPenaltyN2 = function getPenaltyN2 (data) {
+  const size = data.size
+  let points = 0
+  for (let row = 0; row < size - 1; row++) {
+    for (let col = 0; col < size - 1; col++) {
+      const last = data.get(row, col) +
+        data.get(row, col + 1) +
+        data.get(row + 1, col) +
+        data.get(row + 1, col + 1)
+      if (last === 4 || last === 0) points++
+    }
+  }
+  return points * PenaltyScores.N2
+}
+exports.getPenaltyN3 = function getPenaltyN3 (data) {
+  const size = data.size
+  let points = 0
+  let bitsCol = 0
+  let bitsRow = 0
+  for (let row = 0; row < size; row++) {
+    bitsCol = bitsRow = 0
+    for (let col = 0; col < size; col++) {
+      bitsCol = ((bitsCol << 1) & 0x7FF) | data.get(row, col)
+      if (col >= 10 && (bitsCol === 0x5D0 || bitsCol === 0x05D)) points++
+      bitsRow = ((bitsRow << 1) & 0x7FF) | data.get(col, row)
+      if (col >= 10 && (bitsRow === 0x5D0 || bitsRow === 0x05D)) points++
+    }
+  }
+  return points * PenaltyScores.N3
+}
+exports.getPenaltyN4 = function getPenaltyN4 (data) {
+  let darkCount = 0
+  const modulesCount = data.data.length
+  for (let i = 0; i < modulesCount; i++) darkCount += data.data[i]
+  const k = Math.abs(Math.ceil((darkCount * 100 / modulesCount) / 5) - 10)
+  return k * PenaltyScores.N4
+}
+function getMaskAt (maskPattern, i, j) {
+  switch (maskPattern) {
+    case exports.Patterns.PATTERN000: return (i + j) % 2 === 0
+    case exports.Patterns.PATTERN001: return i % 2 === 0
+    case exports.Patterns.PATTERN010: return j % 3 === 0
+    case exports.Patterns.PATTERN011: return (i + j) % 3 === 0
+    case exports.Patterns.PATTERN100: return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0
+    case exports.Patterns.PATTERN101: return (i * j) % 2 + (i * j) % 3 === 0
+    case exports.Patterns.PATTERN110: return ((i * j) % 2 + (i * j) % 3) % 2 === 0
+    case exports.Patterns.PATTERN111: return ((i * j) % 3 + (i + j) % 2) % 2 === 0
+    default: throw new Error('bad maskPattern:' + maskPattern)
+  }
+}
+exports.applyMask = function applyMask (pattern, data) {
+  const size = data.size
+  for (let col = 0; col < size; col++) {
+    for (let row = 0; row < size; row++) {
+      if (data.isReserved(row, col)) continue
+      data.xor(row, col, getMaskAt(pattern, row, col))
+    }
+  }
+}
+exports.getBestMask = function getBestMask (data, setupFormatFunc) {
+  const numPatterns = Object.keys(exports.Patterns).length
+  let bestPattern = 0
+  let lowerPenalty = Infinity
+  for (let p = 0; p < numPatterns; p++) {
+    setupFormatFunc(p)
+    exports.applyMask(p, data)
+    const penalty =
+      exports.getPenaltyN1(data) +
+      exports.getPenaltyN2(data) +
+      exports.getPenaltyN3(data) +
+      exports.getPenaltyN4(data)
+    exports.applyMask(p, data)
+    if (penalty < lowerPenalty) {
+      lowerPenalty = penalty
+      bestPattern = p
+    }
+  }
+  return bestPattern
+}
+return module.exports
+})()
+
+const qr_error_correction_code = (function(){
+const exports = {}, module = {exports}
+const ECLevel = qr_error_correction_level
+const EC_BLOCKS_TABLE = [
+  1, 1, 1, 1,
+  1, 1, 1, 1,
+  1, 1, 2, 2,
+  1, 2, 2, 4,
+  1, 2, 4, 4,
+  2, 4, 4, 4,
+  2, 4, 6, 5,
+  2, 4, 6, 6,
+  2, 5, 8, 8,
+  4, 5, 8, 8,
+  4, 5, 8, 11,
+  4, 8, 10, 11,
+  4, 9, 12, 16,
+  4, 9, 16, 16,
+  6, 10, 12, 18,
+  6, 10, 17, 16,
+  6, 11, 16, 19,
+  6, 13, 18, 21,
+  7, 14, 21, 25,
+  8, 16, 20, 25,
+  8, 17, 23, 25,
+  9, 17, 23, 34,
+  9, 18, 25, 30,
+  10, 20, 27, 32,
+  12, 21, 29, 35,
+  12, 23, 34, 37,
+  12, 25, 34, 40,
+  13, 26, 35, 42,
+  14, 28, 38, 45,
+  15, 29, 40, 48,
+  16, 31, 43, 51,
+  17, 33, 45, 54,
+  18, 35, 48, 57,
+  19, 37, 51, 60,
+  19, 38, 53, 63,
+  20, 40, 56, 66,
+  21, 43, 59, 70,
+  22, 45, 62, 74,
+  24, 47, 65, 77,
+  25, 49, 68, 81
+]
+const EC_CODEWORDS_TABLE = [
+  7, 10, 13, 17,
+  10, 16, 22, 28,
+  15, 26, 36, 44,
+  20, 36, 52, 64,
+  26, 48, 72, 88,
+  36, 64, 96, 112,
+  40, 72, 108, 130,
+  48, 88, 132, 156,
+  60, 110, 160, 192,
+  72, 130, 192, 224,
+  80, 150, 224, 264,
+  96, 176, 260, 308,
+  104, 198, 288, 352,
+  120, 216, 320, 384,
+  132, 240, 360, 432,
+  144, 280, 408, 480,
+  168, 308, 448, 532,
+  180, 338, 504, 588,
+  196, 364, 546, 650,
+  224, 416, 600, 700,
+  224, 442, 644, 750,
+  252, 476, 690, 816,
+  270, 504, 750, 900,
+  300, 560, 810, 960,
+  312, 588, 870, 1050,
+  336, 644, 952, 1110,
+  360, 700, 1020, 1200,
+  390, 728, 1050, 1260,
+  420, 784, 1140, 1350,
+  450, 812, 1200, 1440,
+  480, 868, 1290, 1530,
+  510, 924, 1350, 1620,
+  540, 980, 1440, 1710,
+  570, 1036, 1530, 1800,
+  570, 1064, 1590, 1890,
+  600, 1120, 1680, 1980,
+  630, 1204, 1770, 2100,
+  660, 1260, 1860, 2220,
+  720, 1316, 1950, 2310,
+  750, 1372, 2040, 2430
+]
+exports.getBlocksCount = function getBlocksCount (version, errorCorrectionLevel) {
+  switch (errorCorrectionLevel) {
+    case ECLevel.L:
+      return EC_BLOCKS_TABLE[(version - 1) * 4 + 0]
+    case ECLevel.M:
+      return EC_BLOCKS_TABLE[(version - 1) * 4 + 1]
+    case ECLevel.Q:
+      return EC_BLOCKS_TABLE[(version - 1) * 4 + 2]
+    case ECLevel.H:
+      return EC_BLOCKS_TABLE[(version - 1) * 4 + 3]
+    default:
+      return undefined
+  }
+}
+exports.getTotalCodewordsCount = function getTotalCodewordsCount (version, errorCorrectionLevel) {
+  switch (errorCorrectionLevel) {
+    case ECLevel.L:
+      return EC_CODEWORDS_TABLE[(version - 1) * 4 + 0]
+    case ECLevel.M:
+      return EC_CODEWORDS_TABLE[(version - 1) * 4 + 1]
+    case ECLevel.Q:
+      return EC_CODEWORDS_TABLE[(version - 1) * 4 + 2]
+    case ECLevel.H:
+      return EC_CODEWORDS_TABLE[(version - 1) * 4 + 3]
+    default:
+      return undefined
+  }
+}
+return module.exports
+})()
+
+const qr_galois_field = (function(){
+const exports = {}, module = {exports}
+const EXP_TABLE = new Uint8Array(512)
+const LOG_TABLE = new Uint8Array(256)
+;(function initTables () {
+  let x = 1
+  for (let i = 0; i < 255; i++) {
+    EXP_TABLE[i] = x
+    LOG_TABLE[x] = i
+    x <<= 1 // multiply by 2
+    if (x & 0x100) { // similar to x >= 256, but a lot faster (because 0x100 == 256)
+      x ^= 0x11D
+    }
+  }
+  for (let i = 255; i < 512; i++) {
+    EXP_TABLE[i] = EXP_TABLE[i - 255]
+  }
+}())
+exports.log = function log (n) {
+  if (n < 1) throw new Error('log(' + n + ')')
+  return LOG_TABLE[n]
+}
+exports.exp = function exp (n) {
+  return EXP_TABLE[n]
+}
+exports.mul = function mul (x, y) {
+  if (x === 0 || y === 0) return 0
+  return EXP_TABLE[LOG_TABLE[x] + LOG_TABLE[y]]
+}
+return module.exports
+})()
+
+const qr_polynomial = (function(){
+const exports = {}, module = {exports}
+const GF = qr_galois_field
+exports.mul = function mul (p1, p2) {
+  const coeff = new Uint8Array(p1.length + p2.length - 1)
+  for (let i = 0; i < p1.length; i++) {
+    for (let j = 0; j < p2.length; j++) {
+      coeff[i + j] ^= GF.mul(p1[i], p2[j])
+    }
+  }
+  return coeff
+}
+exports.mod = function mod (divident, divisor) {
+  let result = new Uint8Array(divident)
+  while ((result.length - divisor.length) >= 0) {
+    const coeff = result[0]
+    for (let i = 0; i < divisor.length; i++) {
+      result[i] ^= GF.mul(divisor[i], coeff)
+    }
+    let offset = 0
+    while (offset < result.length && result[offset] === 0) offset++
+    result = result.slice(offset)
+  }
+  return result
+}
+exports.generateECPolynomial = function generateECPolynomial (degree) {
+  let poly = new Uint8Array([1])
+  for (let i = 0; i < degree; i++) {
+    poly = exports.mul(poly, new Uint8Array([1, GF.exp(i)]))
+  }
+  return poly
+}
+return module.exports
+})()
+
+const qr_reed_solomon_encoder = (function(){
+const exports = {}, module = {exports}
+const Polynomial = qr_polynomial
+function ReedSolomonEncoder (degree) {
+  this.genPoly = undefined
+  this.degree = degree
+  if (this.degree) this.initialize(this.degree)
+}
+ReedSolomonEncoder.prototype.initialize = function initialize (degree) {
+  this.degree = degree
+  this.genPoly = Polynomial.generateECPolynomial(this.degree)
+}
+ReedSolomonEncoder.prototype.encode = function encode (data) {
+  if (!this.genPoly) {
+    throw new Error('Encoder not initialized')
+  }
+  const paddedData = new Uint8Array(data.length + this.degree)
+  paddedData.set(data)
+  const remainder = Polynomial.mod(paddedData, this.genPoly)
+  const start = this.degree - remainder.length
+  if (start > 0) {
+    const buff = new Uint8Array(this.degree)
+    buff.set(remainder, start)
+    return buff
+  }
+  return remainder
+}
+module.exports = ReedSolomonEncoder
+return module.exports
+})()
+
+const qr_version_check = (function(){
+const exports = {}, module = {exports}
+exports.isValid = function isValid (version) {
+  return !isNaN(version) && version >= 1 && version <= 40
+}
+return module.exports
+})()
+
+const qr_mode = (function(){
+const exports = {}, module = {exports}
+const VersionCheck = qr_version_check
+exports.NUMERIC = {
+  id: 'Numeric',
+  bit: 1 << 0,
+  ccBits: [10, 12, 14]
+}
+exports.ALPHANUMERIC = {
+  id: 'Alphanumeric',
+  bit: 1 << 1,
+  ccBits: [9, 11, 13]
+}
+exports.BYTE = {
+  id: 'Byte',
+  bit: 1 << 2,
+  ccBits: [8, 16, 16]
+}
+exports.KANJI = {
+  id: 'Kanji',
+  bit: 1 << 3,
+  ccBits: [8, 10, 12]
+}
+exports.MIXED = {
+  bit: -1
+}
+exports.getCharCountIndicator = function getCharCountIndicator (mode, version) {
+  if (!mode.ccBits) throw new Error('Invalid mode: ' + mode)
+  if (!VersionCheck.isValid(version)) {
+    throw new Error('Invalid version: ' + version)
+  }
+  if (version >= 1 && version < 10) return mode.ccBits[0]
+  else if (version < 27) return mode.ccBits[1]
+  return mode.ccBits[2]
+}
+exports.isValid = function isValid (mode) {
+  return mode && mode.bit && mode.ccBits
+}
+return module.exports
+})()
+
+const qr_version = (function(){
+const exports = {}, module = {exports}
+const Utils = qr_utils
+const ECCode = qr_error_correction_code
+const ECLevel = qr_error_correction_level
+const Mode = qr_mode
+const VersionCheck = qr_version_check
+const G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0)
+const G18_BCH = Utils.getBCHDigit(G18)
+function getBestVersionForDataLength (mode, length, errorCorrectionLevel) {
+  for (let currentVersion = 1; currentVersion <= 40; currentVersion++) {
+    if (length <= exports.getCapacity(currentVersion, errorCorrectionLevel, mode)) {
+      return currentVersion
+    }
+  }
+  return undefined
+}
+function getReservedBitsCount (mode, version) {
+  return Mode.getCharCountIndicator(mode, version) + 4
+}
+function getTotalBitsFromDataArray (segments, version) {
+  let totalBits = 0
+  segments.forEach(function (data) {
+    const reservedBits = getReservedBitsCount(data.mode, version)
+    totalBits += reservedBits + data.getBitsLength()
+  })
+  return totalBits
+}
+function getBestVersionForMixedData (segments, errorCorrectionLevel) {
+  for (let currentVersion = 1; currentVersion <= 40; currentVersion++) {
+    const length = getTotalBitsFromDataArray(segments, currentVersion)
+    if (length <= exports.getCapacity(currentVersion, errorCorrectionLevel, Mode.MIXED)) {
+      return currentVersion
+    }
+  }
+  return undefined
+}
+exports.from = function from (value, defaultValue) {
+  if (VersionCheck.isValid(value)) {
+    return parseInt(value, 10)
+  }
+  return defaultValue
+}
+exports.getCapacity = function getCapacity (version, errorCorrectionLevel, mode) {
+  if (!VersionCheck.isValid(version)) {
+    throw new Error('Invalid QR Code version')
+  }
+  if (typeof mode === 'undefined') mode = Mode.BYTE
+  const totalCodewords = Utils.getSymbolTotalCodewords(version)
+  const ecTotalCodewords = ECCode.getTotalCodewordsCount(version, errorCorrectionLevel)
+  const dataTotalCodewordsBits = (totalCodewords - ecTotalCodewords) * 8
+  if (mode === Mode.MIXED) return dataTotalCodewordsBits
+  const usableBits = dataTotalCodewordsBits - getReservedBitsCount(mode, version)
+  switch (mode) {
+    case Mode.NUMERIC:
+      return Math.floor((usableBits / 10) * 3)
+    case Mode.ALPHANUMERIC:
+      return Math.floor((usableBits / 11) * 2)
+    case Mode.KANJI:
+      return Math.floor(usableBits / 13)
+    case Mode.BYTE:
+    default:
+      return Math.floor(usableBits / 8)
+  }
+}
+exports.getBestVersionForData = function getBestVersionForData (data, errorCorrectionLevel) {
+  let seg
+  const ecl = ECLevel.from(errorCorrectionLevel, ECLevel.M)
+  if (Array.isArray(data)) {
+    if (data.length > 1) {
+      return getBestVersionForMixedData(data, ecl)
+    }
+    if (data.length === 0) {
+      return 1
+    }
+    seg = data[0]
+  } else {
+    seg = data
+  }
+  return getBestVersionForDataLength(seg.mode, seg.getLength(), ecl)
+}
+exports.getEncodedBits = function getEncodedBits (version) {
+  if (!VersionCheck.isValid(version) || version < 7) {
+    throw new Error('Invalid QR Code version')
+  }
+  let d = version << 12
+  while (Utils.getBCHDigit(d) - G18_BCH >= 0) {
+    d ^= (G18 << (Utils.getBCHDigit(d) - G18_BCH))
+  }
+  return (version << 12) | d
+}
+return module.exports
+})()
+
+const qr_format_info = (function(){
+const exports = {}, module = {exports}
+const Utils = qr_utils
+const G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0)
+const G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1)
+const G15_BCH = Utils.getBCHDigit(G15)
+exports.getEncodedBits = function getEncodedBits (errorCorrectionLevel, mask) {
+  const data = ((errorCorrectionLevel.bit << 3) | mask)
+  let d = data << 10
+  while (Utils.getBCHDigit(d) - G15_BCH >= 0) {
+    d ^= (G15 << (Utils.getBCHDigit(d) - G15_BCH))
+  }
+  return ((data << 10) | d) ^ G15_MASK
+}
+return module.exports
+})()
+
+const qr_byte_data = (function(){
+const exports = {}, module = {exports}
+const Mode = qr_mode
+function ByteData (data) {
+  this.mode = Mode.BYTE
+  if (typeof (data) === 'string') {
+    this.data = new TextEncoder().encode(data)
+  } else {
+    this.data = new Uint8Array(data)
+  }
+}
+ByteData.getBitsLength = function getBitsLength (length) {
+  return length * 8
+}
+ByteData.prototype.getLength = function getLength () {
+  return this.data.length
+}
+ByteData.prototype.getBitsLength = function getBitsLength () {
+  return ByteData.getBitsLength(this.data.length)
+}
+ByteData.prototype.write = function (bitBuffer) {
+  for (let i = 0, l = this.data.length; i < l; i++) {
+    bitBuffer.put(this.data[i], 8)
+  }
+}
+module.exports = ByteData
+return module.exports
+})()
+
+const qr_qrcode = (function(){
+const exports = {}, module = {exports}
+const Utils = qr_utils
+const ECLevel = qr_error_correction_level
+const BitBuffer = qr_bit_buffer
+const BitMatrix = qr_bit_matrix
+const AlignmentPattern = qr_alignment_pattern
+const FinderPattern = qr_finder_pattern
+const MaskPattern = qr_mask_pattern
+const ECCode = qr_error_correction_code
+const ReedSolomonEncoder = qr_reed_solomon_encoder
+const Version = qr_version
+const FormatInfo = qr_format_info
+const Mode = qr_mode
+const ByteData = qr_byte_data
+function setupFinderPattern (matrix, version) {
+  const size = matrix.size
+  const pos = FinderPattern.getPositions(version)
+  for (let i = 0; i < pos.length; i++) {
+    const row = pos[i][0]
+    const col = pos[i][1]
+    for (let r = -1; r <= 7; r++) {
+      if (row + r <= -1 || size <= row + r) continue
+      for (let c = -1; c <= 7; c++) {
+        if (col + c <= -1 || size <= col + c) continue
+        if ((r >= 0 && r <= 6 && (c === 0 || c === 6)) ||
+          (c >= 0 && c <= 6 && (r === 0 || r === 6)) ||
+          (r >= 2 && r <= 4 && c >= 2 && c <= 4)) {
+          matrix.set(row + r, col + c, true, true)
+        } else {
+          matrix.set(row + r, col + c, false, true)
+        }
+      }
+    }
+  }
+}
+function setupTimingPattern (matrix) {
+  const size = matrix.size
+  for (let r = 8; r < size - 8; r++) {
+    const value = r % 2 === 0
+    matrix.set(r, 6, value, true)
+    matrix.set(6, r, value, true)
+  }
+}
+function setupAlignmentPattern (matrix, version) {
+  const pos = AlignmentPattern.getPositions(version)
+  for (let i = 0; i < pos.length; i++) {
+    const row = pos[i][0]
+    const col = pos[i][1]
+    for (let r = -2; r <= 2; r++) {
+      for (let c = -2; c <= 2; c++) {
+        if (r === -2 || r === 2 || c === -2 || c === 2 ||
+          (r === 0 && c === 0)) {
+          matrix.set(row + r, col + c, true, true)
+        } else {
+          matrix.set(row + r, col + c, false, true)
+        }
+      }
+    }
+  }
+}
+function setupVersionInfo (matrix, version) {
+  const size = matrix.size
+  const bits = Version.getEncodedBits(version)
+  let row, col, mod
+  for (let i = 0; i < 18; i++) {
+    row = Math.floor(i / 3)
+    col = i % 3 + size - 8 - 3
+    mod = ((bits >> i) & 1) === 1
+    matrix.set(row, col, mod, true)
+    matrix.set(col, row, mod, true)
+  }
+}
+function setupFormatInfo (matrix, errorCorrectionLevel, maskPattern) {
+  const size = matrix.size
+  const bits = FormatInfo.getEncodedBits(errorCorrectionLevel, maskPattern)
+  let i, mod
+  for (i = 0; i < 15; i++) {
+    mod = ((bits >> i) & 1) === 1
+    if (i < 6) {
+      matrix.set(i, 8, mod, true)
+    } else if (i < 8) {
+      matrix.set(i + 1, 8, mod, true)
+    } else {
+      matrix.set(size - 15 + i, 8, mod, true)
+    }
+    if (i < 8) {
+      matrix.set(8, size - i - 1, mod, true)
+    } else if (i < 9) {
+      matrix.set(8, 15 - i - 1 + 1, mod, true)
+    } else {
+      matrix.set(8, 15 - i - 1, mod, true)
+    }
+  }
+  matrix.set(size - 8, 8, 1, true)
+}
+function setupData (matrix, data) {
+  const size = matrix.size
+  let inc = -1
+  let row = size - 1
+  let bitIndex = 7
+  let byteIndex = 0
+  for (let col = size - 1; col > 0; col -= 2) {
+    if (col === 6) col--
+    while (true) {
+      for (let c = 0; c < 2; c++) {
+        if (!matrix.isReserved(row, col - c)) {
+          let dark = false
+          if (byteIndex < data.length) {
+            dark = (((data[byteIndex] >>> bitIndex) & 1) === 1)
+          }
+          matrix.set(row, col - c, dark)
+          bitIndex--
+          if (bitIndex === -1) {
+            byteIndex++
+            bitIndex = 7
+          }
+        }
+      }
+      row += inc
+      if (row < 0 || size <= row) {
+        row -= inc
+        inc = -inc
+        break
+      }
+    }
+  }
+}
+function createData (version, errorCorrectionLevel, segments) {
+  const buffer = new BitBuffer()
+  segments.forEach(function (data) {
+    buffer.put(data.mode.bit, 4)
+    buffer.put(data.getLength(), Mode.getCharCountIndicator(data.mode, version))
+    data.write(buffer)
+  })
+  const totalCodewords = Utils.getSymbolTotalCodewords(version)
+  const ecTotalCodewords = ECCode.getTotalCodewordsCount(version, errorCorrectionLevel)
+  const dataTotalCodewordsBits = (totalCodewords - ecTotalCodewords) * 8
+  if (buffer.getLengthInBits() + 4 <= dataTotalCodewordsBits) {
+    buffer.put(0, 4)
+  }
+  while (buffer.getLengthInBits() % 8 !== 0) {
+    buffer.putBit(0)
+  }
+  const remainingByte = (dataTotalCodewordsBits - buffer.getLengthInBits()) / 8
+  for (let i = 0; i < remainingByte; i++) {
+    buffer.put(i % 2 ? 0x11 : 0xEC, 8)
+  }
+  return createCodewords(buffer, version, errorCorrectionLevel)
+}
+function createCodewords (bitBuffer, version, errorCorrectionLevel) {
+  const totalCodewords = Utils.getSymbolTotalCodewords(version)
+  const ecTotalCodewords = ECCode.getTotalCodewordsCount(version, errorCorrectionLevel)
+  const dataTotalCodewords = totalCodewords - ecTotalCodewords
+  const ecTotalBlocks = ECCode.getBlocksCount(version, errorCorrectionLevel)
+  const blocksInGroup2 = totalCodewords % ecTotalBlocks
+  const blocksInGroup1 = ecTotalBlocks - blocksInGroup2
+  const totalCodewordsInGroup1 = Math.floor(totalCodewords / ecTotalBlocks)
+  const dataCodewordsInGroup1 = Math.floor(dataTotalCodewords / ecTotalBlocks)
+  const dataCodewordsInGroup2 = dataCodewordsInGroup1 + 1
+  const ecCount = totalCodewordsInGroup1 - dataCodewordsInGroup1
+  const rs = new ReedSolomonEncoder(ecCount)
+  let offset = 0
+  const dcData = new Array(ecTotalBlocks)
+  const ecData = new Array(ecTotalBlocks)
+  let maxDataSize = 0
+  const buffer = new Uint8Array(bitBuffer.buffer)
+  for (let b = 0; b < ecTotalBlocks; b++) {
+    const dataSize = b < blocksInGroup1 ? dataCodewordsInGroup1 : dataCodewordsInGroup2
+    dcData[b] = buffer.slice(offset, offset + dataSize)
+    ecData[b] = rs.encode(dcData[b])
+    offset += dataSize
+    maxDataSize = Math.max(maxDataSize, dataSize)
+  }
+  const data = new Uint8Array(totalCodewords)
+  let index = 0
+  let i, r
+  for (i = 0; i < maxDataSize; i++) {
+    for (r = 0; r < ecTotalBlocks; r++) {
+      if (i < dcData[r].length) {
+        data[index++] = dcData[r][i]
+      }
+    }
+  }
+  for (i = 0; i < ecCount; i++) {
+    for (r = 0; r < ecTotalBlocks; r++) {
+      data[index++] = ecData[r][i]
+    }
+  }
+  return data
+}
+function createSymbol (data, version, errorCorrectionLevel, maskPattern) {
+  const segments = [new ByteData(data)]
+  const bestVersion = Version.getBestVersionForData(segments, errorCorrectionLevel)
+  if (!bestVersion) {
+    throw new Error('The amount of data is too big to be stored in a QR Code')
+  }
+  if (!version) {
+    version = bestVersion
+  } else if (version < bestVersion) {
+    throw new Error('\n' +
+      'The chosen QR Code version cannot contain this amount of data.\n' +
+      'Minimum version required to store current data is: ' + bestVersion + '.\n'
+    )
+  }
+  const dataBits = createData(version, errorCorrectionLevel, segments)
+  const moduleCount = Utils.getSymbolSize(version)
+  const modules = new BitMatrix(moduleCount)
+  setupFinderPattern(modules, version)
+  setupTimingPattern(modules)
+  setupAlignmentPattern(modules, version)
+  setupFormatInfo(modules, errorCorrectionLevel, 0)
+  if (version >= 7) {
+    setupVersionInfo(modules, version)
+  }
+  setupData(modules, dataBits)
+  if (isNaN(maskPattern)) {
+    maskPattern = MaskPattern.getBestMask(modules,
+      setupFormatInfo.bind(null, modules, errorCorrectionLevel))
+  }
+  MaskPattern.applyMask(maskPattern, modules)
+  setupFormatInfo(modules, errorCorrectionLevel, maskPattern)
+  return {
+    modules: modules,
+    version: version,
+    errorCorrectionLevel: errorCorrectionLevel,
+    maskPattern: maskPattern,
+    segments: segments
+  }
+}
+exports.create = function create (data, options) {
+  if (typeof data === 'undefined' || data === '') {
+    throw new Error('No input text')
+  }
+  let errorCorrectionLevel = ECLevel.M
+  let version
+  let mask
+  if (typeof options !== 'undefined') {
+    errorCorrectionLevel = ECLevel.from(options.errorCorrectionLevel, ECLevel.M)
+    version = Version.from(options.version)
+    mask = MaskPattern.from(options.maskPattern)
+    if (options.toSJISFunc) {
+      Utils.setToSJISFunction(options.toSJISFunc)
+    }
+  }
+  return createSymbol(data, version, errorCorrectionLevel, mask)
+}
+return module.exports
+})()
+
+window.drawQRCode = function drawQRCode(canvas, absoluteUrl) {
+  const {modules} = qr_qrcode.create(absoluteUrl)
+  const quiet = 4, scale = Math.max(4, Math.ceil(480 / (modules.size + quiet * 2)))
+  const size = (modules.size + quiet * 2) * scale
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, size, size)
+  ctx.fillStyle = '#000'
+  for (let y = 0; y < modules.size; y++) {
+    for (let x = 0; x < modules.size; x++) {
+      if (modules.get(y, x)) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale)
+    }
+  }
+}
+})();
+
+;
+// All work stays in this dialog. Never retain the input screenshot or its object URL.
+(() => {
+  'use strict';
+  const MB=1024*1024, MAX=8*MB, BATCH=32*MB;
+  const validSize=(w,h)=>w>0 && h>0 && Math.max(w,h)<=8192 && w*h<=14000000;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const full=()=>[0,0,1,1];
+  // Read dimensions before decoding. Do not give an SVG/HTML document or an
+  // oversized bitmap to the image decoder merely because its MIME says PNG.
+  async function inspect(file){
+    const d=new DataView(await file.slice(0,512*1024).arrayBuffer());
+    const u=i=>d.getUint8(i), be=i=>d.getUint16(i), le=i=>d.getUint16(i,true);
+    if(d.byteLength<30)return false;
+    if(d.getUint32(0)===0x89504e47 && d.getUint32(4)===0x0d0a1a0a && d.getUint32(12)===0x49484452)
+      return validSize(d.getUint32(16),d.getUint32(20));
+    if(be(0)===0xffd8){
+      let i=2;
+      while(i+9<d.byteLength && u(i)===255){
+        if(u(i+1)===255){i++;continue;}
+        const tag=u(i+1), n=be(i+2);
+        if(n<2 || tag===0xda || tag===0xd9)break;
+        if([0xc0,0xc1,0xc2].includes(tag))return validSize(be(i+7),be(i+5));
+        i+=2+n;
+      }
+    }
+    if(d.getUint32(0)===0x52494646 && d.getUint32(8)===0x57454250){
+      const tag=d.getUint32(12);
+      if(tag===0x56503820)return validSize(le(26)&16383,le(28)&16383);
+      if(tag===0x5650384c)return validSize(1+(le(21)&16383),1+((d.getUint32(21,true)>>14)&16383));
+      if(tag===0x56503858 && !(u(20)&2))return validSize(1+le(24)+65536*u(26),1+le(27)+65536*u(29));
+    }
+    return false;
+  }
+  function encode(blob){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+  const css=[
+    '#fdClip{position:fixed;inset:0;margin:auto;width:min(680px,calc(100vw - 16px));max-width:none;max-height:96vh;max-height:96dvh;border:none;padding:16px;border-radius:20px;background:#fff;color:#25233d;overflow:auto;overscroll-behavior:contain;font:14px/1.55 system-ui,sans-serif;box-shadow:0 22px 80px #1713362b}',
+    '#fdClip::backdrop{background:#1513308c}',
+    '#fdClip,#fdClip *{box-sizing:border-box}',
+    '#fdClip .fcRow{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}',
+    '#fdClip strong{font-weight:700;font-size:18px}',
+    '#fdClip .fcCount{padding:3px 10px;color:#5045ce;background:#efedff;border-radius:18px;font-weight:600}',
+    '#fdClip .fcHint{margin:7px 0 10px;color:#65637b;font-size:13px}',
+    '#fdClip button{appearance:none;display:inline-flex;justify-content:center;align-items:center;font:inherit;font-weight:600;line-height:1.35;cursor:pointer;background:#f1f0fc;color:#5045ce;min-height:42px;min-width:0;margin:0;padding:8px 13px;border:0;border-radius:11px;box-shadow:none;white-space:normal}',
+    '#fdClip button[data-k="save"]{color:white;background:#5045ce;flex:1.2}',
+    '#fdClip button[data-k="all"]{flex:1}',
+    '#fdClip button[data-k="cancel"],#fdClip button[data-k="skip"],#fdClip button[data-k="reset"]{color:#5045ce;background:transparent;padding:4px 6px}',
+    '#fdClip button:disabled{opacity:.42;cursor:default}',
+    '#fdClip button:focus-visible,#fdClip .fcBox:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}',
+    '#fdClip .fcPreview{display:flex;align-items:center;justify-content:center;padding:16px;background:#f5f5fb;border-radius:14px;min-height:112px}',
+    '#fdClip .fcFrame{display:block;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair;max-width:100%;isolation:isolate}',
+    '#fdClip .fcFrame img{display:block;width:auto;height:auto;max-width:100%;max-height:min(56vh,660px);max-height:min(56dvh,660px);border-radius:0;pointer-events:none}',
+    '#fdClip .fcShade{position:absolute;inset:0;overflow:hidden;pointer-events:none}',
+    '#fdClip .fcShade>div{position:absolute;box-shadow:0 0 0 2000px #100e2a8c}',
+    '#fdClip .fcBox{position:absolute;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #5045ce;cursor:move;touch-action:none}',
+    '#fdClip .fcBox button{position:absolute;display:grid;place-items:center;min-height:0;width:32px;height:32px;padding:0;transform:translate(-50%,-50%);background:transparent;cursor:nwse-resize;touch-action:none}',
+    '#fdClip .fcBox button:after{content:"";display:block;border:2px solid #fff;width:14px;height:14px;border-radius:100%;background:#5045ce;box-shadow:0 0 3px #140c3b80}',
+    '#fdClip .fcBox button:nth-child(even){cursor:nesw-resize}',
+    '#fdClip .fcInfo{font-size:13px;color:#65637b;font-variant-numeric:tabular-nums}',
+    '#fdClip .fcError{margin:4px 0 10px;color:#a33326;background:#fff0ea;border-radius:8px;padding:8px}',
+    '#fdClip .fcButtons{flex-wrap:nowrap}',
+    '#fdClip [hidden]{display:none!important}',
+    '@media(max-width:440px){#fdClip{padding:11px;font-size:13px}#fdClip .fcHint{font-size:12px}#fdClip .fcButtons button{padding:6px 4px}#fdClip .fcInfo{font-size:12px}}'
+  ].join('\n');
+
+  async function open(input,{remaining=9}={}){
+    if(document.getElementById('fdClip'))return [];
+    const files=Array.from(input||[]), limit=Number.isInteger(remaining)?clamp(remaining,0,9):0;
+    if(!files.length)return [];
+    const dialog=document.createElement('dialog');
+    dialog.id='fdClip';
+    dialog.setAttribute('aria-labelledby','fcTitle');
+    dialog.innerHTML=[
+      '<style>'+css+'</style>',
+      '<div class="fcRow"><strong id="fcTitle">裁剪页面截图</strong><span class="fcCount"></span></div>',
+      '<div class="fcHint">直接框选或拖动四角调整范围。请保留图片署名，避开个人信息。</div>',
+      '<div class="fcPreview"><div class="fcFrame">',
+      '<img alt="当前截图" draggable="false"><div class="fcShade"><div></div></div>',
+      '<div class="fcBox" hidden tabindex="0" aria-label="选框，方向键移动"></div></div></div>',
+      '<div class="fcRow"><span class="fcInfo" role="status"></span><div>',
+      '<button data-k="reset">重设全图</button><button data-k="skip">跳过</button></div></div>',
+      '<div class="fcError" role="alert" hidden></div>',
+      '<div class="fcRow fcButtons"><button data-k="cancel">取消</button>',
+      '<button data-k="all">应用到剩余截图</button><button data-k="save"></button></div>'
+    ].join('');
+    const $=s=>dialog.querySelector(s), btn=s=>$('[data-k="'+s+'"]');
+    const img=$('img'), frame=$('.fcFrame'), box=$('.fcBox'), shade=$('.fcShade>div'), info=$('.fcInfo');
+    ['左上','右上','右下','左下'].forEach((label,i)=>{
+      const handle=document.createElement('button');
+      handle.setAttribute('aria-label',label+'角，方向键调整');
+      handle.dataset.corner=i;
+      handle.style.left=(i===1||i===2)?'100%':'0%';
+      handle.style.top=i>1?'100%':'0%';
+      box.append(handle);
+    });
+    document.body.append(dialog);
+    let done, index=0, outputSize=0, objectURL='', busy=false, closed=false, valid=false;
+    let rect=full(), drag=null;
+    const result=[], response=new Promise(r=>{done=r;});
+    function release(){
+      img.removeAttribute('src');
+      if(objectURL)URL.revokeObjectURL(objectURL);
+      objectURL='';
+    }
+    function finish(commit=false){
+      if(closed)return;
+      closed=true;
+      release();
+      dialog.close();
+      dialog.remove();
+      done(commit?result:[]);
+    }
+    function error(message=''){
+      $('.fcError').textContent=message;
+      $('.fcError').hidden=!message;
+    }
+    function pixels(){
+      const w=img.naturalWidth,h=img.naturalHeight;
+      return rect.map((v,i)=>Math.round(v*(i%2?h:w)));
+    }
+    function draw(){
+      const [l,t,r,b]=rect;
+      for(const el of [box,shade])Object.assign(el.style,{
+        left:l*100+'%',top:t*100+'%',width:(r-l)*100+'%',height:(b-t)*100+'%'
+      });
+      const [x,y,u,v]=pixels();
+      info.textContent=(u-x)+' × '+(v-y)+' px';
+      box.style.cursor=(r-l===1 && b-t===1)?'crosshair':'move';
+    }
+    function controls(){
+      const last=index+1===files.length;
+      btn('all').hidden=last;
+      btn('all').disabled=btn('save').disabled=btn('reset').disabled=busy||!valid;
+      btn('skip').disabled=busy;
+      btn('skip').textContent=last?'跳过并完成':'跳过';
+      btn('save').textContent=last?'完成裁剪':'保存并下一张';
+      $('.fcCount').textContent=(index+1)+' / '+files.length;
+    }
+    function adjust(start,corner,dx,dy){
+      const [x,y,u,v]=start;
+      if(corner===-1){
+        dx=clamp(dx,-x,1-u);dy=clamp(dy,-y,1-v);
+        return [x+dx,y+dy,u+dx,v+dy];
+      }
+      const right=corner===1||corner===2,bottom=corner>1;
+      const mx=Math.min(.1,28/frame.clientWidth),my=Math.min(.1,28/frame.clientHeight);
+      return [right?x:clamp(x+dx,0,u-mx),bottom?y:clamp(y+dy,0,v-my),
+              right?clamp(u+dx,x+mx,1):u,bottom?clamp(v+dy,y+my,1):v];
+    }
+    frame.onpointerdown=e=>{
+      if(!valid||busy||drag||e.button!==0)return;
+      const bounds=frame.getBoundingClientRect();
+      const corner=e.target.closest('[data-corner]')?.dataset.corner;
+      drag={id:e.pointerId,bounds,x:e.clientX,y:e.clientY,start:rect,
+        corner:corner!==undefined?Number(corner):box.contains(e.target)&&box.style.cursor==='move'?-1:-2};
+      frame.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    };
+    frame.onpointermove=e=>{
+      if(!drag||e.pointerId!==drag.id||busy)return;
+      const {bounds:b,x,y,start,corner}=drag;
+      if(corner===-2){
+        if(Math.abs(e.clientX-x)<15||Math.abs(e.clientY-y)<15)return;
+        const xs=[x,e.clientX].map(v=>clamp((v-b.left)/b.width,0,1));
+        const ys=[y,e.clientY].map(v=>clamp((v-b.top)/b.height,0,1));
+        rect=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+      }else rect=adjust(start,corner,(e.clientX-x)/b.width,(e.clientY-y)/b.height);
+      draw();
+    };
+    frame.onlostpointercapture=frame.onpointercancel=frame.onpointerup=e=>{
+      if(e.pointerId===drag?.id)drag=null;
+    };
+    box.onkeydown=e=>{
+      const step=e.shiftKey?10:1, delta={ArrowUp:[0,-step],ArrowDown:[0,step],ArrowLeft:[-step,0],ArrowRight:[step,0]}[e.key];
+      if(!delta||busy||!valid)return;
+      e.preventDefault();
+      rect=adjust(rect,Number(e.target.dataset.corner??-1),delta[0]/img.naturalWidth,delta[1]/img.naturalHeight);
+      draw();
+    };
+    async function load(){
+      release();
+      drag=null;
+      valid=false;
+      box.hidden=true;
+      frame.hidden=true;
+      info.textContent='读取截图中…';
+      controls();error();
+      try{
+        if(!await inspect(files[index]))throw Error('bad input');
+        if(closed)return;
+        objectURL=URL.createObjectURL(files[index]);
+        img.src=objectURL;
+        await img.decode();
+        if(closed)return;
+        if(!validSize(img.naturalWidth,img.naturalHeight))throw Error('bad size');
+        box.hidden=false;
+        frame.hidden=false;
+        valid=true;
+        draw();
+      }catch{
+        if(closed)return;
+        release();
+        error('无法读取第 '+(index+1)+' 张。请选 PNG、JPG 或 WebP 截图，长边不超过 8192 像素、总像素不超过 1400 万。');
+        info.textContent='可跳过这张';
+      }
+    }
+    async function crop(){
+      const [l,t,r,b]=pixels(),w=r-l,h=b-t;
+      if(w<1||h<1)throw Error('选区太小，请重新框选。');
+      info.textContent='裁剪中…';
+      const c=document.createElement('canvas');
+      c.width=w;
+      c.height=h;
+      let blob;
+      try{
+        c.getContext('2d').drawImage(img,l,t,w,h,0,0,w,h);
+        blob=await new Promise(r=>c.toBlob(r,'image/png'));
+      }finally{
+        c.width=c.height=1;
+      }
+      if(!blob||!blob.size)throw Error('裁剪失败，请缩小选区重试。');
+      if(blob.size>MAX||blob.size+outputSize>BATCH)throw Error('裁后单张上限 8 MB，本批合计 32 MB。请缩小选区或跳过这张。');
+      if(closed)return;
+      const png=await encode(blob);
+      if(closed)return;
+      result.push(png);
+      outputSize+=blob.size;
+    }
+    async function run(mode){
+      if(busy||closed)return;
+      busy=true;
+      controls();error();
+      try{
+        do{
+          if(mode!=='skip' && mode!=='init')await crop();
+          if(closed)return;
+          if(mode!=='init')index++;
+          if(index>=files.length)return finish(true);
+          await load();
+        }while(!closed&&valid&&mode==='all');
+      }catch(e){
+        if(!closed){draw();error(e instanceof Error && e.message.includes('裁')?e.message:'请重新框选，或跳过这张截图。');}
+      }finally{
+        busy=false;
+        if(!closed)controls();
+      }
+    }
+    btn('cancel').onclick=()=>finish();
+    dialog.oncancel=e=>{e.preventDefault();finish();};
+    dialog.onclose=()=>finish();
+    btn('save').onclick=()=>run('save');
+    btn('all').onclick=()=>run('all');
+    btn('skip').onclick=()=>run('skip');
+    btn('reset').onclick=()=>{rect=full();error();draw();};
+    try{dialog.showModal();}catch(e){dialog.remove();throw e;}
+    if(files.length>limit || files.some(f=>!(f instanceof Blob)||f.size>MAX) ||
+       files.reduce((n,f)=>n+f.size,0)>BATCH){
+      error(files.length>limit?'本篇还可添加 '+limit+' 张，请重新选择。':'截图单张上限 8 MB，每批合计 32 MB。请分批选择。');
+      $('.fcPreview').hidden=$('.fcHint').hidden=$('.fcInfo').parentElement.hidden=btn('all').hidden=btn('save').hidden=true;
+      btn('cancel').textContent='关闭';
+    }else run('init');
+    return response;
+  }
+  window.FishCrop=Object.freeze({open});
+})();
+
+;
+// Only a small vocabulary of formatting tokens may travel from the reference.
+(function (root) {
+  'use strict';
+  const topics = {
+    成色: /成色|全新|[零一二三四五六七八九十两\d]+成新|[几九八七\d]新|使用痕迹|磨损|划痕|未拆封/,
+    价格: /价格|售价|标价|[￥¥]\s*\d|\d\s*(元|块钱)/,
+    颜色: /颜色|配色|[黑白红橙黄绿青蓝紫灰粉棕咖米金银]色/,
+    尺寸: /尺寸|长宽|厘米|毫米|\d\s*(?:cm|mm)\b/i,
+    尺码: /尺码|码数|[SMLX\d]码/i,
+    型号: /型号|机型/,
+    材质: /材质|纯棉|真皮|不锈钢|亚克力/,
+    配件: /配件|附件|充电线|充电器|说明书/,
+    瑕疵: /瑕疵|磕碰|破损|划痕/,
+    发货: /发货|寄出|发出|快递/,
+    运费: /运费|包邮|邮费|到付/,
+    交付: /交付|自提|面交|发货|提交|发给/,
+    服务内容: /服务|答疑|指导|讲解|辅导|咨询/,
+    适合人群: /适合|同学|学生|初学者|面向/,
+    答疑方式: /答疑|语音|线上|视频|文字/,
+    服务时间: /时间|小时|工作日|周末|预约/,
+    收费标准: /收费|费用|价格|按次|元[\/／]|每小时/,
+    注意事项: /请|注意|不接|不含|不提供|须知/,
+    交易方式: /自提|面交|快递|交易方式/,
+    转手原因: /闲置|吃灰|用不上|搬家|转手原因/
+  };
+  const label = /^【([\u4e00-\u9fff]{2,4})】/;
+  const decor = /^(?:[✨🌟⭐💫🌸🌷🌿🍃🌼🌈🍀🐟🐠📌📍📎📦📝🔹🔸🔻💡💬💛🔖🏷📏🧾🛍🎨🚚🟡🟢🟣🔵]|[•●○◆◇▪▫★☆▶▷✓√→])\uFE0F?/u;
+  const number = /^(?:[1-9]\d?([、.．)）])(?!\d)|([①-⑳]))/;
+  const ownStyle = /^(?:[【〔「『（\[(#·—\-*•●○◆◇▪▫★☆▶▷✓√→①-⑳]|\p{Extended_Pictographic}|\d+\s*[、)）]|\d+[.．](?!\d)|[0-9]\uFE0F?\u20E3)/u;
+
+  function lines(text) {
+    let gap = 0;
+    const out = [];
+    for (const raw of text.split('\n')) {
+      if (!raw.trim()) { gap++; continue; }
+      out.push({ value: raw, gap: out.length ? gap : 0 });
+      gap = 0;
+    }
+    return out;
+  }
+
+  function format(reference, body) {
+    const original = String(body ?? '').replace(/\r\n?/g, '\n');
+    const mine = lines(original);
+    const sample = lines(String(reference ?? '').replace(/\r\n?/g, '\n'));
+    if (!mine.length) return { text: original, summary: '先填写自己的商品描述，建议每个要点写一行。' };
+    if (!sample.length) return { text: original, summary: '请粘贴参考描述，原文已保留。' };
+
+    let sequence = 0;
+    const output = mine.map(({value, gap}, i) => {
+      const template = sample[i];
+      if (!template) return '\n'.repeat(1 + gap) + value;
+      const line = template.value.trimStart();
+      const item = number.exec(line);
+      sequence = item ? sequence + 1 : 0;
+      const symbol = decor.exec(line)?.[0] || (/^[-*·]\s/.test(line) ? line[0] : '');
+      let prefix = symbol;
+      if (item) {
+        prefix = item[1] ? sequence + item[1] :
+          sequence <= 20 ? String.fromCodePoint(0x2460 + sequence - 1) : sequence + '、';
+      }
+      const own = value.trimStart();
+      const tag = label.exec(line.slice(symbol.length).trimStart());
+      const topic = tag?.[1];
+      // Never attach a heading to unrelated text, or double up the user's label.
+      if (ownStyle.test(own) || /^[\u4e00-\u9fff]{1,8}\s*[：:]/.test(own)) {
+        prefix = '';
+      } else if (topic && topics[topic]?.test(own) && !own.startsWith(topic)) {
+        prefix += tag[0];
+      }
+      const space = prefix && !prefix.endsWith('】') ? ' ' : '';
+      const breaks = i ? '\n'.repeat(1 + Math.max(gap, Math.min(template.gap, 3))) : '';
+      return breaks + prefix + space + value;
+    }).join('');
+    const count = Math.min(mine.length, sample.length);
+    const summary = output === original ? '没有可安全套用的格式，原文已保留。' :
+      '已参考前 ' + count + ' 行的间距与标记，请核对排版。';
+    return {text: output, summary};
+  }
+  root.FishLayout = Object.freeze({format});
+})(window);
+
+;
+(() => {
+'use strict';
+const $ = id=>document.getElementById(id), popup=$('modal');
+const desktop=!(navigator.maxTouchPoints && /Mobile|iPad|iPhone|Android|Macintosh/.test(navigator.userAgent)) && innerWidth>720;
+const home='https://lzh11dm-lang.github.io/xhs-board/xianyu.html', MB=1024*1024;
+const icons={link:'M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-3 3 M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l3-3',prev:'m15 5-7 7 7 7',next:'m9 5 7 7-7 7',send:'m21 3-7 18-4-8-8-4 19-6-11 10',out:'M6 18 18 6m-10 0h10v10',plus:'M12 4v16M4 12h16',crop:'M6 2v16h16M2 6h16v16',in:'M12 2v13m-5-5 5 5 5-5M4 14v6h16v-6',down:'M12 3v13m-5-5 5 5 5-5M4 20h16',screen:'M3 4h18v13H3zM8 21h8M12 17v4',copy:'M9 9h12v12H9zM15 5V3H3v12h2',trash:'M3 6h18M9 3h6M6 6l1 15h10l1-15M10 10v7m4-7v7',align:'M4 5h16M4 10h10M4 15h16M4 20h11',x:'M6 6l12 12M18 6 6 18'};
+document.querySelectorAll('i[data-icon]').forEach(i=>{
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
+ svg.setAttribute('viewBox','0 0 24 24');path.setAttribute('d',icons[i.dataset.icon]);svg.append(path);i.append(svg);i.setAttribute('aria-hidden','true');
+});
+function el(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x}
+function button(text,fn,cls){const b=el('button',text,cls);b.onclick=fn;return b}
+function dialog(name){const c=$('content');c.replaceChildren();$('modalName').textContent=name;if(!popup.open)popup.showModal();return c}
+function close(){popup.close();$('content').replaceChildren()}
+$('close').onclick=close;
+let timer;
+function say(t){clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3600)}
+function shareURL(input){
+ const match=String(input||'').match(/https:\/\/[a-z0-9.\-]+\/[^\s"'<>【】「」，。！；]+/i);
+ if(!match)return '';
+ try{
+  const u=new URL(match[0]);
+  if(u.port||u.username||u.password||u.href.length>2400)return '';
+  if(['m.tb.cn','e.tb.cn'].includes(u.hostname)&&/^\/h\.[\w-]+\/?$/.test(u.pathname))return u.href;
+  if(['www.goofish.com','goofish.com','m.goofish.com','h5.m.goofish.com','2.taobao.com','market.m.taobao.com'].includes(u.hostname))return u.href;
+ }catch{}
+ return '';
+}
+function subject(s){return String(s).match(/(?:快来捡漏|我在闲鱼[^【]{0,10})【([^】]{1,100})】/)?.[1]?.trim()||''}
+let db=null,rows=[],draft,photos=[],pos=0,view=false,sequence=0,writing=Promise.resolve(),persistError=false,locked=false;
+const dataKeys=['title','price','body','source'];
+const fresh=()=>({id:crypto.randomUUID(),created:Date.now(),source:'',title:'',price:'',body:'',refName:'',reference:'',done:false,trash:false,count:0,thumb:'',revision:0});
+const blank=n=>!n.title&&!n.body&&!n.price&&!n.source&&!n.reference&&!n.count;
+const name=n=>n.title.trim()||(n.refName?'参考 · '+n.refName:n.body.trim().split('\n')[0].slice(0,26))||'未命名商品';
+const active=()=>rows.filter(n=>!n.trash);
+const scope=()=>active().filter(n=>n.done===view);
+const status=(s,bad=false)=>{$('saveState').textContent=s;$('saveState').classList.toggle('fail',bad)};
+const read=(store,id)=>new Promise((ok,no)=>{
+ const s=db.transaction(store).objectStore(store),r=id?s.get(id):s.getAll();
+ r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);
+});
+function commit(n,images){
+ const row={...n},previous=n.revision;row.revision=++n.revision;
+ const copy=images?.slice();
+ if(!db||persistError){status('临时草稿，请导出',true);return}
+ status('正在保存');
+ writing=writing.then(()=>new Promise((ok,no)=>{
+  if(persistError)return ok();
+  const tr=db.transaction(['notes','photos'],'readwrite'),notes=tr.objectStore('notes');
+  tr.oncomplete=()=>{if(!persistError)status('已存本机');ok()};
+  tr.onabort=()=>no(tr.error);
+  const old=notes.get(row.id);
+  old.onsuccess=()=>{
+   if((old.result?.revision||0)!==previous){tr.abort();return}
+   notes.put(row);
+   if(copy)tr.objectStore('photos').put(copy,row.id);
+  };
+ })).catch(()=>{persistError=true;status('保存失败，请导出',true);say('空间不足或草稿在别处有更新，请先导出当前图文包。')});
+}
+function entry(n,idx,fn){
+ const b=button('',fn,'entry'+(n===draft?' chosen':''));
+ if(n.thumb){const img=el('img',undefined,'square');img.src=n.thumb;img.alt='';b.append(img)}
+ else b.append(el('span',String(idx+1).padStart(2,'0'),'square'));
+ const label=el('div');label.append(el('b',name(n)),el('small',n.count+' 张图'+(n.price?' · ¥'+n.price:'')));b.append(label);return b;
+}
+function library(){
+ const set=scope(),i=set.indexOf(draft);
+ $('pending').textContent='待整理 '+active().filter(n=>!n.done).length;
+ $('done').textContent='已存稿 '+active().filter(n=>n.done).length;
+ $('pending').setAttribute('aria-pressed',String(!view));$('done').setAttribute('aria-pressed',String(view));
+ $('list').replaceChildren(...set.map((n,k)=>entry(n,k,()=>select(n))));
+ $('archive').textContent='回收站 '+rows.filter(n=>n.trash).length;
+ $('jump').textContent=(i+1)+' / '+set.length+' ⌄';$('prev').disabled=i<=0;$('next').disabled=i===set.length-1;
+ $('doneTag').hidden=!draft.done;
+ $('mark').textContent=draft.done?'撤回已存标记':set.length===1?'标记已存到闲鱼':'标记已存并下一篇';
+ $('mark').disabled=!draft.done&&!description(draft)&&!draft.count;
+ $('copyPrice').disabled=!draft.price;$('length').textContent=draft.body.length+' 字';
+ $('referenceTitle').hidden=!draft.refName;
+ $('referenceTitle').textContent=draft.refName?'参考商品 · '+draft.refName:'';
+}
+function drawPics(){
+ const empty=!photos.length;
+ $('picCount').textContent=photos.length+' / 9';
+ $('pick').hidden=!empty;
+ for(const k of ['mainPic','strip','tools','recrop'])$(k).hidden=empty;
+ $('drop').classList.toggle('filled',!empty);
+ $('mainPic').removeAttribute('src');
+ $('strip').replaceChildren();
+ if(empty)return;
+ pos=Math.max(0,Math.min(pos,photos.length-1));$('mainPic').src=photos[pos];
+ photos.forEach((src,k)=>{
+  const b=button('',()=>{pos=k;drawPics()},k===pos?'chosen':'');const img=el('img');img.src=src;img.alt='第 '+(k+1)+' 张';b.append(img);$('strip').append(b);
+  if(k===pos)$('strip').scrollLeft=Math.max(0,(k-2)*61);
+ });
+ if(photos.length<9)$('strip').append(button('＋',()=>screenshotInput(),'soft'));
+ $('left').disabled=$('cover').disabled=!pos;$('right').disabled=pos===photos.length-1;
+}
+function redraw(){
+ for(const k of dataKeys)$(k).value=draft[k];
+ library();drawPics();
+}
+async function getPhotos(n){return n===draft?photos.slice():db?(await read('photos',n.id)||[]):n.temp||[]}
+async function select(n){
+ if(!n||locked)return;
+ const id=++sequence;
+ try{
+  await writing;const imgs=await getPhotos(n);
+  if(id!==sequence)return;
+  if(n.count!==imgs.length)throw Error();
+  view=n.done;pos=0;draft=n;photos=imgs;
+  try{localStorage.setItem('yingdong.fish.last',n.id)}catch{}
+  redraw();scrollTo(0,0);
+ }catch{say('草稿图片读取失败，请刷新页面。')}
+}
+function add(){
+ if(locked||persistError)return say('请先导出当前草稿。');
+ const same=active().find(blank);
+ if(same)return select(same);
+ const n=fresh();rows.push(n);commit(n,[]);return select(n);
+}
+function showSet(done){
+ const n=active().find(n=>n.done===done);
+ if(n)select(n);else if(!done)add();else say('还没有手动标记的商品。');
+}
+$('pending').onclick=()=>showSet(false);$('done').onclick=()=>showSet(true);
+$('prev').onclick=()=>select(scope()[scope().indexOf(draft)-1]);$('next').onclick=()=>select(scope()[scope().indexOf(draft)+1]);
+$('new').onclick=add;
+$('jump').onclick=()=>{
+ const c=dialog('本机草稿');
+ for(const done of [false,true]){
+  const set=active().filter(n=>n.done===done);
+  if(set.length)c.append(el('p',(done?'已存稿':'待整理')+' · '+set.length),...set.map((n,k)=>entry(n,k,()=>{close();select(n)})));
+ }
+ c.append(button('回收站',recycleBin));
+};
+$('mark').onclick=()=>{
+ if(locked||persistError)return;
+ if(!draft.done&&!description(draft)&&!draft.count)return say('先添加商品内容。');
+ const n=draft,all=active(),i=all.indexOf(n);
+ const next=all.slice(i+1).concat(all.slice(0,i)).find(x=>!x.done);
+ n.done=!n.done;commit(n);
+ select(n.done&&next?next:n);say(!n.done?'已撤回本机标记':next?'已标记，已打开下一份':'已全部标记。标记只保存在本机。');
+};
+$('remove').onclick=async()=>{
+ if(locked||persistError||!confirm('将这份草稿移入本机回收站？可恢复，不影响闲鱼。'))return;
+ const set=scope(),i=set.indexOf(draft);draft.trash=true;commit(draft);
+ const other=set[i+1]||set[i-1]||active()[0];if(other)await select(other);else await add();
+};
+function recycleBin(){
+ const c=dialog('回收站'),set=rows.filter(n=>n.trash);
+ c.append(el('p',set.length?'点商品即可恢复。':'回收站为空。'));
+ set.forEach((n,k)=>c.append(entry(n,k,()=>{n.trash=false;commit(n);close();select(n)})));
+ if(set.length)c.append(button('清空本机回收站',async()=>{
+  if(!confirm('彻底删除回收站的 '+set.length+' 份本机草稿及截图？此操作无法撤销。'))return;
+  await writing;
+  if(persistError)return;
+  if(db){
+   try{await new Promise((ok,no)=>{
+    const t=db.transaction(['notes','photos'],'readwrite'),s=t.objectStore('notes');t.oncomplete=ok;t.onabort=no;
+    set.forEach(n=>{const req=s.get(n.id);req.onsuccess=()=>{
+     if(!req.result?.trash||req.result.revision!==n.revision){t.abort();return}
+     s.delete(n.id);t.objectStore('photos').delete(n.id);
+    }});
+   })}catch{return c.prepend(el('p','当前记录已变化，刷新后再试。'))}
+  }
+  rows=rows.filter(n=>!set.includes(n));close();library();
+ },'danger'));
+}
+$('archive').onclick=recycleBin;
+const titleHint=el('span');titleHint.id='referenceTitle';$('source').parentElement.append(titleHint);
+for(const k of dataKeys)$(k).oninput=()=>{
+ draft[k]=$(k).value;
+ if(k==='source')draft.refName=subject(draft.source);
+ commit(draft);library();
+};
+$('source').onchange=()=>{
+ const url=shareURL(draft.source);
+ if(url){$('source').value=draft.source=url;commit(draft);library()}
+};
+$('open').onclick=()=>{
+ const url=shareURL($('source').value);
+ if(!url){$('source').focus();return say('请粘贴包含 https 地址的闲鱼商品分享文字。')}
+ window.open(url,'_blank','noopener,noreferrer');
+};
+$('referenceOpen').onclick=()=>{
+ const c=dialog('参考同行排版'),ref=el('textarea'),out=el('pre'),hint=el('p'),apply=button('应用到我的描述',()=>{
+  draft.body=$('body').value=result.text;commit(draft);library();close();
+ },'primary');
+ let result;
+ ref.value=draft.reference;ref.placeholder='在这里粘贴同行的商品描述，保留原换行';ref.maxLength=6000;
+ ref.setAttribute('aria-label','参考描述');
+ function preview(){
+  result=FishLayout.format(ref.value,draft.body);
+  out.textContent=result.text||'填写自己的商品描述后，这里将显示排版效果。';
+  hint.textContent=result.summary;apply.disabled=!ref.value.trim()||!draft.body.trim()||result.text.length>6000;
+  if(result.text.length>6000)hint.textContent='排版后超过 6000 字，请先精简描述。';
+ }
+ ref.oninput=()=>{draft.reference=ref.value;commit(draft);preview()};
+ c.append(el('p','参考文案留在本机。应用时仅调整你的文字排版，不复制对方的售价、身份或承诺。'),ref,el('b','我的描述预览'),out,hint,apply);
+ preview();
+};
+function toFile(data,i=0){
+ const bytes=atob(data.split(',')[1]),buf=new Uint8Array(bytes.length);
+ for(let k=0;k<bytes.length;k++)buf[k]=bytes.charCodeAt(k);
+ return new File([buf],'商品-'+String(i+1).padStart(2,'0')+'.png',{type:'image/png'});
+}
+async function thumb(src){
+ if(!src)return '';
+ const img=new Image();img.src=src;await img.decode();
+ const c=document.createElement('canvas');c.width=100;c.height=110;
+ const scale=Math.max(c.width/img.width,c.height/img.height),w=img.width*scale,h=img.height*scale;
+ c.getContext('2d').drawImage(img,(100-w)/2,(110-h)/2,w,h);
+ return c.toDataURL('image/jpeg',.84);
+}
+async function changePics(next,newPos){
+ if(next.reduce((a,b)=>a+b.length,0)>32*MB*4/3)return say('单份草稿最多 32 MB，请分开整理。');
+ const n=draft;
+ try{
+  locked=true;const preview=await thumb(next[0]);
+  if(n!==draft)return;
+  photos=next;pos=newPos;n.count=photos.length;n.thumb=preview;
+  if(!db)n.temp=photos;
+  commit(n,photos);drawPics();library();
+ }catch{say('截图读取失败，原有图片已保留。')}finally{locked=false}
+}
+async function crop(files,replace=false){
+ if(!files.length||locked||popup.open)return;
+ if(!replace&&photos.length>=9)return say('本篇最多 9 张图。');
+ const target=draft;
+ try{
+  locked=true;
+  const next=await FishCrop.open(files,{remaining:replace?1:9-photos.length});
+  if(!next.length||target!==draft)return;
+  const updated=photos.slice();updated.splice(replace?pos:updated.length,replace?1:0,...next);
+  await changePics(updated,replace?pos:photos.length);
+ }catch{say('未能裁剪，请选择 PNG、JPEG 或 WebP 截图。')}finally{locked=false}
+}
+function screenshotInput(){$('files').click()}
+$('pick').onclick=screenshotInput;
+$('files').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';crop(files)};
+$('recrop').onclick=()=>crop([toFile(photos[pos])],true);
+$('delPic').onclick=()=>{if(!locked&&confirm('移除当前这张裁剪图？'))changePics(photos.filter((_,k)=>k!==pos),pos)};
+function move(to){
+ if(locked||to<0||to>=photos.length)return;
+ const next=photos.slice();next.splice(to,0,next.splice(pos,1)[0]);changePics(next,to);
+}
+$('left').onclick=()=>move(pos-1);$('right').onclick=()=>move(pos+1);$('cover').onclick=()=>move(0);
+function download(file){
+ const url=URL.createObjectURL(file),a=el('a');a.href=url;a.download=file.name;a.rel='noopener';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+$('savePic').onclick=()=>download(toFile(photos[pos],pos));
+document.addEventListener('paste',e=>{
+ if(popup.open||locked||!draft)return;
+ const files=Array.from(e.clipboardData?.files||[]).filter(f=>f.type.startsWith('image/'));
+ if(files.length){e.preventDefault();crop(files)}
+});
+const drop=$('drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');crop(Array.from(e.dataTransfer.files))};
+if(desktop){
+ $('dropHelp').textContent='可拖入多张截图，或按 Ctrl + V 粘贴';
+ $('capture').hidden=!navigator.mediaDevices?.getDisplayMedia;
+ $('capture').onclick=async()=>{
+  if(locked||photos.length>=9)return say('请先检查截图数量。');
+  let stream,blob;
+  const video=el('video');video.muted=true;video.playsInline=true;
+  try{
+   locked=true;
+   stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser'},audio:false,selfBrowserSurface:'exclude',monitorTypeSurfaces:'exclude'});
+   if(stream.getVideoTracks()[0].getSettings().displaySurface!=='browser')throw Error('请选择浏览器标签页，避免截到整个桌面。');
+   video.srcObject=stream;
+   await Promise.race([video.play(),new Promise((_,reject)=>setTimeout(()=>reject(Error('未读到标签页画面，请粘贴截图。')),5000))]);
+   const c=el('canvas');c.width=video.videoWidth;c.height=video.videoHeight;
+   if(!c.width||!c.height||c.width*c.height>14000000)throw Error('画面尺寸异常，请用系统截图。');
+   if(video.requestVideoFrameCallback)await Promise.race([new Promise(ok=>video.requestVideoFrameCallback(ok)),new Promise(ok=>setTimeout(ok,240))]);
+   c.getContext('2d').drawImage(video,0,0);
+   stream.getTracks().forEach(t=>t.stop());
+   blob=await new Promise(ok=>c.toBlob(ok,'image/png'));c.width=c.height=0;
+  }catch(e){say(e.name==='Error'?e.message:'未截取画面，也可直接粘贴页面截图。')}
+  finally{stream?.getTracks().forEach(t=>t.stop());video.srcObject=null;locked=false}
+  if(blob)crop([blob]);
+ };
+}
+const description=n=>[n.title.trim(),n.body.trim()].filter(Boolean).join('\n\n');
+async function copy(t){
+ if(!t){say('先填写自己的文案。');return false}
+ try{await navigator.clipboard.writeText(t);return true}catch{
+  const area=el('textarea');area.value=t;area.style.position='fixed';area.style.top='0';document.body.append(area);area.select();let ok=false;
+  try{ok=document.execCommand('copy')}catch{}area.remove();if(ok)return true;
+  const c=dialog('请长按复制');c.append(area);area.removeAttribute('style');area.select();return false;
+ }
+}
+$('copy').onclick=async()=>{if(await copy(description(draft)))say('已复制商品名和描述，价格请单独填写。')};
+$('copyPrice').onclick=async()=>{if(await copy(draft.price))say('已复制价格')};
+function launchHelp(){
+ const c=dialog('在闲鱼里存草稿');
+ c.append(el('p','先在本页复制文案并保存裁剪图。打开闲鱼，点「卖闲置」，选择图片、粘贴文案、填写售价，按 App 提示保存草稿。'));
+ const a=el('a','尝试打开闲鱼 App','button primary');a.href='fleamarket://';a.rel='noreferrer';
+ c.append(a,el('p','如果没有跳转，请从手机桌面打开闲鱼。本页无法读取或确认闲鱼草稿箱状态。'));
+}
+$('app').onclick=async()=>{
+ if(await copy(description(draft))){
+  let timer=setTimeout(()=>{if(!document.hidden)launchHelp()},2300);
+  document.addEventListener('visibilitychange',()=>clearTimeout(timer),{once:true});
+  say('已复制文案，请在闲鱼选择裁剪图并存稿。');
+  location.href='fleamarket://';
+ }
+};
+function shareFallback(){
+ const c=dialog('把裁剪图存入相册');
+ c.append(el('p','长按下方图片，按顺序保存到照片。回到工作台，点「复制文案并打开闲鱼」。'));
+ for(const src of photos){const img=el('img');img.src=src;img.alt='长按保存裁剪图';img.style.width='100%';img.style.borderRadius='9px';c.append(img)}
+}
+$('share').onclick=async()=>{
+ const text=description(draft);
+ if(!photos.length)return say('请先添加商品截图。');
+ if(!navigator.share)return shareFallback();
+ try{
+  const files=photos.map(toFile);
+  if(!navigator.canShare?.({files}))return shareFallback();
+  const combined=text&&navigator.canShare({files,text});
+  await navigator.share(combined?{files,text}:{files});
+  say('请在闲鱼检查图片和文字，手动保存草稿。');
+ }catch(e){if(e.name!=='AbortError')shareFallback()}
+};
+$('pack').hidden=!desktop;$('share').hidden=$('app').hidden=desktop;
+if(!desktop){
+ $('transfer').replaceChildren('导入');
+ $('guide').textContent='可先分享至「存储图像」。在闲鱼选图、粘贴文案后手动存草稿。';
+}
+async function exportPack(set){
+ const items=[];let bytes=0;
+ if(!set.length)return say('当前没有可导出的草稿。');
+ try{
+  await writing;
+  for(const n of set){
+   const images=await getPhotos(n);
+   if(images.length!==n.count)throw Error('部分图片尚未读取，请刷新。');
+   bytes+=images.reduce((s,x)=>s+x.length,0);
+   if(bytes>61*MB||set.length>100)throw Error('图文包过大，请分篇导出。');
+   items.push({title:n.title,price:n.price,body:n.body,images});
+  }
+  const file=new File([JSON.stringify({format:'yingdong-fish-1',items})],'闲鱼图文包-'+Date.now()+'.json',{type:'application/json'});
+  if(file.size>64*MB)throw Error('图文包过大，请分篇导出。');
+  download(file);say('已导出 '+items.length+' 份图文，仅含自己的文案、价格和裁剪图。');
+ }catch(e){say(e.message||'导出失败，请重试。')}
+}
+$('pack').onclick=()=>exportPack([draft]);$('backup').onclick=()=>exportPack(active().filter(n=>!blank(n)));
+function requestImport(){close();$('bundle').click()}
+$('import').onclick=requestImport;
+function shortDecode(raw){
+ if(!/^[\w-]{1,7000}$/.test(raw))throw Error('无效的分享信息');
+ return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')),s=>s.charCodeAt(0))));
+}
+function shortEncode(obj){return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(obj)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function drawTransfer(){
+ const c=dialog('传到手机'),q=el('canvas'),url=home+'#text='+shortEncode({title:draft.title,body:draft.body,price:draft.price});
+ const help=el('p','把图文包传到自己的手机，在手机打开本工作台，点「导入」选取文件。仅打开链接不会同步图片。');
+ c.append(button('导出本篇图文包',()=>{close();exportPack([draft])},'primary'),help);
+ const hasText=description(draft)&&url.length<=1400;
+ drawQRCode(q,hasText?url:home);
+ q.setAttribute('aria-label','手机扫码打开工作台');
+ c.append(el('b',hasText?'只传文案和价格':'手机工作台入口'),q,el('p',hasText?'扫码可在手机预览并导入文字，不含图片。二维码包含你的文案，请勿公开分享。':'用手机相机扫码打开，再导入图文包。'));
+}
+$('transfer').onclick=()=>{if(desktop)return drawTransfer();const c=dialog('本机草稿管理');c.append(button('导入图文包',requestImport,'primary'),button('导出当前图文包',()=>{close();exportPack([draft])}),button('导出全部',()=>{close();$('backup').click()}),button('回收站',recycleBin))};
+async function validated(data){
+ if(data?.format!=='yingdong-fish-1'||!Array.isArray(data.items)||!data.items.length||data.items.length>100)throw Error('请选择本工作台导出的 JSON 图文包。');
+ const set=[];
+ for(const raw of data.items){
+  const n=fresh();
+  for(const [k,limit] of [['price',12],['title',120],['body',6000]]){
+   if(typeof raw[k]!=='string'||raw[k].length>limit)throw Error('文字格式或长度异常。');n[k]=raw[k];
+  }
+  const pics=raw.images;
+  if(!Array.isArray(pics)||pics.length>9||pics.reduce((a,b)=>a+b.length,0)>32*MB*4/3)throw Error('截图数量或大小超出限制。');
+  for(const pic of pics){
+   if(typeof pic!=='string'||pic.length>8*MB*4/3+35||!pic.startsWith('data:image/png;base64,iVBORw0KGgo'))throw Error('仅支持工作台裁剪的 PNG。');
+   const file=toFile(pic), header=new DataView(await file.slice(0,24).arrayBuffer()),w=header.getUint32(16),h=header.getUint32(20);
+   if(!w||!h||w>8192||h>8192||w*h>14000000)throw Error('截图尺寸异常。');
+   const check=new Image();check.src=pic;await check.decode();
+  }
+  n.count=pics.length;n.thumb=await thumb(pics[0]);set.push([n,pics]);
+ }
+ return set;
+}
+async function importPack(data){
+ const set=await validated(data),c=dialog('导入 '+set.length+' 份草稿');
+ c.append(el('p','导入为本机新草稿，不覆盖原有内容。'),el('pre',set.map(([n])=>name(n)+' · '+n.count+' 张图').join('\n')),button('确认导入',async e=>{
+  e.target.disabled=true;await writing;
+  if(!db||persistError){c.append(el('p','当前浏览器无法持久保存，请换用普通浏览窗口。'));return}
+  try{
+   await new Promise((ok,no)=>{
+    const t=db.transaction(['notes','photos'],'readwrite');t.oncomplete=ok;t.onabort=no;
+    for(const [n,pics] of set){n.revision=1;t.objectStore('notes').add(n);t.objectStore('photos').add(pics,n.id)}
+    if(blank(draft)){
+     const notes=t.objectStore('notes'),r=notes.get(draft.id);
+     r.onsuccess=()=>{if(r.result?.revision!==draft.revision||!blank(r.result)){t.abort();return}
+      notes.delete(draft.id);t.objectStore('photos').delete(draft.id)};
+    }
+   });
+   rows=rows.filter(n=>n!==draft||!blank(n));rows.push(...set.map(([n])=>n));close();await select(set[0][0]);say('已导入 '+set.length+' 份本机草稿。');
+  }catch{c.append(el('p','未能保存，请检查本机空间。'))}
+ },'primary'));
+}
+$('bundle').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(f.size>64*MB)return say('文件不能超过 64 MB。');
+ try{await importPack(JSON.parse(await f.text()))}catch{say('文件格式不符，请使用工作台导出的图文包。')}
+};
+async function run(){
+ document.querySelector('.layout').inert=true;
+ try{
+  db=await new Promise((ok,no)=>{
+   const r=indexedDB.open('yingdong-fish-local',1);
+   r.onupgradeneeded=()=>{r.result.createObjectStore('notes',{keyPath:'id'});r.result.createObjectStore('photos')};
+   r.onsuccess=()=>ok(r.result);r.onerror=r.onblocked=()=>no(r.error);
+  });
+  rows=(await read('notes')).sort((a,b)=>a.created-b.created);status('已存本机');
+ }catch{db=null;status('仅临时保存',true);say('无法写入本机，请离开前导出图文包。')}
+ let last;try{last=localStorage.getItem('yingdong.fish.last')}catch{}
+ const fragment=new URLSearchParams(location.hash.slice(1));
+ let start=active().find(n=>n.id===last)||active()[0];
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+ let pending;
+ try{
+  if(fragment.has('ref')){
+   const s=fragment.get('ref'),url=shareURL(s);
+   if(!url)throw Error();
+   const old=active().find(n=>shareURL(n.source)===url);
+   start=old||active().find(blank)||fresh();
+   if(!old){start.source=url;start.refName=subject(s);if(!rows.includes(start))rows.push(start);commit(start,[])}
+  }
+  if(fragment.has('text'))pending={format:'yingdong-fish-1',items:[{...shortDecode(fragment.get('text')),images:[]}]};
+ }catch{say('链接内容无法识别，请直接粘贴分享文字。')}
+ if(!start){start=fresh();rows.push(start);commit(start,[])}
+ await select(start);document.querySelector('.layout').inert=false;
+ if(pending)await importPack(pending);
+}
+run().catch(()=>say('草稿载入失败，请刷新重试。'));
+})();
+
+</script>
+</body>
+</html>
