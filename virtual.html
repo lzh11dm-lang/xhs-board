@@ -63,6 +63,20 @@ header .wrap{min-height:41px}
 .avatar{border-radius:10px;display:grid;place-items:center;background:var(--lilac);color:var(--purple);font-weight:700;width:32px;height:32px;flex:none}
 #progress{color:var(--quiet);font-size:13px;text-align:right;min-width:76px;white-space:nowrap}
 .track{display:block;background:#e6e3f4;height:4px;border-radius:5px;margin-top:5px}
+#cachePanel{background:#fff;border:1px solid var(--line);padding:11px 13px;margin:0 0 12px;border-radius:16px;font-size:13px;color:var(--quiet)}
+.cacheCounts{min-width:0;font-variant-numeric:tabular-nums}
+#cacheSummary{display:block;font-size:15px;color:var(--ink)}
+#cacheAll{min-height:42px;flex:none;font-size:14px;letter-spacing:0;padding:7px 12px}
+#cacheAll:disabled{opacity:1;background:#e5f6ef;color:#14644f;box-shadow:none}
+#cacheBar{display:block;margin:8px 0;width:100%;height:6px;appearance:none;-webkit-appearance:none;border:0;border-radius:6px;overflow:hidden;background:#eae9f6;accent-color:#5e46df}
+#cacheBar::-webkit-progress-bar{background:#eae9f6}
+#cacheBar::-webkit-progress-value{background:#5e46df;border-radius:6px}
+#cachePanel details{margin-top:3px}
+#cachePanel summary{padding:3px 0;cursor:pointer;color:#5342ad}
+#cachePanel details p{margin:6px 0}
+#wakeOption{display:flex;gap:7px;align-items:center;min-height:36px}
+#keepAwake{min-height:0;width:17px;height:17px;accent-color:var(--purple)}
+#importPack{width:100%;font-size:14px;min-height:40px;margin-top:5px}
 #percent{display:block;height:100%;background:#856bf2;border-radius:inherit}
 #filters{gap:3px;padding:4px;background:#ebeaf4;border-radius:13px;max-width:440px}
 #filters button{flex:1;background:transparent;color:var(--quiet);border:0;min-height:35px;font-size:14px;border-radius:10px;white-space:nowrap;padding:6px 3px}
@@ -90,6 +104,24 @@ article{padding:13px;scroll-margin-top:65px}
 #photosNav [aria-pressed=true]{border-color:var(--purple)}
 #content{padding:13px 3px 2px;touch-action:pan-y pinch-zoom}
 .meta{font-size:13px;color:var(--quiet);flex-wrap:wrap}
+#imageQuality{margin-left:auto;font-size:13px;padding:5px 7px;border-radius:8px;color:#137658;background:#e7f8f1;font-weight:600;white-space:nowrap}
+#deliveryBar{margin:2px 0 9px;color:var(--quiet);font-size:13px}
+#deliveryRoute{min-height:34px;padding:4px 7px;font-weight:600;font-size:14px;color:#513bd0;flex:none;border-radius:9px}
+#deliveryBar button{min-height:36px;font-size:13px;white-space:nowrap;padding:6px 9px;flex:none}
+#deliveryBar.ready #deliveryStatus{color:#137658}
+#localProgress,#shareFeedback{justify-content:center;font-size:13px;text-align:center;line-height:1.45;color:#196450}
+#shareFeedback{max-height:60px;overflow:auto;color:var(--quiet)}
+#shareResponse{justify-content:center}
+#actions #shareFiles{flex:none;color:#067459;background:#e6f6ef;font-size:13px;padding-inline:9px}
+#localProgress #retryOriginals{flex:none;min-height:34px;color:#934424;font-size:13px;padding:2px 8px;background:#fff4ec}
+#transferMethods button{font-size:clamp(13px,3.8vw,15px);min-height:49px;letter-spacing:0;white-space:nowrap}
+#shareOriginals{background:#067459;box-shadow:none}
+#shareOriginals:disabled{color:#245b50;background:#d7efe6;opacity:1}
+#preloadNext:disabled{opacity:1;color:#286356;background:#ecf8f3}
+#transferMethods #openEditor svg{display:none}
+#gallery.previews img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#zoomHint{text-align:center}
+#localMarks{margin-top:12px;text-align:center;font-size:12px;line-height:1.6}
 #status{color:#5941c8;background:var(--lilac);font-weight:600;border-radius:7px;padding:3px 9px}
 #status.done{color:#126d53;background:#e6f6ef}
 #title{margin:9px 0}
@@ -98,12 +130,12 @@ article{padding:13px;scroll-margin-top:65px}
 .copy{margin-top:14px}
 .copy button{flex:1;font-size:14px;white-space:nowrap;font-weight:550;padding-inline:5px;min-height:41px;background:#f5f4fa;color:#494560}
 #actions{border-top:1px solid var(--line);margin-top:18px;padding-top:12px;display:grid;gap:9px}
-#actions>.row>button{flex:1}
+#actions>.row>button{flex:1;min-width:0;padding-inline:5px}
 #checkAccount{text-align:center;font-size:13px;color:var(--quiet)}
 #checkAccount b{color:#4e3abe}
 #launchInfo{color:#754816;background:#fff6e9;border-radius:10px;padding:9px 11px}
 #actions #mark{flex:2;font-size:14px;white-space:nowrap}
-#fallback{color:#5741bd;white-space:nowrap}
+#fallback{color:#5741bd;white-space:nowrap;justify-self:center;font-size:13px;padding-block:4px}
 #openEditor{min-height:49px}
 dialog{color:inherit;padding:19px;max-height:86vh;max-height:86dvh;width:min(426px,93vw)}
 dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
@@ -126,13 +158,14 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
   #title{order:-1;font-size:19px;margin:0 1px 11px}
   .meta{margin:12px 0 7px}
   #photos{height:clamp(206px,34vh,370px);height:clamp(206px,34svh,370px)}
-  #reader{padding-bottom:calc(155px + var(--safe))}
+  #reader{padding-bottom:var(--footer-space,calc(200px + var(--safe)))}
   #actions{position:fixed;bottom:0;left:0;right:0;z-index:3;background:white;box-shadow:0 -6px 20px #25165508;margin:0;padding:9px var(--pad) calc(8px + var(--safe));gap:6px}
-  #actions #mark,#actions #fallback{min-height:40px}
+  #actions #mark{min-height:40px}
+  #actions #fallback{min-height:30px}
   #checkAccount{max-height:62px;overflow:auto}
   #launchInfo{max-height:64px;overflow:auto}
   #toast{top:15px;bottom:auto}
-  body:has(#launchInfo:not([hidden])) #reader{padding-bottom:calc(240px + var(--safe))}
+  body:has(#launchInfo:not([hidden])) #reader{padding-bottom:var(--footer-space,calc(280px + var(--safe)))}
 }
 @media(min-width:760px){
   header{padding-block:13px}
@@ -243,6 +276,26 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
           <span class="track"><i id="percent"></i></span>
         </div>
       </div>
+      <section id="cachePanel" aria-label="当前账号原图缓存" hidden>
+        <div class="row spread">
+          <div class="cacheCounts">
+            <strong id="cacheSummary">正在检查本机缓存</strong>
+            <span id="cacheBytes"></span>
+          </div>
+          <button id="cacheAll" class="primary" disabled>缓存全部原图</button>
+        </div>
+        <progress id="cacheBar" value="0" max="1" aria-label="原图缓存进度"></progress>
+        <p id="cacheInfo" role="status"></p>
+        <details>
+          <summary>慢网可导入原图包 · 缓存设置</summary>
+          <p>切到其他 App 后，iPhone 可能暂停网页。返回此链接可继续下载。清除浏览器数据会移除缓存。</p>
+          <label id="wakeOption" hidden><input id="keepAwake" type="checkbox">缓存时保持屏幕常亮</label>
+          <p id="wakeInfo" hidden></p>
+          <button id="importPack" class="soft">从「文件」导入原图包</button>
+          <input type="file" accept=".zip,application/zip" id="packFile" hidden>
+          <p id="packInfo" role="status">仅识别本账号的整包 ZIP，无需解压，文件只在本机读取。</p>
+        </details>
+      </section>
       <div id="filters" class="row" role="group" aria-label="按发布状态筛选">
         <button data-filter="todo">待发布 <span></span></button>
         <button data-filter="done">已发布 <span></span></button>
@@ -268,7 +321,19 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
             <div id="photosNav" class="row" role="group" aria-label="切换图片"></div>
           </section>
           <section id="content">
-            <div class="row meta"><span id="status"></span><span id="schedule"></span></div>
+            <div class="row meta">
+              <span id="status"></span><span id="schedule"></span>
+              <span id="imageQuality" hidden>原图发送</span>
+            </div>
+            <div id="deliveryBar" class="row spread" hidden>
+              <span id="deliveryStatus" role="status"></span>
+              <select id="deliveryRoute" aria-label="小红书原图下载线路">
+                <option value="auto">自动选线</option>
+                <option value="pages">线路 1</option>
+                <option value="raw">线路 2</option>
+              </select>
+              <button class="soft" id="preloadNext" hidden>预载下一篇</button>
+            </div>
             <h1 id="title"></h1>
             <p id="body"></p>
             <p id="tags"></p>
@@ -279,13 +344,24 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
             <div id="actions">
               <p id="checkAccount"></p>
               <p id="launchInfo" aria-live="polite" hidden></p>
-              <button id="openEditor" class="primary row">
-                <svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="m3 11 17-7-6 17-3-7-8-3ZM11 14l9-10"/></svg>带图文去小红书
-              </button>
+              <div id="localProgress" class="row" hidden>
+                <span id="localStatus" role="status"></span>
+                <button class="plain" id="retryOriginals" hidden>重试原图</button>
+              </div>
+              <div id="shareResponse" class="row" hidden>
+                <p id="shareFeedback" class="fine" role="status"></p>
+                <button class="plain" id="shareFiles" hidden>只传图片</button>
+              </div>
+              <div class="row" id="transferMethods">
+                <button id="shareOriginals" class="primary" disabled hidden>本机分享原图</button>
+                <button id="openEditor" class="primary row">
+                  <svg viewBox="0 0 24 24" class="line" aria-hidden="true"><path d="m3 11 17-7-6 17-3-7-8-3ZM11 14l9-10"/></svg>带图文去小红书
+                </button>
+              </div>
               <div class="row">
                 <button id="mark" class="soft">标记已发并下一篇</button>
-                <button id="fallback" class="plain">备用打开</button>
               </div>
+              <button id="fallback" class="plain" hidden>没跳转？换个方式打开</button>
             </div>
           </section>
         </article>
@@ -301,7 +377,7 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
   <dialog id="zoomDialog" aria-label="图片原图">
     <div class="row spread"><span id="zoomNumber"></span><button class="plain close" aria-label="关闭">×</button></div>
     <img id="fullImage" alt="放大图片，可长按保存">
-    <div class="row spread"><button class="plain" id="prevImage">上一张</button><span>长按图片保存</span><button class="plain" id="nextImage">下一张</button></div>
+    <div class="row spread"><button class="plain" id="prevImage">上一张</button><span id="zoomHint" role="status">长按图片保存</span><button class="plain" id="nextImage">下一张</button></div>
   </dialog>
   <div id="toast" role="status" hidden></div>
   <noscript>请在浏览器中开启 JavaScript 后重新打开。</noscript>
@@ -621,6 +697,11 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
     return n;
   };
   const hide = (id, hidden) => { $(id).hidden = hidden; };
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => {
+      $('reader').style.setProperty('--footer-space', ($('actions').offsetHeight + 12) + 'px');
+    }).observe($('actions'));
+  }
   const storage = {
     get(k) { try { return localStorage.getItem('yd.virtual.' + k) || ''; } catch { return ''; } },
     put(k, v) { try { localStorage.setItem('yd.virtual.' + k, v); } catch {} }
@@ -640,6 +721,8 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
     hide('toast', true);
   }
   function clear() {
+    resetFallback();
+    api.delivery?.stop?.();
     account = note = null;
     notes = rows = accounts = [];
     for (const d of document.querySelectorAll('dialog[open]')) d.close();
@@ -771,6 +854,7 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
     hide('empty',!!rows.length);
     hide('reader', !rows.length);
     if (!rows.length) {
+      api.delivery?.stop?.();
       note = null;
       set('emptyHeading', !queue.length ? '暂无同步笔记' : filter === 'todo' ? '这个账号已全部发完' : '还没有已发布的笔记');
       set('emptyHint', !queue.length ? '请在电脑工作台选择对应账号的稿件，同步后刷新。' :
@@ -787,6 +871,7 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
   }
   function openAt(i) {
     if (saving || !rows[i]) return;
+    resetFallback();
     note = rows[i];
     storage.put(positionKey(),note.id);
     $('jump').selectedIndex = i;
@@ -796,10 +881,10 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
     set('title',note.title);
     set('body',note.body);
     set('tags',note.tags);
-    set('schedule',note.schedule ? '计划 ' + note.schedule : '');
+    set('schedule',note.schedule ? '计划 ' + note.schedule.replace('T',' ') : '');
     set('status', note.done ? '已发布' : '待发布');
     $('status').classList.toggle('done',!!note.done);
-    set('mark',note.done ? '撤回已发标记' : rows.length === 1 ? '我已发布，标记已发' : '标记已发并下一篇');
+    set('mark',note.done ? '撤回已发标记' : nextPending(note) ? '标记已发并下一篇' : '标记已发');
     $('mark').disabled = readOnly;
     hide('launchInfo',true);
     $('checkAccount').replaceChildren('请在小红书切到「',el('b',account.name),'」并确认发布');
@@ -818,7 +903,7 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
   });
   let touch;
   $('content').addEventListener('touchstart', e => {
-    touch = e.touches.length === 1 && !e.target.closest('button,#actions') ? e.touches[0] : null;
+    touch = e.touches.length === 1 && !e.target.closest('button,select,#actions') ? e.touches[0] : null;
   },{passive:true});
   $('content').addEventListener('touchend', e => {
     const start = touch;
@@ -827,8 +912,50 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
     const dx = e.changedTouches[0].clientX - start.clientX, dy = e.changedTouches[0].clientY - start.clientY;
     if (Math.abs(dx) > Math.max(58,Math.abs(dy)*1.7)) move(dx < 0 ? 1 : -1);
   },{passive:true});
+  // The gallery stays usable while the current note's originals are loading.
+  let fast = false, warmTimer, warmCover;
+  const paint = (image, url, owner, i) => {
+    if (!image || image.src === url || image.dataset.request === url) return;
+    const cached = warmCover?.src === url && (!warmCover.complete || warmCover.naturalWidth);
+    const pending = cached ? warmCover : new Image();
+    if (cached) warmCover = null;
+    image.dataset.request = url;
+    pending.decoding = 'async';
+    pending.fetchPriority = 'high';
+    const ready = () => {
+      pending.onload = pending.onerror = null;
+      if (note !== owner || !image.isConnected || image.dataset.request !== url) return;
+      pending.alt = image.alt;
+      pending.onclick = image.onclick;
+      image.replaceWith(pending);
+      if (photo === i && i === 0) warmNext(owner);
+    };
+    pending.onload = ready;
+    pending.onerror = () => {
+      if (image.dataset.request === url) delete image.dataset.request;
+    };
+    if (!cached) pending.src = url;
+    else if (pending.complete) ready();
+  };
+  function warmNext(owner) {
+    clearTimeout(warmTimer);
+    warmTimer = setTimeout(() => {
+      if (document.hidden || note !== owner || photo !== 0 || !fast ||
+          navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '')) return;
+      const src = rows[rows.indexOf(owner)+1]?.screen?.[0];
+      if (!validImage(src) || warmCover?.src === src) return;
+      warmCover = new Image();
+      warmCover.fetchPriority = 'low';
+      warmCover.src = src;
+    },700);
+  }
+  // The publisher always gets the original files. Only the gallery uses screen/small.
+  function canLaunch() {
+    return note && !demo && !saving && !broken && (fast || seen === note.images.length)
+      && note.accountId === account.id && note.images.every(validImage);
+  }
   function imageReady() {
-    const ok = !demo && !saving && !broken && seen === note.images.length;
+    const ok = canLaunch();
     $('openEditor').disabled = $('fallback').disabled = !ok;
     if (!demo && !ok && !saving) {
       hide('launchInfo',false);
@@ -839,8 +966,17 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
     const source = note, group = $('photos'), thumbs = $('photosNav');
     group.replaceChildren();
     thumbs.replaceChildren();
+    clearTimeout(warmTimer);
     photo = seen = 0;
     broken = !note.images.length || note.images.length > 18;
+    fast = !demo && !broken && note.images.every(validImage) &&
+      Array.isArray(note.screen) && note.screen.length === note.images.length && note.screen.every(validImage)
+      && note.small?.length === note.images.length && note.small.every(v => v.startsWith('data:image/webp;base64,'));
+    $('imageQuality').hidden = !fast;
+    hide('deliveryBar', !fast || !api.delivery);
+    if (fast && api.delivery) api.delivery.start(note, rows[rows.indexOf(note)+1]);
+    else api.delivery?.stop?.();
+    $('gallery').classList.toggle('previews',!!fast);
     for (const [i, src] of note.images.entries()) {
       const frame = el('figure'), button = el('button'), img = el('img'), small = el('img');
       button.setAttribute('aria-label', '第 ' + (i+1) + ' 张图');
@@ -848,6 +984,15 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
       img.alt = '第 ' + (i+1) + ' 张图';
       small.alt = '';
       img.onclick = enlarge;
+      img.decoding = small.decoding = 'async';
+      if (fast) {
+        img.src = small.src = note.small[i];
+        frame.append(img);
+        group.append(frame);
+        button.append(small);
+        thumbs.append(button);
+        continue;
+      }
       img.onload = () => {
         if (source !== note || !img.isConnected) return;
         seen++;
@@ -883,7 +1028,8 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
     $('prevImage').disabled = !i;
     $('nextImage').disabled = i === note.images.length-1;
     $('zoom').disabled = !validImage(note.images[i]);
-    if ($('zoomDialog').open && !$('zoom').disabled) $('fullImage').src = note.images[i];
+    if (fast) paint($('photos').children[i]?.firstElementChild, note.screen[i], note, i);
+    if ($('zoomDialog').open && !$('zoom').disabled) showZoom();
     const thumbs = $('photosNav');
     [...thumbs.children].forEach((btn,j) => btn.setAttribute('aria-pressed',String(i === j)));
     const current = thumbs.children[i];
@@ -901,33 +1047,80 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
   $('photos').onscroll = e => {
     if (e.target.clientWidth) showImage(Math.round(e.target.scrollLeft / e.target.clientWidth));
   };
+  $('gallery').addEventListener('contextmenu', e => {
+    if (fast && e.target.matches('img')) {
+      e.preventDefault();
+      toast('点图放大后可长按保存原图');
+    }
+  });
+  function showZoom() {
+    const url = api.delivery?.localUrl?.(note,photo) || note.images[photo];
+    if ($('fullImage').src === url) return;
+    const frame = new Image();
+    frame.id = 'fullImage';
+    frame.alt = '';
+    $('fullImage').replaceWith(frame);
+    set('zoomHint', fast ? '正在加载原图…' : '正在加载…');
+    frame.onload = () => {
+      if (frame.isConnected) set('zoomHint', fast ? '长按保存原图' : '长按图片保存');
+    };
+    frame.onerror = () => {
+      if (!frame.isConnected) return;
+      frame.removeAttribute('src');
+      set('zoomHint', '加载失败，点图重试');
+      frame.onclick = showZoom;
+    };
+    frame.src = url;
+  }
   function enlarge() {
     if (!note || !validImage(note.images[photo])) return;
-    $('fullImage').src = note.images[photo];
     $('zoomDialog').showModal();
+    showZoom();
   }
   $('zoom').onclick = enlarge;
   $('prevImage').onclick = () => jumpImage(photo - 1);
   $('nextImage').onclick = () => jumpImage(photo + 1);
-  $('zoomDialog').onclose = () => $('fullImage').removeAttribute('src');
+  $('zoomDialog').onclose = () => {
+    $('fullImage').removeAttribute('src');
+  };
+  let fallbackTimer;
+  function resetFallback() {
+    clearTimeout(fallbackTimer);
+    hide('fallback',true);
+  }
+  // A jump to the app normally hides Safari. Offer the other route only
+  // when the original page stays visible on the same note.
+  window.addEventListener('pagehide',resetFallback);
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden) resetFallback(); });
   function launch(alternate) {
-    if (!note || demo || saving || broken || note.accountId !== account.id ||
-        seen !== note.images.length || !note.images.every(validImage)) return;
+    if (!canLaunch()) return;
+    resetFallback();
     const device = editor.platform(navigator);
     hide('launchInfo',false);
     if (device === 'embedded') return set('launchInfo','请在手机自带浏览器中打开私密链接后重试。');
     if (device === 'desktop') return set('launchInfo','请在手机上打开链接，才能跳转至小红书。');
     try {
-      const draft = {title:note.title,text:textOf(note),images:note.images,stills:note.images,pairs:[]};
+      // Keep the normal editor handoff synchronous. Share SDK uses the original note URLs.
+      const images = !alternate && fast && api.delivery ? api.delivery.urlsFor(note) : note.images;
+      const draft = {title:note.title,text:textOf(note),images,stills:images,pairs:[]};
       const a = document.createElement('a');
       a.href = alternate ? editor.shareLink(draft,device) : editor.composeLink(draft,'still');
       a.rel = 'noreferrer';
       set('launchInfo',alternate ? '请核对图序和话题，如话题未变蓝请在小红书中重新选择。' :
-        '请核对 ' + draft.images.length + ' 张图和话题。发布后回来标记，未跳转可用「备用打开」。');
+        '请核对 ' + draft.images.length + ' 张图和话题，发布后回来标记。');
+      if (!alternate) {
+        const target=note;
+        fallbackTimer=setTimeout(()=>{
+          if (!document.hidden && target===note && canLaunch()) hide('fallback',false);
+        },2300);
+      }
       document.body.append(a);
       a.click();
       a.remove();
-    } catch { set('launchInfo','请使用手机自带浏览器重试，或复制文案、长按保存图片。'); }
+    } catch {
+      if (!alternate) hide('fallback',false);
+      set('launchInfo','请使用手机自带浏览器重试，或复制文案、长按保存图片。');
+    }
   }
   $('openEditor').onclick = () => launch(false);
   $('fallback').onclick = () => launch(true);
@@ -951,10 +1144,15 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
   }
   $('copyTitle').onclick = () => copy(note.title);
   $('copyText').onclick = () => copy(textOf(note));
+  function nextPending(target) {
+    const i=rows.indexOf(target);
+    return rows.slice(i+1).concat(rows.slice(0,i)).find(row=>!row.done);
+  }
   $('mark').onclick = async () => {
     if (saving || readOnly || !note || account.id !== note.accountId) return;
     const target = note, done = !note.done, i = rows.indexOf(note), token = request;
-    const next = rows[i+1] || rows[i-1];
+    resetFallback();
+    const next = done ? nextPending(target) : rows[i+1] || rows[i-1];
     saving = true;
     $('mark').disabled = $('jump').disabled = $('openEditor').disabled = $('fallback').disabled = true;
     set('mark','正在保存…');
@@ -963,8 +1161,8 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
       if (token !== request) return;
       target.done = done;
       saving = false;
-      render(filter === 'all' && (!done || !rows[i+1]) ? target.id : next?.id);
-      toast(done ? '已标记发布' : '已撤回发布标记');
+      render(filter === 'all' && (!done || !next) ? target.id : next?.id);
+      toast(!done ? '已撤回发布标记' : next ? '已标记发布' : '这个账号已全部标记已发');
     } catch (err) {
       saving = false;
       if (token !== request) return;
