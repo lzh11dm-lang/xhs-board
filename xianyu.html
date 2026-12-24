@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-itunes-app" content="app-id=510909506">
 <meta name="theme-color" content="#f6f6fb">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'; connect-src https://lzh11dm-lang.github.io/xhs-board/xyfiles/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'; connect-src https://lzh11dm-lang.github.io/xhs-board/xyfiles/ http://127.0.0.1:17641/read">
 <title>闲鱼工作台 · 映动</title>
 <style>*{box-sizing:border-box} [hidden]{display:none!important}
 #packetStatus{padding:11px 15px;color:#4f40b3;background:#edebff;border-radius:12px;margin:0 0 10px;font-size:14px}
@@ -31,7 +31,11 @@ i{display:inline-flex;align-items:center;justify-content:center;flex:none}i svg{
 .sideFoot{border-top:1px solid var(--border);padding-top:6px}.sideFoot button{color:var(--muted);font-size:13px}
 main{min-width:0}.hero{margin-bottom:14px}.paging{gap:4px}.paging button{font-variant-numeric:tabular-nums;min-width:36px;color:#393953}.paging #remove{border-left:1px solid var(--border);border-radius:0;padding-left:15px;color:#8b88a3;margin-left:6px}
 #doneTag{font-size:12px;color:#06705f;background:#dff7ee;padding:4px 9px;border-radius:8px}
-.source{padding:10px 13px 10px 18px;gap:10px;border-radius:15px;flex-wrap:wrap}.source>i{color:var(--purple)}.source input{flex:1;border:none;outline:none;padding:0;box-shadow:none;background:transparent}.source:focus-within{border-color:#a195f5}
+.source{padding:10px 13px 10px 18px;gap:10px;border-radius:15px;flex-wrap:wrap}.sourceBar{flex:1 0 100%;min-width:0;display:flex;gap:10px;align-items:center}.sourceBar>i{color:var(--purple)}.source input{flex:1;border:none;outline:none;padding:0;box-shadow:none;background:transparent}.source:focus-within{border-color:#a195f5}
+#readStatus{flex-basis:100%;font-size:13px;padding:9px 12px;line-height:1.65;border-radius:10px;color:#235e54;background:#eef9f6;overflow-wrap:anywhere}
+#readStatus.busy{color:#5143b3;background:#f1f0ff}#readStatus.warn{color:#88500e;background:#fff6e7}
+#readStatus .plain{min-height:0;padding:0 5px;font-size:inherit}#readStatus a{color:#4535bc;font-weight:600;margin-left:5px}
+.sourceBar input:focus{box-shadow:none}
 #referenceTitle{flex-basis:100%;overflow-wrap:anywhere;font-size:13px;color:var(--muted);padding:4px 0 0 28px;border-top:1px solid var(--border)}
 .columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;margin:16px 0}
 .columns .panel{display:flex;flex-direction:column;gap:12px;padding:16px 20px 20px}.pictures h2 small{margin-left:5px;font-size:14px}
@@ -57,7 +61,7 @@ dialog{border:0;border-radius:20px;padding:22px;color:inherit;max-width:min(94vw
 @media(max-width:720px){
   .wrap{width:calc(100% - 26px)}.top{gap:6px}.brand{font-size:17px;gap:7px}.brand svg{width:30px;height:30px}.brand span{font-size:14px;padding-left:8px;margin:0}#new span,.top #saveState,#transfer i{display:none}#transfer,#new{font-size:13px;padding:7px;min-height:36px}
   .columns{display:flex;flex-direction:column;gap:12px;margin:12px 0}.columns .panel{padding:11px 14px 14px}.hero{margin-bottom:9px}h1{font-size:18px}h2{font-size:16px}.hero,.hero .inline{gap:3px}.paging #remove{padding-left:6px;margin-left:0}.paging button{padding:4px;min-width:30px}
-  .source{padding:8px;gap:6px}.source>i{display:none}.source input{padding-left:4px;font-size:16px}.source button{font-size:13px;padding:7px}.source input::placeholder{font-size:13px}
+  .source{padding:8px;gap:6px}.sourceBar{gap:4px}.sourceBar>i{display:none}.source input{padding-left:4px;font-size:16px}.source button{font-size:13px;padding:7px}.source input::placeholder{font-size:13px}
   #referenceTitle{padding-left:5px}.panel{border-radius:15px}#drop{min-height:220px}#drop.filled{min-height:322px}
   input,textarea{font-size:16px}.text textarea{min-height:260px}.copy #copy{padding:8px 10px}.price input{width:80px}.dock{position:sticky;bottom:0;z-index:2;margin:0 -13px;border-radius:16px 16px 0 0;box-shadow:0 -4px 14px #17104d08;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
   .buttons{display:grid;grid-template-columns:1fr 1.75fr;gap:8px}.buttons button{min-height:44px;padding:8px 5px;font-size:14px}.buttons #mark,.buttons #pack{grid-column:1/-1}.dock p{font-size:12px}.layout{padding-bottom:0}#toast{bottom:180px;font-size:14px}dialog{padding:16px}.plain{padding:4px}
@@ -87,8 +91,12 @@ dialog{border:0;border-radius:20px;padding:22px;color:inherit;max-width:min(94vw
     <div class="inline paging"><button class="plain" id="prev" aria-label="上一篇"><i data-icon="prev"></i></button><button class="plain" id="jump">1 / 1</button><button class="plain" id="next" aria-label="下一篇"><i data-icon="next"></i></button><button id="remove" class="plain" aria-label="移至回收站" title="移至回收站"><i data-icon="trash"></i></button></div>
   </div>
   <section class="panel source">
-    <i data-icon="link"></i><input type="text" id="source" maxlength="3000" placeholder="粘贴闲鱼商品分享链接或整段分享文字" aria-label="闲鱼商品链接">
-    <button id="open" class="soft">打开商品<i data-icon="out"></i></button>
+    <div class="sourceBar">
+      <i data-icon="link"></i><input type="text" id="source" maxlength="3000" autocomplete="off" placeholder="粘贴闲鱼短链或整段分享文字" aria-label="闲鱼商品链接">
+      <button id="open" class="plain" title="打开原商品">原商品<i data-icon="out"></i></button>
+      <button id="read" class="primary">一键读取图文</button>
+    </div>
+    <div id="readStatus" hidden role="status"></div>
   </section>
   <div class="columns">
     <section class="panel pictures">
@@ -1521,6 +1529,97 @@ window.drawQRCode = function drawQRCode(canvas, absoluteUrl) {
 })(window);
 
 ;
+// The reference can supply layout and known category words, never seller claims.
+(function (root) {
+  'use strict';
+  const clean = value => String(value ?? '').replace(/\r\n?/g, '\n');
+  const work = ['Proposal', 'Report', 'Essay', 'Presentation', 'Coursework', 'Project',
+    'Literature Review', 'Case Study', 'Dissertation', 'Thesis', 'Reflection'];
+  const goods = [
+    ['外接键盘|机械键盘|蓝牙键盘|键盘', '键盘布局、连接方式和按键使用情况'],
+    ['鼠标|耳机|音箱|充电器|充电宝|显示器|相机|镜头|平板电脑|笔记本电脑|手机壳|手机支架|手机(?!号|端|下单|截图|[\\s：:0-9])', '适配型号、功能和随附配件'],
+    ['亚克力立牌|翻页立牌|工位摆件|立牌|桌面摆件|手办|毛绒玩具|玩偶|公仔|挂件', '尺寸、款式和表面细节'],
+    ['收纳袋|收纳箱|置物架|书架|衣柜|沙发|餐桌|书桌|椅子|台灯|水杯|保温杯', '长宽、材质和使用痕迹'],
+    ['连衣裙|半身裙|卫衣|羽绒服|大衣|外套|衬衫|短袖|牛仔裤|运动鞋|帆布鞋|凉鞋|背包|双肩包|手提包|斜挎包', '尺码、实测尺寸和磨损情况'],
+    ['绘本|教科书|教材|小说|书籍|二手书', '版本、印刷年份和内页笔记'],
+  ];
+  const groups = [
+    {kind: 'writing', pattern: /(?:留学|英文|英语|学术).{0,15}(?:答疑|辅导|指导|写作|论文|essay)|(?:essay|论文).{0,10}(?:辅导|指导|答疑)/i},
+    {kind: 'photos', pattern: /实况图|实况照片|live\s*图|朋友圈素材|日常报备图|报备照|发圈素材|头像素材|壁纸/i},
+    {kind: 'files', pattern: /简历模板|简历模版|PPT模板|PPT模版|表格模板|手账模板|模板|模版|电子资料|学习资料|复习资料|电子笔记|题库|素材包/i},
+    {kind: 'creative', pattern: /简历修改|简历优化|PPT美化|海报设计|插画定制|头像定制|平面设计|修图|排版设计|视频剪辑|翻译服务|文案润色/i},
+    ...goods.map(([names, details]) => ({kind:'goods', pattern:new RegExp(names), details}))
+  ];
+
+  function matchCategory(subject, ref) {
+    // Prefer the listing name over incidental mentions elsewhere in the description.
+    for (const line of [subject, ...ref.split('\n').slice(0, 12)]) {
+      if (!line.trim()) continue;
+      for (const group of groups) {
+        const match = group.pattern.exec(line);
+        if (match) return {...group, name:match[0]};
+      }
+    }
+    return {};
+  }
+  function writingSample(ref) {
+    const terms = ref.replace(/\beassays?\b/gi,'Essay');
+    const projects = work.filter(w => new RegExp('\\b' + w + 's?\\b','i').test(terms));
+    const listing = /留学/.test(ref) ? '留学生英文答疑指导' : '英文写作答疑';
+    return [
+      listing + '｜读题、提纲、表达',
+      projects.length ? '｜' + projects.join('｜') + '｜' : '',
+      '题目里的 discuss 和 critically evaluate 到底差在哪？\n看完一堆文献，还是不知道怎么把观点串起来？',
+      '可以带着作业要求、评分表，或者自己写过的一小段来问。\n比如你写了两段背景，却一直没回答题目，我们就从题目里的关键词开始，一起看哪些材料能用、哪些可以删。',
+      '选题方向 / 提纲梳理 / 段落逻辑 / 英文表达\n按你卡住的地方来讲，写作和修改由你自己完成。',
+      '来问时说一下课程方向、具体问题和截止时间就好。发截图前，记得遮住姓名和学号。'
+    ].filter(Boolean).join('\n\n');
+  }
+  function sample(subject, ref) {
+    const {kind, name, details} = matchCategory(subject, ref);
+    switch (kind) {
+      case 'writing':
+        return writingSample(subject + '\n' + ref);
+      case 'photos':
+        return name + '｜先看风格，再挑需要的内容\n\n'
+          + '喜欢哪一组，可以直接说第几张。想找相似的画面，也可以告诉我场景和色调。\n\n'
+          + '下单前先对一下图片数量、文件格式和使用范围。需要动态效果的话，记得说一下手机型号和想用的 App。';
+      case 'files':
+        return name + '\n\n'
+          + '想找哪一部分？可以先说说用途和你正在用的软件，咱们一起对一下内容和文件格式。\n\n'
+          + '如果需要自己改文字、换图片或打印，提前说一声。确认能用、交付方式也合适了再拍。';
+      case 'creative':
+        return name + '\n\n'
+          + '可以先说说准备拿来做什么、手头有哪些素材、希望哪天用上。已有初稿的话，挑一小段说明想改的地方就好。\n\n'
+          + '下单前先对齐工作量、交付格式和修改范围。发参考图时记得遮住个人信息。';
+      case 'goods':
+        return name + '\n\n'
+          + '想了解' + details + '，可以直接问。看中哪张图里的细节，告诉我图号就好。\n\n'
+          + '拍前咱们再核对一下物品状态、交付方式和运费。';
+      default:
+        return '';
+    }
+  }
+
+  function make({reference, subject, own} = {}) {
+    const ref = clean(reference).slice(0, 12000);
+    const mine = clean(own);
+    const existing = !!mine.trim();
+    const copy = existing ? mine : sample(clean(subject).slice(0, 120), ref);
+    if (!copy) return {text:'', hint:'没能确定商品类型。写下自己的商品信息后，可点「参考同行排版」整理。'};
+    if (!ref.trim() && existing) return {text:mine, hint:'没有读到参考文案，已保留你的原文。'};
+    const arranged = root.FishLayout.format(ref, copy);
+    if (arranged.text.length > 6122) return {text:copy, hint:'排版后文案过长，已保留原文。'};
+    return {
+      text:arranged.text,
+      hint:existing ? '已保留你的文案。' + arranged.summary :
+        '根据商品类别和同行排版生成了本地示例，请核对商品信息和实际可提供的内容。'
+    };
+  }
+  root.FishDraft = Object.freeze({make});
+})(window);
+
+;
 // The private link fragment is removed before calling this function.
 // Only the content address goes to Pages. Keys are never sent to the server.
 window.readFishPacket=async function readFishPacket(fragment) {
@@ -1566,7 +1665,9 @@ window.readFishPacket=async function readFishPacket(fragment) {
 'use strict';
 const $ = id=>document.getElementById(id), popup=$('modal');
 const desktop=!(navigator.maxTouchPoints && /Mobile|iPad|iPhone|Android|Macintosh/.test(navigator.userAgent)) && innerWidth>720;
-const home='https://lzh11dm-lang.github.io/xhs-board/xianyu.html?v=3', MB=1024*1024;
+const home='https://lzh11dm-lang.github.io/xhs-board/xianyu.html?v=4', MB=1024*1024;
+const readerBase='http://127.0.0.1:17641';
+const phoneBrowser=navigator.maxTouchPoints>0 && /Mobile|iPad|iPhone|Android|Macintosh/.test(navigator.userAgent);
 const icons={link:'M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-3 3 M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l3-3',prev:'m15 5-7 7 7 7',next:'m9 5 7 7-7 7',send:'m21 3-7 18-4-8-8-4 19-6-11 10',out:'M6 18 18 6m-10 0h10v10',plus:'M12 4v16M4 12h16',crop:'M6 2v16h16M2 6h16v16',in:'M12 2v13m-5-5 5 5 5-5M4 14v6h16v-6',down:'M12 3v13m-5-5 5 5 5-5M4 20h16',screen:'M3 4h18v13H3zM8 21h8M12 17v4',copy:'M9 9h12v12H9zM15 5V3H3v12h2',trash:'M3 6h18M9 3h6M6 6l1 15h10l1-15M10 10v7m4-7v7',align:'M4 5h16M4 10h10M4 15h16M4 20h11',x:'M6 6l12 12M18 6 6 18'};
 document.querySelectorAll('i[data-icon]').forEach(i=>{
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
@@ -1580,7 +1681,8 @@ $('close').onclick=close;
 let timer;
 function say(t){clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,3600)}
 function shareURL(input){
- const match=String(input||'').match(/https:\/\/[a-z0-9.\-]+\/[^\s"'<>【】「」，。！；]+/i);
+ if((String(input||'').match(/https?:\/\//ig)||[]).length!==1)return '';
+ const match=String(input||'').match(/https:\/\/[a-z0-9.\-]+\/[^\s"'<>【】「」，。！；）]+/i);
  if(!match)return '';
  try{
   const u=new URL(match[0]);
@@ -1649,7 +1751,7 @@ function library(){
  $('mark').disabled=!draft.done&&!draft.body.trim()&&!draft.count;
  $('copy').disabled=$('app').disabled=!draft.body.trim();
  $('copyPrice').hidden=!draft.price.trim();$('length').textContent=Array.from(draft.body).length+' 字';
- $('referenceTitle').hidden=!draft.refName;
+ $('referenceTitle').hidden=!draft.refName||!!draft.readInfo||$('source').value!==draft.source;
  $('referenceTitle').textContent=draft.refName?'参考商品 · '+draft.refName:'';
 }
 function drawPics(){
@@ -1670,7 +1772,9 @@ function drawPics(){
  $('left').disabled=$('cover').disabled=!pos;$('right').disabled=pos===photos.length-1;
 }
 function redraw(){
- $('helper').textContent=draft.packet?'商品页截图裁剪，仅作参考。请核实图片使用权限和自己的服务信息。':'打开商品后，截取可使用的图片区域。仅保留裁剪结果，不读取原图地址。';
+ cancelRead();pastedName='';
+ readStatus(draft.readInfo||'',draft.readWarning?'warn':'');
+ $('helper').textContent=draft.packet||draft.readInfo?'商品页截图仅供参考。请核对图片使用权限和自己的商品信息。':'可用上方链接读取商品图，也可以手动添加截图。仅保留裁剪结果。';
  $('guide').textContent=draft.packet?'示例文案，请核实服务和价格。在闲鱼确认存稿后再标记。':desktop?'草稿保存在当前浏览器。到闲鱼确认存入草稿箱后，再回来标记。':'可先分享至「存储图像」。在闲鱼选图、粘贴文案后手动存草稿。';
  for(const k of dataKeys)$(k).value=draft[k];
  $('body').scrollTop=0;
@@ -1744,15 +1848,108 @@ function recycleBin(){
  },'danger'));
 }
 $('archive').onclick=recycleBin;
-const titleHint=el('span');titleHint.id='referenceTitle';$('source').parentElement.append(titleHint);
+const titleHint=el('span');titleHint.id='referenceTitle';$('source').closest('section').append(titleHint);
+let task=null, pastedName='';
+const hasMaterial=n=>!!(n.body||n.count||n.price||n.done||n.packet||n.reference||n.readInfo);
+function readStatus(text,cls=''){
+ const bar=$('readStatus');bar.hidden=!text;bar.className=cls;bar.textContent=text;
+ return bar;
+}
+function cancelRead(){
+ if(task)task.abort();
+ task=null;
+ $('read').disabled=false;$('read').textContent=phoneBrowser?'电脑读取':'一键读取图文';
+}
+function resumeLocal(url){
+ const bar=readStatus('电脑读取器未连接。双击项目里的「闲鱼工作台.cmd」后再试。若浏览器不允许访问本机，可直接用电脑入口。','warn');
+ const a=el('a','用电脑入口打开');a.href=readerBase+'/#ref='+encodeURIComponent(url);a.target='_blank';a.rel='noopener noreferrer';bar.append(a);
+}
+function rememberSource(){
+ // The input also serves as a staging area for the NEXT listing. Never
+ // attach a new source to an existing item just because a link was pasted.
+ if(hasMaterial(draft))return;
+ draft.source=$('source').value;draft.refName=pastedName;
+ commit(draft);
+}
 for(const k of dataKeys)$(k).oninput=()=>{
+ if(task){cancelRead();readStatus('已保留你的修改。需要读取时请再点一次。')}
+ if(k==='source'){
+  pastedName=subject($('source').value);readStatus('');rememberSource();library();return;
+ }
  draft[k]=$(k).value;
- if(k==='source')draft.refName=subject(draft.source);
  commit(draft);library();
 };
 $('source').onchange=()=>{
- const url=shareURL(draft.source);
- if(url){$('source').value=draft.source=url;commit(draft);library()}
+ const url=shareURL($('source').value);
+ if(url){$('source').value=url;rememberSource();library()}
+};
+$('source').onkeydown=e=>{
+ if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('read').click()}
+};
+$('read').onclick=async()=>{
+ if(task||locked||!draft)return;
+ if(persistError)return say('请先导出当前草稿。');
+ const url=shareURL($('source').value);
+ if(!url){$('source').focus();return readStatus('请粘贴一条闲鱼商品短链，也可以粘贴整段分享文字。','warn')}
+ if(phoneBrowser)return readStatus('请在装有读取器的电脑上粘贴链接，点「一键读取图文」。生成手机码后用手机相机扫码取稿。','warn');
+ const prev=draft,rev=prev.revision,seq=sequence,request=new AbortController();
+ const refName=pastedName||(url===shareURL(prev.source)?prev.refName:'');
+ const existing=active().findLast(n=>n.readInfo&&shareURL(n.source)===url);
+ if(existing&&$('read').dataset.retry!==url){
+  const c=dialog('这条链接已读过');
+  c.append(el('p','上次读取的图文保存在本机，重新读取会另建草稿。'),
+   button('打开上次的图文',()=>{close();select(existing)},'primary'),
+   button('重新读取',()=>{close();$('read').dataset.retry=url;$('read').click()}));
+  return;
+ }
+ delete $('read').dataset.retry;
+ task=request;
+ const stillHere=()=>task===request && prev===draft && rev===prev.revision && seq===sequence && !locked && !popup.open;
+ $('read').disabled=true;$('read').textContent='读取中…';
+ const bar=readStatus('正在展开商品说明、截取商品图…','busy');
+ bar.append(button('取消',()=>{cancelRead();readStatus('已取消导入，原稿未变。')},'plain'));
+ let expired=false;
+ const timer=setTimeout(()=>{expired=true;request.abort()},90000);
+ try{
+  let res;
+  try{
+   res=await fetch(readerBase+'/read',{method:'POST',headers:{'Content-Type':'application/json','X-Fish':'1'},
+    credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:request.signal,body:JSON.stringify({url})});
+  }catch{
+   if(task!==request)return;
+   if(expired)return readStatus('本次读取超时，旧稿已保留。可稍后重试。','warn');
+   return resumeLocal(url);
+  }
+  const data=await res.json();
+  if(task!==request)return;
+  if(!res.ok||data.error){
+   const failure=readStatus(String(data.error||'商品暂时无法读取。').slice(0,240),'warn');
+   if(existing)failure.append(button('打开上次的图文',()=>select(existing),'plain'));
+   return;
+  }
+  const ref=data.reference;
+  if(typeof ref!=='string'||ref.length>20000||!Array.isArray(data.images)||(!ref.trim()&&!data.images.length))throw Error();
+  const result=FishDraft.make({reference:ref,subject:refName||ref.trim().split('\n',1)[0]});
+  const [[incoming,pics]]=await validated({format:'yingdong-fish-1',items:[{title:'',body:result.text,price:'',images:data.images}]});
+  if(task!==request)return;
+  if(!stillHere()||persistError)return readStatus('当前稿件已变化，未覆盖。请重新读取。','warn');
+  const note=hasMaterial(prev)?fresh():prev;
+  const price=/^\d{1,8}(\.\d{1,2})?$/.test(data.price)?' · 参考价 ¥'+data.price:'';
+  const count='原文 '+Array.from(ref).length+' 字 · 截图 '+pics.length+' 张'+price;
+  const info=[count,result.hint,data.warning].filter(Boolean).join('　');
+  Object.assign(note,{body:incoming.body,source:url,reference:ref,refName:refName||'',thumb:incoming.thumb,count:incoming.count,
+   readInfo:info,readWarning:!!data.warning||!incoming.body||!pics.length});
+  if(note!==prev)rows.push(note);
+  if(!db)note.temp=pics;
+  ++sequence;draft=note;photos=pics;pos=0;view=false;pastedName='';
+  try{localStorage.setItem('yingdong.fish.last',note.id)}catch{}
+  commit(note,pics);redraw();
+  if(!db||persistError)say('当前浏览器只能临时使用，请导出图文包。');
+ }catch{
+  if(task===request)readStatus('图文未能完整读入。请重试或打开原商品核对。','warn');
+ }finally{
+  clearTimeout(timer);if(task===request)cancelRead();
+ }
 };
 $('open').onclick=()=>{
  const url=shareURL($('source').value);
@@ -1930,10 +2127,26 @@ function shortDecode(raw){
  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')),s=>s.charCodeAt(0))));
 }
 function shortEncode(obj){return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(obj)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function phonePreview(){
+ const nonce=crypto.randomUUID().replace(/-/g,'');
+ const data={kind:'fish-draft',nonce,body:draft.body,price:draft.price,images:photos.slice()};
+ const win=window.open(readerBase+'/phone#'+nonce,'_blank','popup,width=700,height=820');
+ if(!win)return say('请允许本页打开核对窗口，或选择导出图文包。');
+ const stop=()=>{window.removeEventListener('message',ready);clearTimeout(timeout)};
+ const timeout=setTimeout(()=>{stop();say('未连接电脑读取器，请双击「闲鱼工作台.cmd」后重试。')},13000);
+ function ready(e){
+  if(e.source!==win||e.origin!==readerBase||e.data?.kind!=='fish-ready'||e.data?.nonce!==nonce)return;
+  stop();win.postMessage(data,readerBase);close();
+ }
+ window.addEventListener('message',ready);
+}
 function drawTransfer(){
  const c=dialog('传到手机'),q=el('canvas'),url=home+'#text='+shortEncode({title:draft.title,body:draft.body,price:draft.price});
- const help=el('p','把图文包传到自己的手机，在手机打开本工作台，点「导入」选取文件。仅打开链接不会同步图片。');
- c.append(button('导出本篇图文包',()=>{close();exportPack([draft])},'primary'),help);
+ if(photos.length||draft.body.trim()){
+  const send=button('生成加密图文码',phonePreview,'primary');send.id='makePhone';
+  c.append(send,el('p','在电脑弹窗核对这篇图文，确认后上传密文。用手机相机扫码即可打开。'));
+ }
+ c.append(button('导出本篇图文包',()=>{close();exportPack([draft])}),el('p','也可以自行把文件传到手机，在工作台点「导入」。'));
  const hasText=draft.body.trim()&&url.length<=1400;
  drawQRCode(q,hasText?url:home);
  q.setAttribute('aria-label','手机扫码打开工作台');
