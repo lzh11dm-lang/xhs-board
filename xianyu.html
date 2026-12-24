@@ -40,9 +40,11 @@ main{min-width:0}.hero{margin-bottom:14px}.paging{gap:4px}.paging button{font-va
 .empty span{color:var(--muted);font-size:13px;font-weight:400}.bubble{position:absolute;bottom:10px;right:10px;background:#27254bcf;color:white;border:none;font-size:13px;min-height:35px}
 #mainPic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .strip{display:flex;gap:7px;overflow-x:auto;padding:2px}.strip button{flex:none;width:54px;height:56px;min-height:0;padding:2px}.strip .chosen{border:2px solid var(--purple)}.strip img{height:100%;width:100%;object-fit:cover;border-radius:7px}.imageTools{flex-wrap:wrap;gap:2px}.imageTools button{font-size:13px;padding:3px;min-height:30px}.imageTools #delPic{color:#ae3652}
-.fields{display:grid;grid-template-columns:minmax(0,1fr) 98px;gap:12px;margin-bottom:4px}
+.text h2 label{display:inline;font:inherit}.text h2 small{margin-left:4px;letter-spacing:0}
+.price{min-width:0;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}.price label{white-space:nowrap;color:var(--ink)}
+.price input{width:98px;padding:8px 9px}.price button{padding:4px;min-height:32px}.copy{gap:8px}.copy #copy{flex:none;min-height:42px}
 label{display:block;font-weight:550;font-size:14px}input,textarea{outline:none;display:block;width:100%;border:1px solid var(--border);border-radius:10px;background:#fcfcfe;padding:11px 12px;font-weight:400;font-size:15px}
-label input{margin-top:7px}.text textarea{flex:1;min-height:187px}textarea{resize:vertical;line-height:1.8;min-height:126px}
+.text textarea{flex:1;min-height:320px}textarea{resize:vertical;line-height:1.8;min-height:126px}
 input:focus,textarea:focus{background:white;border-color:#948bf2;box-shadow:0 0 0 3px #eeedff}
 ::placeholder{color:#9091a7;opacity:1}
 .dock{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-direction:row-reverse;padding:15px 20px}.buttons{gap:9px;flex-shrink:0}
@@ -57,10 +59,10 @@ dialog{border:0;border-radius:20px;padding:22px;color:inherit;max-width:min(94vw
   .columns{display:flex;flex-direction:column;gap:12px;margin:12px 0}.columns .panel{padding:11px 14px 14px}.hero{margin-bottom:9px}h1{font-size:18px}h2{font-size:16px}.hero,.hero .inline{gap:3px}.paging #remove{padding-left:6px;margin-left:0}.paging button{padding:4px;min-width:30px}
   .source{padding:8px;gap:6px}.source>i{display:none}.source input{padding-left:4px;font-size:16px}.source button{font-size:13px;padding:7px}.source input::placeholder{font-size:13px}
   #referenceTitle{padding-left:5px}.panel{border-radius:15px}#drop{min-height:220px}#drop.filled{min-height:322px}
-  input,textarea{font-size:16px}.text textarea{min-height:175px}.dock{position:sticky;bottom:0;z-index:2;margin:0 -13px;border-radius:16px 16px 0 0;box-shadow:0 -4px 14px #17104d08;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  input,textarea{font-size:16px}.text textarea{min-height:260px}.copy #copy{padding:8px 10px}.price input{width:80px}.dock{position:sticky;bottom:0;z-index:2;margin:0 -13px;border-radius:16px 16px 0 0;box-shadow:0 -4px 14px #17104d08;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
   .buttons{display:grid;grid-template-columns:1fr 1.75fr;gap:8px}.buttons button{min-height:44px;padding:8px 5px;font-size:14px}.buttons #mark,.buttons #pack{grid-column:1/-1}.dock p{font-size:12px}.layout{padding-bottom:0}#toast{bottom:180px;font-size:14px}dialog{padding:16px}.plain{padding:4px}
 }
-@media(max-width:370px){.brand{font-size:0;gap:0}.brand span{border:none;font-size:14px}.buttons button{font-size:13px}#doneTag{display:none}#app i{display:none}}
+@media(max-width:370px){.brand{font-size:0;gap:0}.brand span{border:none;font-size:14px}.buttons button{font-size:13px}#doneTag{display:none}#app i,#copy i,#referenceOpen i{display:none}.price{gap:3px}.price input{width:65px}.text>.line{gap:4px}}
 </style>
 </head>
 <body>
@@ -113,14 +115,12 @@ dialog{border:0;border-radius:20px;padding:22px;color:inherit;max-width:min(94vw
       <p id="helper">打开商品后，截取可使用的图片区域。仅保留裁剪结果，不读取原图地址。</p>
     </section>
     <section class="panel text">
-      <div class="line"><h2>商品文案</h2><button class="plain" id="referenceOpen"><i data-icon="align"></i>参考同行排版</button></div>
-      <div class="fields">
-        <label>商品名<input id="title" maxlength="120" placeholder="填写自己的商品名"></label>
-        <label>售价（元）<input id="price" inputmode="decimal" maxlength="12" placeholder="选填"></label>
+      <div class="line"><h2><label for="body">商品文案</label> <small id="length">0 字</small></h2><button class="plain" id="referenceOpen"><i data-icon="align"></i>参考同行排版</button></div>
+      <textarea id="body" maxlength="6122" placeholder="在这里写整篇闲鱼文案，第一行也写在这里。&#10;&#10;复制时会保留换行和空行。"></textarea>
+      <div class="line copy">
+        <div class="price"><label for="price">售价</label><span>¥</span><input id="price" inputmode="decimal" maxlength="12" placeholder="选填" aria-label="售价（元）"><button id="copyPrice" class="plain" title="复制价格" aria-label="复制价格" hidden><i data-icon="copy"></i></button></div>
+        <button id="copy" class="primary"><i data-icon="copy"></i>复制整篇文案</button>
       </div>
-      <div class="line"><label for="body">商品描述</label><small id="length">0 字</small></div>
-      <textarea id="body" maxlength="6000" placeholder="写下你的商品信息，每个卖点单独一行。&#10;&#10;点右上角「参考同行排版」，可以沿用对方的分段、空行和列表样式。"></textarea>
-      <div class="line copy"><button id="copyPrice" class="plain">复制价格</button><button id="copy" class="soft"><i data-icon="copy"></i>复制完整文案</button></div>
     </section>
   </div>
   <div class="panel dock">
@@ -1483,8 +1483,8 @@ window.drawQRCode = function drawQRCode(canvas, absoluteUrl) {
     const original = String(body ?? '').replace(/\r\n?/g, '\n');
     const mine = lines(original);
     const sample = lines(String(reference ?? '').replace(/\r\n?/g, '\n'));
-    if (!mine.length) return { text: original, summary: '先填写自己的商品描述，建议每个要点写一行。' };
-    if (!sample.length) return { text: original, summary: '请粘贴参考描述，原文已保留。' };
+    if (!mine.length) return { text: original, summary: '先填写自己的文案，建议每个要点写一行。' };
+    if (!sample.length) return { text: original, summary: '请粘贴参考文案，原文已保留。' };
 
     let sequence = 0;
     const output = mine.map(({value, gap}, i) => {
@@ -1566,7 +1566,7 @@ window.readFishPacket=async function readFishPacket(fragment) {
 'use strict';
 const $ = id=>document.getElementById(id), popup=$('modal');
 const desktop=!(navigator.maxTouchPoints && /Mobile|iPad|iPhone|Android|Macintosh/.test(navigator.userAgent)) && innerWidth>720;
-const home='https://lzh11dm-lang.github.io/xhs-board/xianyu.html', MB=1024*1024;
+const home='https://lzh11dm-lang.github.io/xhs-board/xianyu.html?v=3', MB=1024*1024;
 const icons={link:'M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-3 3 M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l3-3',prev:'m15 5-7 7 7 7',next:'m9 5 7 7-7 7',send:'m21 3-7 18-4-8-8-4 19-6-11 10',out:'M6 18 18 6m-10 0h10v10',plus:'M12 4v16M4 12h16',crop:'M6 2v16h16M2 6h16v16',in:'M12 2v13m-5-5 5 5 5-5M4 14v6h16v-6',down:'M12 3v13m-5-5 5 5 5-5M4 20h16',screen:'M3 4h18v13H3zM8 21h8M12 17v4',copy:'M9 9h12v12H9zM15 5V3H3v12h2',trash:'M3 6h18M9 3h6M6 6l1 15h10l1-15M10 10v7m4-7v7',align:'M4 5h16M4 10h10M4 15h16M4 20h11',x:'M6 6l12 12M18 6 6 18'};
 document.querySelectorAll('i[data-icon]').forEach(i=>{
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
@@ -1592,10 +1592,19 @@ function shareURL(input){
 }
 function subject(s){return String(s).match(/(?:快来捡漏|我在闲鱼[^【]{0,10})【([^】]{1,100})】/)?.[1]?.trim()||''}
 let db=null,rows=[],draft,photos=[],pos=0,view=false,sequence=0,writing=Promise.resolve(),persistError=false,locked=false;
-const dataKeys=['title','price','body','source'];
+const dataKeys=['price','body','source'], maxCopy=$('body').maxLength;
+// Fold legacy drafts, QR text and encrypted packets on read, before editing.
+// Keep the empty title field so old readers can still import new drafts.
+function unifyCopy(n){
+ const title=(n.title||'').trim(),body=n.body.replace(/\r\n?/g,'\n');
+ const first=body.trimStart().split('\n',1)[0].trim();
+ n.body=title&&title!==first ? (body.trim()?title+'\n\n'+body:title) : body;
+ n.title='';
+ return n;
+}
 const fresh=()=>({id:crypto.randomUUID(),created:Date.now(),source:'',title:'',price:'',body:'',refName:'',reference:'',done:false,trash:false,count:0,thumb:'',revision:0});
 const blank=n=>!n.title&&!n.body&&!n.price&&!n.source&&!n.reference&&!n.count;
-const name=n=>n.title.trim()||(n.refName?'参考 · '+n.refName:n.body.trim().split('\n')[0].slice(0,26))||'未命名商品';
+const name=n=>n.body.trim().split('\n',1)[0]||(n.refName?'参考 · '+n.refName:'未命名商品');
 const active=()=>rows.filter(n=>!n.trash);
 const scope=()=>active().filter(n=>n.done===view);
 const status=(s,bad=false)=>{$('saveState').textContent=s;$('saveState').classList.toggle('fail',bad)};
@@ -1637,8 +1646,9 @@ function library(){
  $('jump').textContent=(i+1)+' / '+set.length+' ⌄';$('prev').disabled=i<=0;$('next').disabled=i===set.length-1;
  $('doneTag').hidden=!draft.done;
  $('mark').textContent=draft.done?'撤回已存标记':set.length===1?'标记已存到闲鱼':'标记已存并下一篇';
- $('mark').disabled=!draft.done&&!description(draft)&&!draft.count;
- $('copyPrice').disabled=!draft.price;$('length').textContent=draft.body.length+' 字';
+ $('mark').disabled=!draft.done&&!draft.body.trim()&&!draft.count;
+ $('copy').disabled=$('app').disabled=!draft.body.trim();
+ $('copyPrice').hidden=!draft.price.trim();$('length').textContent=Array.from(draft.body).length+' 字';
  $('referenceTitle').hidden=!draft.refName;
  $('referenceTitle').textContent=draft.refName?'参考商品 · '+draft.refName:'';
 }
@@ -1663,6 +1673,7 @@ function redraw(){
  $('helper').textContent=draft.packet?'商品页截图裁剪，仅作参考。请核实图片使用权限和自己的服务信息。':'打开商品后，截取可使用的图片区域。仅保留裁剪结果，不读取原图地址。';
  $('guide').textContent=draft.packet?'示例文案，请核实服务和价格。在闲鱼确认存稿后再标记。':desktop?'草稿保存在当前浏览器。到闲鱼确认存入草稿箱后，再回来标记。':'可先分享至「存储图像」。在闲鱼选图、粘贴文案后手动存草稿。';
  for(const k of dataKeys)$(k).value=draft[k];
+ $('body').scrollTop=0;
  library();drawPics();
 }
 async function getPhotos(n){return n===draft?photos.slice():db?(await read('photos',n.id)||[]):n.temp||[]}
@@ -1701,7 +1712,7 @@ $('jump').onclick=()=>{
 };
 $('mark').onclick=()=>{
  if(locked||persistError)return;
- if(!draft.done&&!description(draft)&&!draft.count)return say('先添加商品内容。');
+ if(!draft.done&&!draft.body.trim()&&!draft.count)return say('先添加商品内容。');
  const n=draft,all=active(),i=all.indexOf(n);
  const next=all.slice(i+1).concat(all.slice(0,i)).find(x=>!x.done);
  n.done=!n.done;commit(n);
@@ -1749,20 +1760,20 @@ $('open').onclick=()=>{
  window.open(url,'_blank','noopener,noreferrer');
 };
 $('referenceOpen').onclick=()=>{
- const c=dialog('参考同行排版'),ref=el('textarea'),out=el('pre'),hint=el('p'),apply=button('应用到我的描述',()=>{
+ const c=dialog('参考同行排版'),ref=el('textarea'),out=el('pre'),hint=el('p'),apply=button('应用到整篇文案',()=>{
   draft.body=$('body').value=result.text;commit(draft);library();close();
  },'primary');
  let result;
- ref.value=draft.reference;ref.placeholder='在这里粘贴同行的商品描述，保留原换行';ref.maxLength=6000;
- ref.setAttribute('aria-label','参考描述');
+ ref.value=draft.reference;ref.placeholder='粘贴同行的整篇文案，保留原换行';ref.maxLength=maxCopy;
+ ref.setAttribute('aria-label','参考文案');
  function preview(){
   result=FishLayout.format(ref.value,draft.body);
-  out.textContent=result.text||'填写自己的商品描述后，这里将显示排版效果。';
-  hint.textContent=result.summary;apply.disabled=!ref.value.trim()||!draft.body.trim()||result.text.length>6000;
-  if(result.text.length>6000)hint.textContent='排版后超过 6000 字，请先精简描述。';
+  out.textContent=result.text||'填写自己的文案后，这里将显示排版效果。';
+  hint.textContent=result.summary;apply.disabled=!ref.value.trim()||!draft.body.trim()||result.text.length>maxCopy;
+  if(result.text.length>maxCopy)hint.textContent='排版后的文案过长，请先精简。';
  }
  ref.oninput=()=>{draft.reference=ref.value;commit(draft);preview()};
- c.append(el('p','参考文案留在本机。应用时仅调整你的文字排版，不复制对方的售价、身份或承诺。'),ref,el('b','我的描述预览'),out,hint,apply);
+ c.append(el('p','参考文案留在本机。应用时仅调整你的文字排版，不复制对方的售价、身份或承诺。'),ref,el('b','整篇文案预览'),out,hint,apply);
  preview();
 };
 function toFile(data,i=0){
@@ -1848,16 +1859,15 @@ if(desktop){
   if(blob)crop([blob]);
  };
 }
-const description=n=>[n.title.trim(),n.body.trim()].filter(Boolean).join('\n\n');
 async function copy(t){
- if(!t){say('先填写自己的文案。');return false}
+ if(!t.trim()){say('先填写自己的文案。');return false}
  try{await navigator.clipboard.writeText(t);return true}catch{
   const area=el('textarea');area.value=t;area.style.position='fixed';area.style.top='0';document.body.append(area);area.select();let ok=false;
   try{ok=document.execCommand('copy')}catch{}area.remove();if(ok)return true;
   const c=dialog('请长按复制');c.append(area);area.removeAttribute('style');area.select();return false;
  }
 }
-$('copy').onclick=async()=>{if(await copy(description(draft)))say('已复制商品名和描述，价格请单独填写。')};
+$('copy').onclick=async()=>{if(await copy(draft.body))say('已复制整篇文案，可直接粘贴到闲鱼。')};
 $('copyPrice').onclick=async()=>{if(await copy(draft.price))say('已复制价格')};
 function launchHelp(){
  const c=dialog('在闲鱼里存草稿');
@@ -1866,7 +1876,7 @@ function launchHelp(){
  c.append(a,el('p','如果没有跳转，请从手机桌面打开闲鱼。本页无法读取或确认闲鱼草稿箱状态。'));
 }
 $('app').onclick=async()=>{
- if(await copy(description(draft))){
+ if(await copy(draft.body)){
   let timer=setTimeout(()=>{if(!document.hidden)launchHelp()},2300);
   document.addEventListener('visibilitychange',()=>clearTimeout(timer),{once:true});
   say('已复制文案，请在闲鱼选择裁剪图并存稿。');
@@ -1879,7 +1889,7 @@ function shareFallback(){
  for(const src of photos){const img=el('img');img.src=src;img.alt='长按保存裁剪图';img.style.width='100%';img.style.borderRadius='9px';c.append(img)}
 }
 $('share').onclick=async()=>{
- const text=description(draft);
+ const text=draft.body;
  if(!photos.length)return say('请先添加商品截图。');
  if(!navigator.share)return shareFallback();
  try{
@@ -1924,7 +1934,7 @@ function drawTransfer(){
  const c=dialog('传到手机'),q=el('canvas'),url=home+'#text='+shortEncode({title:draft.title,body:draft.body,price:draft.price});
  const help=el('p','把图文包传到自己的手机，在手机打开本工作台，点「导入」选取文件。仅打开链接不会同步图片。');
  c.append(button('导出本篇图文包',()=>{close();exportPack([draft])},'primary'),help);
- const hasText=description(draft)&&url.length<=1400;
+ const hasText=draft.body.trim()&&url.length<=1400;
  drawQRCode(q,hasText?url:home);
  q.setAttribute('aria-label','手机扫码打开工作台');
  c.append(el('b',hasText?'只传文案和价格':'手机工作台入口'),q,el('p',hasText?'扫码可在手机预览并导入文字，不含图片。二维码包含你的文案，请勿公开分享。':'用手机相机扫码打开，再导入图文包。'));
@@ -1935,9 +1945,11 @@ async function validated(data){
  const set=[];
  for(const raw of data.items){
   const n=fresh();
-  for(const [k,limit] of [['price',12],['title',120],['body',6000]]){
-   if(typeof raw[k]!=='string'||raw[k].length>limit)throw Error('文字格式或长度异常。');n[k]=raw[k];
+  for(const [k,limit] of [['price',12],['title',120],['body',maxCopy]]){
+   const v=k==='title'&&raw[k]===undefined?'':raw[k];
+   if(typeof v!=='string'||v.length>limit)throw Error('文字格式或长度异常。');n[k]=v;
   }
+  if(unifyCopy(n).body.length>maxCopy)throw Error('文案超过长度上限，请先精简。');
   const pics=raw.images;
   if(!Array.isArray(pics)||pics.length>9||pics.reduce((a,b)=>a+b.length,0)>32*MB*4/3)throw Error('截图数量或大小超出限制。');
   for(const pic of pics){
@@ -2006,7 +2018,7 @@ async function run(){
    r.onupgradeneeded=()=>{r.result.createObjectStore('notes',{keyPath:'id'});r.result.createObjectStore('photos')};
    r.onsuccess=()=>ok(r.result);r.onerror=r.onblocked=()=>no(r.error);
   });
-  rows=(await read('notes')).sort((a,b)=>a.created-b.created);status('已存本机');
+  rows=(await read('notes')).map(unifyCopy).sort((a,b)=>a.created-b.created);status('已存本机');
  }catch{db=null;status('仅临时保存',true);say('无法写入本机，请离开前导出图文包。')}
  let last;try{last=localStorage.getItem('yingdong.fish.last')}catch{}
  let start=active().find(n=>n.id===last)||active()[0];
