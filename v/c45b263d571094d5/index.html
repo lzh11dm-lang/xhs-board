@@ -135,7 +135,7 @@ article{padding:13px;scroll-margin-top:65px}
 #checkAccount b{color:#4e3abe}
 #launchInfo{color:#754816;background:#fff6e9;border-radius:10px;padding:9px 11px}
 #actions #mark{flex:2;font-size:14px;white-space:nowrap}
-#fallback{color:#5741bd;white-space:nowrap}
+#fallback{color:#5741bd;white-space:nowrap;justify-self:center;font-size:13px;padding-block:4px}
 #openEditor{min-height:49px}
 dialog{color:inherit;padding:19px;max-height:86vh;max-height:86dvh;width:min(426px,93vw)}
 dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
@@ -160,7 +160,8 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
   #photos{height:clamp(206px,34vh,370px);height:clamp(206px,34svh,370px)}
   #reader{padding-bottom:var(--footer-space,calc(200px + var(--safe)))}
   #actions{position:fixed;bottom:0;left:0;right:0;z-index:3;background:white;box-shadow:0 -6px 20px #25165508;margin:0;padding:9px var(--pad) calc(8px + var(--safe));gap:6px}
-  #actions #mark,#actions #fallback{min-height:40px}
+  #actions #mark{min-height:40px}
+  #actions #fallback{min-height:30px}
   #checkAccount{max-height:62px;overflow:auto}
   #launchInfo{max-height:64px;overflow:auto}
   #toast{top:15px;bottom:auto}
@@ -360,8 +361,8 @@ dialog::backdrop{background:#15102888;backdrop-filter:blur(3px)}
               </div>
               <div class="row">
                 <button id="mark" class="soft">标记已发并下一篇</button>
-                <button id="fallback" class="plain">备用打开</button>
               </div>
+              <button id="fallback" class="plain" hidden>没跳转？换个方式打开</button>
             </div>
           </section>
         </article>
@@ -1495,6 +1496,48 @@ window.VirtualBridge.installCache = options => {
     stop
   };
 })();
+// The fixed virtual export keeps its original image paths and note IDs.
+(() => {
+  const bridge = window.VirtualBridge;
+  const load = bridge.load;
+  const prefix = 'yd.desk.1.virtual.';
+  function read(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(prefix + key)) || fallback; }
+    catch { return fallback; }
+  }
+  async function archive() {
+    const previous = read('lastPurged', []);
+    const removed = new Set(Array.isArray(previous) ? previous : []);
+    let cached = read('lastArchive', []);
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 2000);
+    try {
+      const response = await fetch('../../desk-recycle.json?r=' + Math.floor(Date.now()/30000), {
+        signal:abort.signal, cache:'no-store', credentials:'omit', mode:'same-origin', redirect:'error'
+      });
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      const purged = data.purged?.virtual ?? [];
+      if (data.version !== 1 || !Array.isArray(data.virtual) || !Array.isArray(purged) ||
+          !purged.every(k => data.virtual.includes(k))) throw Error();
+      cached = data.virtual;
+      purged.forEach(k => removed.add(k));
+      if (removed.size) localStorage.setItem(prefix+'lastPurged',JSON.stringify([...removed].sort()));
+      localStorage.setItem(prefix+'lastArchive',JSON.stringify(cached));
+    } catch {} finally { clearTimeout(timer); }
+    const hidden = new Set(Array.isArray(cached) ? cached : []);
+    for (const [id,value] of Object.entries(read('recycle', {}))) {
+      if (value===true) hidden.add(id);
+      if (value===false) hidden.delete(id);
+    }
+    removed.forEach(k => hidden.add(k));
+    return hidden;
+  }
+  bridge.load = async () => {
+    const [data, hidden] = await Promise.all([load(),archive()]);
+    return {...data, notes:data.notes.filter(n => !hidden.has(n.id))};
+  };
+})();
 
 (() => {
   'use strict';
@@ -1532,6 +1575,7 @@ window.VirtualBridge.installCache = options => {
     hide('toast', true);
   }
   function clear() {
+    resetFallback();
     api.delivery?.stop?.();
     account = note = null;
     notes = rows = accounts = [];
@@ -1681,6 +1725,7 @@ window.VirtualBridge.installCache = options => {
   }
   function openAt(i) {
     if (saving || !rows[i]) return;
+    resetFallback();
     note = rows[i];
     storage.put(positionKey(),note.id);
     $('jump').selectedIndex = i;
@@ -1693,7 +1738,7 @@ window.VirtualBridge.installCache = options => {
     set('schedule',note.schedule ? '计划 ' + note.schedule.replace('T',' ') : '');
     set('status', note.done ? '已发布' : '待发布');
     $('status').classList.toggle('done',!!note.done);
-    set('mark',note.done ? '撤回已发标记' : rows.length === 1 ? '我已发布，标记已发' : '标记已发并下一篇');
+    set('mark',note.done ? '撤回已发标记' : nextPending(note) ? '标记已发并下一篇' : '标记已发');
     $('mark').disabled = readOnly;
     hide('launchInfo',true);
     $('checkAccount').replaceChildren('请在小红书核对「',el('b',account.name),'」并确认发布');
@@ -1892,25 +1937,44 @@ window.VirtualBridge.installCache = options => {
   $('zoomDialog').onclose = () => {
     $('fullImage').removeAttribute('src');
   };
+  let fallbackTimer;
+  function resetFallback() {
+    clearTimeout(fallbackTimer);
+    hide('fallback',true);
+  }
+  // A jump to the app normally hides Safari. Offer the other route only
+  // when the original page stays visible on the same note.
+  window.addEventListener('pagehide',resetFallback);
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden) resetFallback(); });
   function launch(alternate) {
     if (!canLaunch()) return;
+    resetFallback();
     const device = editor.platform(navigator);
     hide('launchInfo',false);
     if (device === 'embedded') return set('launchInfo','请在手机自带浏览器中打开私密链接后重试。');
     if (device === 'desktop') return set('launchInfo','请在手机上打开链接，才能跳转至小红书。');
     try {
-      // Never wait in this click handler. The alternate protocol always uses Pages.
+      // Keep the normal editor handoff synchronous. Share SDK uses the original note URLs.
       const images = !alternate && fast && api.delivery ? api.delivery.urlsFor(note) : note.images;
       const draft = {title:note.title,text:textOf(note),images,stills:images,pairs:[]};
       const a = document.createElement('a');
       a.href = alternate ? editor.shareLink(draft,device) : editor.composeLink(draft,'still');
       a.rel = 'noreferrer';
       set('launchInfo',alternate ? '请核对图序和话题，如话题未变蓝请在小红书中重新选择。' :
-        '请核对 ' + draft.images.length + ' 张图和话题。发布后回来标记，未跳转可用「备用打开」。');
+        '请核对 ' + draft.images.length + ' 张图和话题，发布后回来标记。');
+      if (!alternate) {
+        const target=note;
+        fallbackTimer=setTimeout(()=>{
+          if (!document.hidden && target===note && canLaunch()) hide('fallback',false);
+        },2300);
+      }
       document.body.append(a);
       a.click();
       a.remove();
-    } catch { set('launchInfo','请使用手机自带浏览器重试，或复制文案、长按保存图片。'); }
+    } catch {
+      if (!alternate) hide('fallback',false);
+      set('launchInfo','请使用手机自带浏览器重试，或复制文案、长按保存图片。');
+    }
   }
   $('openEditor').onclick = () => launch(false);
   $('fallback').onclick = () => launch(true);
@@ -1934,10 +1998,15 @@ window.VirtualBridge.installCache = options => {
   }
   $('copyTitle').onclick = () => copy(note.title);
   $('copyText').onclick = () => copy(textOf(note));
+  function nextPending(target) {
+    const i=rows.indexOf(target);
+    return rows.slice(i+1).concat(rows.slice(0,i)).find(row=>!row.done);
+  }
   $('mark').onclick = async () => {
     if (saving || readOnly || !note || account.id !== note.accountId) return;
     const target = note, done = !note.done, i = rows.indexOf(note), token = request;
-    const next = rows[i+1] || rows[i-1];
+    resetFallback();
+    const next = done ? nextPending(target) : rows[i+1] || rows[i-1];
     saving = true;
     $('mark').disabled = $('jump').disabled = $('openEditor').disabled = $('fallback').disabled = true;
     set('mark','正在保存…');
@@ -1946,8 +2015,8 @@ window.VirtualBridge.installCache = options => {
       if (token !== request) return;
       target.done = done;
       saving = false;
-      render(filter === 'all' && (!done || !rows[i+1]) ? target.id : next?.id);
-      toast(done ? '已标记发布' : '已撤回发布标记');
+      render(filter === 'all' && (!done || !next) ? target.id : next?.id);
+      toast(!done ? '已撤回发布标记' : next ? '已标记发布' : '这个账号已全部标记已发');
     } catch (err) {
       saving = false;
       if (token !== request) return;
