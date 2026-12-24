@@ -150,6 +150,25 @@ section.box{scroll-margin-top:calc(116px + env(safe-area-inset-top))}
 
 .toast{position:fixed;bottom:calc(28px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#191922ed;color:#fff;padding:10px 18px;border-radius:12px;font-size:13.5px;font-weight:620;z-index:80;max-width:88vw;text-align:center}
 .foot{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 20px}
+.mobile-status{display:none}
+@media(min-width:651px){
+  .editor-panel{display:flex;flex-direction:column}
+  .publish-dock{display:contents}
+  .editor-panel [data-act=doneNext]{order:1}
+}
+@media(max-width:650px){
+  html{--dock-space:calc(140px + env(safe-area-inset-bottom));scroll-padding-bottom:var(--dock-space)}
+  .shell{padding-bottom:var(--dock-space)}
+  .box.is-done{opacity:1}
+  [data-act=toggleDone],[data-act=quickDone]{display:none}
+  .mobile-status{display:inline-flex;padding:5px 8px;border-radius:8px;background:#f3f3f6}
+  .mobile-status.sent{background:var(--green-bg)}
+  .publish-dock{position:fixed;inset-inline:0;bottom:0;z-index:30;display:grid;justify-items:center;gap:8px;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 20px #22264907}
+  .publish-dock .btn{min-height:48px;max-width:540px;white-space:normal}
+  .publish-dock [data-act=doneNext]{margin:0}
+  .toast{bottom:var(--dock-space);width:max-content;pointer-events:none}
+}
 </style>
 </head>
 <body>
@@ -902,15 +921,18 @@ function render() {
     card.innerHTML =
       '<div class="row">' +
         '<div class="head-tags"><span class="ord">第 ' + n.num + ' 篇</span><span class="tag">' + esc(n.meta) + '</span></div>' +
+        '<span class="st mobile-status ' + (isDone ? 'sent' : '') + '">' + (isDone ? '✓ 已发布' : '待发布') + '</span>' +
         '<button type="button" class="st toggle ' + (isDone ? 'sent' : '') + '" data-act="quickDone" aria-pressed="' + isDone + '">' + (isDone ? '✓ 已发布' : '标记已发') + '</button>' +
       '</div>' +
       '<div class="handoff">' +
         '<h2>' + esc(n.title) + '</h2>' +
         '<div class="editor-panel">' +
-          '<button type="button" class="btn primary big" data-editor-open hidden>打开小红书编辑器</button>' +
+          '<div class="publish-dock">' +
+            '<button type="button" class="btn primary big" data-editor-open hidden>打开小红书编辑器</button>' +
+            '<button type="button" class="btn ' + (isDone ? 'sent' : '') + '" data-act="doneNext">' + (isDone ? '撤回已发标记' : icons.tick + '标记已发并下一篇') + '</button>' +
+          '</div>' +
           '<p class="hint" role="status" data-editor-status></p>' +
           '<button type="button" data-editor-retry hidden>换一种打开方式</button>' +
-          '<button type="button" class="btn ' + (isDone ? 'sent' : '') + '" data-act="doneNext">' + (isDone ? '撤回已发标记' : icons.tick + '标记已发并下一篇') + '</button>' +
         '</div>' +
         '<div class="actions">' +
           '<button type="button" class="btn tinted" data-act="justTitle">复制标题</button>' +
