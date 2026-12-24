@@ -97,6 +97,8 @@ section.box{scroll-margin-top:calc(116px + env(safe-area-inset-top))}
 .btn.tinted{color:#5746d7;background:var(--tint)}
 .btn.big{min-height:49px;font-size:15px}
 .btn.sent{background:var(--green-bg);color:var(--green)}
+.editor-panel [data-act=doneNext]{margin-top:10px;background:var(--green-bg);color:var(--green)}
+.editor-panel [data-act=doneNext].sent{background:#f3f3f6;color:var(--sub)}
 .btn.bodycopy{flex:1.4}
 
 .save-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13.5px;font-weight:650}
@@ -525,6 +527,49 @@ var boardData = null, filterMode = 'all', query = '', lbNote = null, lbIdx = 0, 
 var DONE_KEY = 'livedesk_gh_done_v1';
 var UNLOCK_KEY = 'livedesk_gh_unlock_v1';
 var POS_KEY = 'livedesk_position_v1:' + baseUrl;
+var DESK_KEY = 'yd.desk.1.physical.';
+function deskState(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(DESK_KEY + key)) || fallback; }
+  catch (e) { return fallback; }
+}
+// Fetch alongside data.json. Old Pages boards might have no recycle file yet.
+async function readArchive() {
+  var archived = deskState('lastArchive', []), removed = deskState('lastPurged', []);
+  var purged = new Set(Array.isArray(removed) ? removed : []);
+  var controller = new AbortController();
+  var timer = setTimeout(function(){ controller.abort(); }, 4500);
+  try {
+    var r = await fetch('./desk-recycle.json?r=' + Math.floor(Date.now()/30000), {
+      signal:controller.signal, credentials:'omit', redirect:'error', mode:'same-origin', cache:'no-store'
+    });
+    if (!r.ok) throw Error();
+    var data = await r.json();
+    if (data.version !== 1 || !Array.isArray(data.physical)) throw Error();
+    archived = data.physical;
+    if (data.purged && Array.isArray(data.purged.physical)) {
+      data.purged.physical.forEach(function(id){ purged.add(id); });
+    }
+    if (purged.size) localStorage.setItem(DESK_KEY + 'lastPurged', JSON.stringify(Array.from(purged)));
+    localStorage.setItem(DESK_KEY + 'lastArchive', JSON.stringify(archived));
+  } catch (e) {} finally { clearTimeout(timer); }
+  var trash = new Set(Array.isArray(archived) ? archived : []);
+  var local = deskState('recycle', {});
+  Object.keys(local).forEach(function(id) {
+    if (local[id] === true) trash.add(id);
+    if (local[id] === false) trash.delete(id);
+  });
+  purged.forEach(function(id){ trash.add(id); });
+  return trash;
+}
+function nextPending(note, marks) {
+  var groups = deskState('groups', {}).owners || {};
+  function owner(row){ return groups[row.id] || row.accountId || row.account || ''; }
+  for (var step = 1; step < visibleNotes.length; step++) {
+    var other = visibleNotes[(noteIndex + step) % visibleNotes.length];
+    if (!marks[other.id] && owner(other) === owner(note)) return other;
+  }
+  return null;
+}
 var currentId = '', visibleNotes = [], noteIndex = 0;
 function selectNote(index) {
   if (index < 0 || index >= visibleNotes.length || !$('lockScreen').hidden || !$('lb').hidden) return;
@@ -865,6 +910,7 @@ function render() {
           '<button type="button" class="btn primary big" data-editor-open hidden>打开小红书编辑器</button>' +
           '<p class="hint" role="status" data-editor-status></p>' +
           '<button type="button" data-editor-retry hidden>换一种打开方式</button>' +
+          '<button type="button" class="btn ' + (isDone ? 'sent' : '') + '" data-act="doneNext">' + (isDone ? '撤回已发标记' : icons.tick + '标记已发并下一篇') + '</button>' +
         '</div>' +
         '<div class="actions">' +
           '<button type="button" class="btn tinted" data-act="justTitle">复制标题</button>' +
@@ -888,13 +934,23 @@ function render() {
       b.onclick = function(){ copyText(bodyAndTags, '已复制正文和话题'); };
     });
     if (window.LiveDeskEditor) window.LiveDeskEditor.bind(card.querySelector('.editor-panel'), n, null, card.querySelector('[data-editor-cover]'));
+    card.querySelector('[data-act="doneNext"]').onclick =
     card.querySelector('[data-act="quickDone"]').onclick = card.querySelector('[data-act="toggleDone"]').onclick = function(){
       var m = getDone();
-      if (m[n.id]) delete m[n.id]; else m[n.id] = Date.now();
+      var advance = this.getAttribute('data-act') === 'doneNext' && !isDone;
+      if (isDone) delete m[n.id]; else m[n.id] = Date.now();
       setDoneMap(m);
       if (getDone()[n.id] !== m[n.id]) return toast('浏览器未能保存标记，请检查存储权限');
+      var next = advance && nextPending(n, m);
+      if (next) currentId = next.id;
+      else if (advance && filterMode === 'todo') {
+        // Keep the completed note available for undo instead of changing accounts.
+        filterMode = 'all';
+        segBtns.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-f') === filterMode); });
+      }
       render();
-      if (filterMode !== 'all' && box.firstElementChild) box.firstElementChild.scrollIntoView({block:'start'});
+      if ((advance || filterMode !== 'all') && box.firstElementChild) box.firstElementChild.scrollIntoView({block:'start'});
+      if (advance) return toast(next ? '已标记，已切到第 ' + next.num + ' 篇' : '当前筛选下，该账号的笔记已全部标记');
       toast(m[n.id] ? '已标记发布' : '已撤回标记');
     };
 
@@ -1016,8 +1072,8 @@ function setupLock(pinHash) {
   $('pinInput').onkeydown = function(e){ if (e.key === 'Enter' || e.keyCode === 13) tryUnlock(); };
 }
 
-function boot(data) {
-  boardData = data;
+function boot(data, trash) {
+  boardData = Object.assign({}, data, {notes:data.notes.filter(function(n){ return !trash.has(n.id); })});
   var target = linkedNote();
   try { currentId = localStorage.getItem(POS_KEY) || ''; } catch (e) {}
   if (target) currentId = target.id;
@@ -1028,16 +1084,18 @@ function boot(data) {
 }
 
 try {
-  if (window.__BOARD_DATA__ && window.__BOARD_DATA__.notes) {
-    boot(window.__BOARD_DATA__);
-  } else {
-    fetch('./data.json?t=' + Date.now()).then(function(r){
+  var data = window.__BOARD_DATA__;
+  if (!data || !data.notes) {
+    data = fetch('./data.json?t=' + Date.now()).then(function(r){
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
-    }).then(boot).catch(function(err){
-      $('list').innerHTML = '<div class="box" style="text-align:center;color:#c42b57;padding:30px">数据加载失败：' + esc(err && err.message || err) + '</div>';
     });
   }
+  Promise.all([data, readArchive()]).then(function(values){
+    boot(values[0], values[1]);
+  }).catch(function(err){
+    $('list').innerHTML = '<div class="box" style="text-align:center;color:#c42b57;padding:30px">数据加载失败：' + esc(err && err.message || err) + '</div>';
+  });
 } catch (err) {
   $('list').innerHTML = '<div class="box" style="text-align:center;color:#c42b57;padding:30px">页面初始化异常：' + esc(err && err.message || err) + '</div>';
 }
