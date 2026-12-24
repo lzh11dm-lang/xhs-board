@@ -1886,7 +1886,8 @@ $('source').onchange=()=>{
 $('source').onkeydown=e=>{
  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('read').click()}
 };
-$('read').onclick=async()=>{
+$('read').onclick=()=>readListing();
+async function readListing(retry=false,windowTicket=''){
  if(task||locked||!draft)return;
  if(persistError)return say('请先导出当前草稿。');
  const url=shareURL($('source').value);
@@ -1895,26 +1896,25 @@ $('read').onclick=async()=>{
  const prev=draft,rev=prev.revision,seq=sequence,request=new AbortController();
  const refName=pastedName||(url===shareURL(prev.source)?prev.refName:'');
  const existing=active().findLast(n=>n.readInfo&&shareURL(n.source)===url);
- if(existing&&$('read').dataset.retry!==url){
+ if(existing&&!retry){
   const c=dialog('这条链接已读过');
   c.append(el('p','上次读取的图文保存在本机，重新读取会另建草稿。'),
    button('打开上次的图文',()=>{close();select(existing)},'primary'),
-   button('重新读取',()=>{close();$('read').dataset.retry=url;$('read').click()}));
+   button('重新读取',()=>{close();readListing(true)}));
   return;
  }
- delete $('read').dataset.retry;
  task=request;
  const stillHere=()=>task===request && prev===draft && rev===prev.revision && seq===sequence && !locked && !popup.open;
  $('read').disabled=true;$('read').textContent='读取中…';
- const bar=readStatus('正在展开商品说明、截取商品图…','busy');
+ const bar=readStatus(windowTicket?'独立窗口正在打开商品。详情显示后会自动截图和回填，可关闭窗口结束。':'正在展开商品说明、截取商品图…','busy');
  bar.append(button('取消',()=>{cancelRead();readStatus('已取消导入，原稿未变。')},'plain'));
  let expired=false;
- const timer=setTimeout(()=>{expired=true;request.abort()},90000);
+ const timer=setTimeout(()=>{expired=true;request.abort()},windowTicket?145000:90000);
  try{
   let res;
   try{
    res=await fetch(readerBase+'/read',{method:'POST',headers:{'Content-Type':'application/json','X-Fish':'1'},
-    credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:request.signal,body:JSON.stringify({url})});
+    credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:request.signal,body:JSON.stringify(windowTicket?{url,window:windowTicket}:{url})});
   }catch{
    if(task!==request)return;
    if(expired)return readStatus('本次读取超时，旧稿已保留。可稍后重试。','warn');
@@ -1924,6 +1924,9 @@ $('read').onclick=async()=>{
   if(task!==request)return;
   if(!res.ok||data.error){
    const failure=readStatus(String(data.error||'商品暂时无法读取。').slice(0,240),'warn');
+   if(!windowTicket&&/^[0-9a-f]{32}$/.test(data.window||'')){
+    failure.append(button('打开独立窗口重试',()=>readListing(true,data.window),'plain'));
+   }
    if(existing)failure.append(button('打开上次的图文',()=>select(existing),'plain'));
    return;
   }
