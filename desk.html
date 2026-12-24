@@ -114,6 +114,11 @@ button.confirmDanger{background:#b42643;color:white;border-color:transparent}
 button.confirmDanger:hover:not(:disabled){background:#9a1e37;color:white;border-color:transparent}
 .confirmButtons{justify-content:flex-end}.confirmNotes{margin:0;max-height:min(35vh,320px);overflow:auto;border-radius:10px;background:var(--bg);padding:10px 12px 10px 38px;overflow-wrap:anywhere}
 .confirmNotes li{padding-block:3px}
+.purgeWarning{color:#ac2240;font-weight:600}
+.purgeCheck{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:600}
+#purgeCount{width:96px;font-variant-numeric:tabular-nums}
+.confirmButtons{flex-wrap:wrap}
+#purgeOne{padding:3px 8px;min-height:28px}
 .stationShortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #syncNotice{display:flex;flex-wrap:wrap;gap:7px 16px;align-items:center;padding:10px 16px;margin-bottom:14px;font-size:13px;border-radius:12px;color:#81551c;background:#fff5e6}
 .station #viewer{display:none}.station .board{display:block}
@@ -241,7 +246,7 @@ button.confirmDanger:hover:not(:disabled){background:#9a1e37;color:white;border-
           <div class="row selectBar"><label><input type="checkbox" id="all"> 全选当前列表</label><button id="clear" class="link" hidden>取消选择</button><span id="count"></span></div>
         </div>
         <div id="rows" aria-label="笔记列表"></div>
-        <div class="row batch"><button id="assign" disabled>分配</button><button id="merge" class="soft" disabled><i data-i="qr"></i>合成一码</button><button id="recycle" class="danger" disabled>批量删除</button><button id="syncTrash" hidden>同步删除</button></div>
+        <div class="row batch"><button id="assign" disabled>分配</button><button id="merge" class="soft" disabled><i data-i="qr"></i>合成一码</button><button id="recycle" class="danger" disabled>批量删除</button><button id="syncTrash" hidden>同步删除</button><button id="purge" class="danger" hidden disabled>批量彻底删除</button></div>
       </aside>
       <article class="card viewer" id="viewer">
         <div class="paging">
@@ -261,7 +266,7 @@ button.confirmDanger:hover:not(:disabled){background:#9a1e37;color:white;border-
             <div class="row details"><span id="mediaInfo"></span><a id="original" download target="_blank" rel="noopener noreferrer">查看原图 <i data-i="out"></i></a></div>
           </section>
           <section class="copy">
-            <div class="row metadata"><span class="badge" id="posted"></span><span id="owner"></span><span id="date"></span><button class="link" id="removeOne">删除</button></div>
+            <div class="row metadata"><span class="badge" id="posted"></span><span id="owner"></span><span id="date"></span><button class="link" id="removeOne">删除</button><button class="danger" id="purgeOne" hidden>彻底删除</button></div>
             <h2 id="title"></h2>
             <div class="text" id="copyArea" tabindex="0"><p id="body"></p><p id="tags"></p></div>
             <div class="row copies"><button id="copyTitle"><i data-i="copy"></i>复制标题</button><button id="copyText"><i data-i="copy"></i>复制正文和话题</button></div>
@@ -1788,7 +1793,11 @@ function modal(title,full=false){
 }
 const close=()=>$('modal').close();
 $('close').onclick=close;
-$('modal').onclose=()=>{$('content').replaceChildren();$('toast').hidden=true;};
+$('modal').onclose=()=>{
+  if($('modal').open)return;
+  $('content').replaceChildren();
+  if($('modal').contains($('toast')))$('toast').hidden=true;
+};
 function manager(){
   if(localLibrary)return localTask('accounts');
   const c=modal('账号分组');
@@ -1947,6 +1956,13 @@ function computer(){
 $('local').onclick=computer;
 const marked=n=>source.readDone(n);
 let sharedTrash=new Set(),localTrash={},recycleUnavailable=false;
+const sharedPurged=new Set();
+function rememberPurged(){
+  try{
+    const ids=JSON.parse(saved('lastPurged')||'[]');
+    if(Array.isArray(ids))for(const id of ids)if(typeof id==='string')sharedPurged.add(id);
+  }catch{}
+}
 const archived=n=>localLibrary?n.trash:Object.hasOwn(localTrash,n.id)?localTrash[n.id]:sharedTrash.has(n.id);
 function loadLocalTrash(){
   localTrash={};
@@ -1956,6 +1972,7 @@ function loadLocalTrash(){
   }catch{}
 }
 async function readRecycle(){
+  rememberPurged();
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),7500);
   try{
     const u=new URL('desk-recycle.json',location.href);
@@ -1964,8 +1981,13 @@ async function readRecycle(){
     if(!r.ok)throw Error();
     const data=await r.json();
     if(data.version!==1||!Array.isArray(data[mode]))throw Error();
+    const trash=new Set(data[mode]),removed=data.purged===undefined?[]:data.purged?.[mode];
+    if(!Array.isArray(removed)||removed.some(id=>typeof id!=='string'||!trash.has(id)))throw Error();
     recycleUnavailable=false;
-    sharedTrash=new Set(data[mode]);
+    sharedTrash=trash;
+    // A delayed Pages response must never make a permanently removed draft restorable.
+    for(const id of removed)sharedPurged.add(id);
+    if(sharedPurged.size)save('lastPurged',JSON.stringify([...sharedPurged].sort()));
     save('lastArchive',JSON.stringify(data[mode]));
   }catch{
     recycleUnavailable=true;
@@ -1974,7 +1996,7 @@ async function readRecycle(){
   loadLocalTrash();
   if(!recycleUnavailable){
     const keys=Object.keys(localTrash);
-    for(const key of keys)if(localTrash[key]===sharedTrash.has(key))delete localTrash[key];
+    for(const key of keys)if(sharedPurged.has(key)||localTrash[key]===sharedTrash.has(key))delete localTrash[key];
     if(keys.length!==Object.keys(localTrash).length)save('recycle',JSON.stringify(localTrash));
   }
 }
@@ -1987,10 +2009,10 @@ async function checkForUpdates(){
   if(localLibrary)return refreshLibrary();
   if(!source||source.locked()||checkingArchive||document.hidden)return;
   checkingArchive=true;lastCheck=Date.now();
-  const before=all.map(archived);
+  const before=all.map(archived),removed=sharedPurged.size;
   try{
     await readRecycle();
-    if(all.some((n,i)=>before[i]!==archived(n)))render(undefined,false);
+    if(removed!==sharedPurged.size||all.some((n,i)=>before[i]!==archived(n)))render(undefined,false);
     else syncNotice();
   }finally{
     checkingArchive=false;
@@ -2044,7 +2066,7 @@ function syncNotice(){
     bar.append(node('span','暂时未获取最新回收站状态，请刷新后再核对。'));bar.hidden=false;
   }
   if(batch)return;
-  const pending=all.filter(n=>Object.hasOwn(localTrash,n.id)&&localTrash[n.id]!==sharedTrash.has(n.id));
+  const pending=all.filter(n=>!sharedPurged.has(n.id)&&Object.hasOwn(localTrash,n.id)&&localTrash[n.id]!==sharedTrash.has(n.id));
   if(!pending.length){
     if(fragment.has('repair')&&!recycleUnavailable){
       bar.append(node('span','当前浏览器没有待同步记录。若曾在别处删除，请在原浏览器打开此链接。'));
@@ -2112,6 +2134,48 @@ function confirmRecycle(notes,trash){
     node('p',trash?'从此浏览器的发布队列移除，可在回收站恢复。原图、原稿和已发布的小红书作品都会保留。':'放回原来的待发布或已发布列表，保留账号分组。'),
     node('small',phone?'仅对当前浏览器生效。跨设备同步请在电脑上操作。':'下一步会打开本机核对页。确认后，GitHub 与本机总工作台一起更新。'),controls);
 }
+function confirmPurge(notes){
+  if(filter!=='trash'||source.locked()||!notes.length||changing)return;
+  if(notes.some(n=>!list.includes(n)||!archived(n)||sharedPurged.has(n.id)))return msg('列表已变化，请重新选择。');
+  const count=notes.length,c=modal(localLibrary?'彻底删除笔记':'在电脑上彻底删除');
+  const previewList=node('ol',undefined,'confirmNotes');
+  for(const n of notes)previewList.append(node('li',(groupName(n)||'未分配')+' · '+(n.title||'无标题')));
+  c.append(node('b',label+' · 回收站 · 已选 '+count+' 篇'),previewList);
+  const controls=node('div',undefined,'row confirmButtons');
+  controls.append(action('取消',close));
+  if(!localLibrary){
+    const url=desktopHost+'/desk.html?biz='+mode+'#station&trash=1&review='+encodeURIComponent(notes.map(n=>n.id).join(','));
+    c.append(node('p','请在运行映动的电脑上打开实时回收站，核对勾选的笔记后再确认。仅在此浏览器删除的笔记需要先同步到回收站。'));
+    controls.append(phone?action('复制电脑核对链接',()=>copyText(url),'primary'):link('打开实时回收站 ↗',url,'button primary'));
+    c.append(controls);
+    return;
+  }
+  const linked=notes.filter(n=>n.cloudKey).length;
+  c.append(node('p','将从总工作台和对应中转站彻底删除这 '+count+' 篇笔记，删除后无法恢复。','purgeWarning'),
+    node('small',(physical?'包含这些笔记的整组临时分享链接将失效。':'')+'保留原图、实况素材、备份、已导出的文件和小红书作品。'+(linked?'其中 '+linked+' 篇会同步更新 GitHub 回收站状态。':'')));
+  const input=node('input');
+  const confirm=action('确认彻底删除 '+count+' 篇',async event=>{
+    if(!(event instanceof Event)||!event.isTrusted||event.currentTarget!==confirm||!$('modal').open||
+        confirm.disabled||count>1&&input.value!==String(count))return;
+    confirm.disabled=true;input.disabled=true;
+    const hold=e=>e.preventDefault();
+    $('modal').addEventListener('cancel',hold);
+    $('modal').inert=true;
+    try{await changeLibrary(notes,'purge',true);}
+    finally{$('modal').inert=false;$('modal').removeEventListener('cancel',hold);}
+  },'confirmDanger');
+  confirm.id='confirmPurge';
+  if(count>1){
+    const check=node('label','请输入篇数 '+count+' 确认','purgeCheck');
+    input.id='purgeCount';input.inputMode='numeric';input.autocomplete='off';
+    input.placeholder=String(count);confirm.disabled=true;
+    input.oninput=()=>{confirm.disabled=input.value!==String(count);};
+    check.append(input);c.append(check);
+  }
+  controls.append(confirm);c.append(controls);
+}
+$('purge').onclick=()=>confirmPurge(picked());
+$('purgeOne').onclick=()=>confirmPurge([current]);
 $('recycle').onclick=()=>confirmRecycle(picked(),filter!=='trash');
 $('removeOne').onclick=()=>confirmRecycle([current],filter!=='trash');
 $('syncTrash').onclick=()=>reviewSync(picked(),true);
@@ -2135,6 +2199,9 @@ function checks(){
   $('recycle').textContent=(trash?'批量恢复':'批量删除')+(size?' ('+size+')':'');
   $('recycle').disabled=!size;
   $('recycle').className=trash?'soft':'danger';
+  $('purge').hidden=!trash;
+  $('purge').disabled=!size;
+  $('purge').textContent=(localLibrary?'批量彻底删除':'去本机彻底删除')+(size?' ('+size+')':'');
   $('merge').hidden=$('assign').hidden=trash;
   $('syncTrash').hidden=localLibrary||!trash||phone;
   $('syncTrash').disabled=!size;
@@ -2176,6 +2243,7 @@ function rows(){
           action(done?'撤回已发':'标记已发',()=>toggleDone(n)));
       }
       ops.append(action(filter==='trash'?'恢复':'删除',()=>confirmRecycle([n],filter!=='trash'),filter==='trash'?'soft':'danger'));
+      if(filter==='trash')ops.append(action(localLibrary?'彻底删除':'去本机彻底删除',()=>confirmPurge([n]),'danger'));
       if(localLibrary&&filter!=='trash')ops.append(action('编辑笔记',()=>localTask('edit',[n]),'link'));
       r.append(ops);
     }
@@ -2192,7 +2260,7 @@ function follow(){
 }
 function render(jump,scroll=true){
   if(!source||source.locked())return;
-  const inScope=all.filter(n=>!scope||(scope==='-'?!groupName(n):ownerMap[n.id]===scope));
+  const inScope=all.filter(n=>!sharedPurged.has(n.id)&&(!scope||(scope==='-'?!groupName(n):ownerMap[n.id]===scope)));
   const pool=inScope.filter(n=>!archived(n)),removed=inScope.filter(archived);
   const done=pool.filter(marked).length,q=$('query').value.trim().toLowerCase();
   $('total').textContent=done+' / '+pool.length+' 已发';
@@ -2256,6 +2324,8 @@ function detail(){
   $('posted').textContent=isDone?'已发布':'待发布';$('posted').classList.toggle('done',isDone);
   const trash=filter==='trash';
   $('removeOne').textContent=trash?'恢复':'删除';
+  $('purgeOne').hidden=!trash;
+  $('purgeOne').textContent=localLibrary?'彻底删除':'去本机彻底删除';
   $('posted').textContent=trash?'回收站':$('posted').textContent;
   document.querySelector('.actions').hidden=document.querySelector('.links').hidden=trash;
   $('mark').textContent=isDone?'撤回已发标记':i===list.length-1?'标记已发':'已发 · 下一篇';
@@ -2364,7 +2434,7 @@ function libraryStatus(mirror,offline=false){
     pending?'本机已保存，正在同步 GitHub 回收站 '+pending+' 篇…':'与'+label+'中转站共用稿件和回收站';
 }
 function localAddress(){
-  return desktopHost+'/desk.html?biz='+mode+(station?'#station':'');
+  return desktopHost+'/desk.html?biz='+mode+(station?'#station'+(fragment.has('trash')?'&trash=1':''):'');
 }
 function setupLibraryBar(){
   if(batch||phone&&!localLibrary)return;
@@ -2446,7 +2516,7 @@ async function changeLibrary(notes,field,value){
     for(const id of ids)selected.delete(id);
     updateLibrary(result,next?.id);
     try{localStorage.setItem(changedKey,String(Date.now()));}catch{}
-    msg(field==='trash'?(value?'已移入回收站 ':'已恢复 ')+ids.length+' 篇':value?'已标记已发布':'已撤回发布标记');
+    msg(field==='purge'?'已彻底删除 '+ids.length+' 篇':field==='trash'?(value?'已移入回收站 ':'已恢复 ')+ids.length+' 篇':value?'已标记已发布':'已撤回发布标记');
   }catch(e){
     close();msg(e.name==='Error'?e.message:'无法确认保存结果，请刷新核对。');
   }finally{changing=false;refreshLibrary();}
@@ -2472,10 +2542,19 @@ function display(){
   document.querySelector('.scope').hidden=batch;
   loadGroups();reloadScope();
   const wanted=all.find(n=>localLibrary?n.id===fragment.get('id'):String(n.num)===fragment.get('view'));
-  if(wanted&&archived(wanted)&&fragment.has('trash'))filter='trash';
+  if((station||wanted&&archived(wanted))&&fragment.has('trash'))filter='trash';
   render(batch?all[0]?.id:wanted?.id||saved('position'));
+  if(localLibrary&&station&&filter==='trash'&&fragment.has('review')){
+    const keys=fragment.get('review').split(','),requested=new Set(keys);
+    const matches=list.filter(n=>n.cloudKey&&requested.has(n.cloudKey));
+    // A link may preselect a verified set for review. No mutation or dialog on navigation.
+    history.replaceState(null,'',location.pathname+location.search+'#station&trash=1');
+    if(matches.length===keys.length&&new Set(matches.map(n=>n.cloudKey)).size===keys.length){
+      selected=new Set(matches.map(n=>n.id));rows();msg('已勾选 '+matches.length+' 篇，请核对后操作。');
+    }else msg('回收站与线上所选不一致，未勾选。请先核对同步状态。');
+  }
   if(!phone&&fragment.has('repair')){
-    const missing=all.filter(n=>localTrash[n.id]===true&&!sharedTrash.has(n.id));
+    const missing=all.filter(n=>!sharedPurged.has(n.id)&&localTrash[n.id]===true&&!sharedTrash.has(n.id));
     if(missing.length)reviewSync(missing,true);
   }
 }
@@ -2487,6 +2566,7 @@ window.addEventListener('storage',e=>{
   if(!source||$('desk').hidden)return;
   if(physical&&e.key==='livedesk_gh_unlock_v1'&&!e.newValue){source.lock();gate();return;}
   if(e.key===prefix+'groups'){loadGroups();reloadScope();}
+  if(e.key===prefix+'lastPurged')rememberPurged();
   if(e.key===prefix+'lastArchive'){
     try{sharedTrash=new Set(JSON.parse(e.newValue||'[]'));}catch{}
   }
