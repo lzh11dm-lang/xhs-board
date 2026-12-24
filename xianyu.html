@@ -7,9 +7,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-itunes-app" content="app-id=510909506">
 <meta name="theme-color" content="#f6f6fb">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; object-src 'none'; connect-src https://lzh11dm-lang.github.io/xhs-board/xyfiles/">
 <title>闲鱼工作台 · 映动</title>
 <style>*{box-sizing:border-box} [hidden]{display:none!important}
+#packetStatus{padding:11px 15px;color:#4f40b3;background:#edebff;border-radius:12px;margin:0 0 10px;font-size:14px}
 :root{--ink:#1b1c35;--muted:#686b85;--purple:#5544d4;--light:#eeecff;--border:#e3e3f0;--paper:#f6f6fb}
 body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,p{margin:0}h1{font-size:23px;letter-spacing:-.7px}h2{font-size:17px;letter-spacing:-.4px}small,p{color:var(--muted);font-size:13px;font-weight:400}
@@ -79,6 +80,7 @@ dialog{border:0;border-radius:20px;padding:22px;color:inherit;max-width:min(94vw
   <div class="sideFoot"><button class="plain" id="archive">回收站</button><button class="plain" id="backup">导出全部</button></div>
 </aside>
 <main>
+  <p id="packetStatus" hidden role="status"></p>
   <div class="line hero"><div class="inline"><h1 id="label">整理商品</h1><span id="doneTag" hidden>已手动标记</span></div>
     <div class="inline paging"><button class="plain" id="prev" aria-label="上一篇"><i data-icon="prev"></i></button><button class="plain" id="jump">1 / 1</button><button class="plain" id="next" aria-label="下一篇"><i data-icon="next"></i></button><button id="remove" class="plain" aria-label="移至回收站" title="移至回收站"><i data-icon="trash"></i></button></div>
   </div>
@@ -1519,6 +1521,47 @@ window.drawQRCode = function drawQRCode(canvas, absoluteUrl) {
 })(window);
 
 ;
+// The private link fragment is removed before calling this function.
+// Only the content address goes to Pages. Keys are never sent to the server.
+window.readFishPacket=async function readFishPacket(fragment) {
+  'use strict';
+  const m=/^([0-9a-f]{64})\.([A-Za-z0-9_-]{43})$/.exec(fragment);
+  if(!m||!crypto.subtle)throw Error('链接不完整，请用 Safari 打开完整链接。');
+  const raw=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),60000);
+  let file;
+  try{
+    const addr='https://lzh11dm-lang.github.io/xhs-board/xyfiles/'+m[1]+'.bin';
+    const res=await fetch(addr,{redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+    if(!res.ok||Number(res.headers.get('content-length'))>35*1024*1024)throw Error();
+    file=new Uint8Array(await res.arrayBuffer());
+    if(file.length<32||file.length>35*1024*1024)throw Error();
+  }catch{throw Error('图文包暂时无法读取，请检查网络后重试。')}
+  finally{clearTimeout(timeout)}
+  try{
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',file)),v=>v.toString(16).padStart(2,'0')).join('');
+    if(hash!==m[1])throw Error();
+    const pack=await crypto.subtle.decrypt({name:'AES-GCM',iv:file.subarray(0,12)},key,file.subarray(12));
+    const n=new DataView(pack).getUint32(0);
+    if(n>40000||n+4>pack.byteLength)throw Error();
+    const head=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(pack,4,n)));
+    if(head.format!=='yingdong-fish-files-1'||!Array.isArray(head.sizes)||head.sizes.length>9)throw Error();
+    const images=[];let at=4+n;
+    for(const size of head.sizes){
+      if(!Number.isInteger(size)||size<32||size>8388608||at+size>pack.byteLength)throw Error();
+      const src=await new Promise((ok,no)=>{
+        const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;
+        r.readAsDataURL(new Blob([new Uint8Array(pack,at,size)],{type:'image/png'}));
+      });
+      at+=size;images.push(src);
+    }
+    if(at!==pack.byteLength)throw Error();
+    return {id:m[1],data:{format:'yingdong-fish-1',items:[{body:head.body,title:head.title,price:head.price,images}]}};
+  }catch{throw Error('链接或图文包已损坏，原有草稿未变。')}
+};
+
+;
 (() => {
 'use strict';
 const $ = id=>document.getElementById(id), popup=$('modal');
@@ -1617,6 +1660,8 @@ function drawPics(){
  $('left').disabled=$('cover').disabled=!pos;$('right').disabled=pos===photos.length-1;
 }
 function redraw(){
+ $('helper').textContent=draft.packet?'商品页截图裁剪，仅作参考。请核实图片使用权限和自己的服务信息。':'打开商品后，截取可使用的图片区域。仅保留裁剪结果，不读取原图地址。';
+ $('guide').textContent=draft.packet?'示例文案，请核实服务和价格。在闲鱼确认存稿后再标记。':desktop?'草稿保存在当前浏览器。到闲鱼确认存入草稿箱后，再回来标记。':'可先分享至「存储图像」。在闲鱼选图、粘贴文案后手动存草稿。';
  for(const k of dataKeys)$(k).value=draft[k];
  library();drawPics();
 }
@@ -1929,8 +1974,32 @@ $('bundle').onchange=async e=>{
  if(f.size>64*MB)return say('文件不能超过 64 MB。');
  try{await importPack(JSON.parse(await f.text()))}catch{say('文件格式不符，请使用工作台导出的图文包。')}
 };
+async function receive(fragment){
+ const statusBox=$('packetStatus');
+ statusBox.hidden=false;
+ statusBox.textContent='正在读取加密图文，在这台设备上解密…';
+ const packet=await readFishPacket(fragment);
+ const old=rows.find(n=>n.packet===packet.id);
+ if(old){
+  if(old.trash)throw Error('这份图文已在本机回收站，可从回收站恢复。');
+  statusBox.hidden=true;return old;
+ }
+ const [[incoming,pics]]=await validated(packet.data);
+ const n=active().find(blank)||fresh();
+ Object.assign(n,{title:incoming.title,price:incoming.price,body:incoming.body,count:incoming.count,thumb:incoming.thumb,packet:packet.id});
+ if(!rows.includes(n))rows.push(n);
+ if(!db)n.temp=pics;
+ commit(n,pics);await writing;
+ if(persistError){
+  photos=pics;draft=n;
+  statusBox.textContent='本机空间不足，请及时导出图文包。';
+ }else statusBox.hidden=true;
+ return n;
+}
 async function run(){
- document.querySelector('.layout').inert=true;
+ document.querySelector('.layout').inert=true;$('new').disabled=$('transfer').disabled=true;
+ const fragment=new URLSearchParams(location.hash.slice(1));
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search);
  try{
   db=await new Promise((ok,no)=>{
    const r=indexedDB.open('yingdong-fish-local',1);
@@ -1940,10 +2009,22 @@ async function run(){
   rows=(await read('notes')).sort((a,b)=>a.created-b.created);status('已存本机');
  }catch{db=null;status('仅临时保存',true);say('无法写入本机，请离开前导出图文包。')}
  let last;try{last=localStorage.getItem('yingdong.fish.last')}catch{}
- const fragment=new URLSearchParams(location.hash.slice(1));
  let start=active().find(n=>n.id===last)||active()[0];
- if(location.hash)history.replaceState(null,'',location.pathname+location.search);
  let pending;
+ if(fragment.has('pack')){
+  const value=fragment.get('pack');
+  const load=async()=>{
+   try{return await receive(value)}
+   catch(e){
+    const box=$('packetStatus');box.hidden=false;
+    box.textContent=e.message+' ';
+    box.append(button('重试',async()=>{
+     const n=await load();if(n)await select(n);
+    },'plain'));
+   }
+  };
+  start=await load()||start;
+ }else
  try{
   if(fragment.has('ref')){
    const s=fragment.get('ref'),url=shareURL(s);
@@ -1955,7 +2036,7 @@ async function run(){
   if(fragment.has('text'))pending={format:'yingdong-fish-1',items:[{...shortDecode(fragment.get('text')),images:[]}]};
  }catch{say('链接内容无法识别，请直接粘贴分享文字。')}
  if(!start){start=fresh();rows.push(start);commit(start,[])}
- await select(start);document.querySelector('.layout').inert=false;
+ await select(start);document.querySelector('.layout').inert=false;$('new').disabled=$('transfer').disabled=false;
  if(pending)await importPack(pending);
 }
 run().catch(()=>say('草稿载入失败，请刷新重试。'));
