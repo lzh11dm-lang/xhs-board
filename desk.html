@@ -99,8 +99,8 @@ nav{order:3;flex:1 0 100%}nav a{flex:1;justify-content:center;font-size:14px;pad
 .text{max-height:none;overflow:visible;flex:auto;min-height:0}#title{font-size:19px}.copy{gap:12px}.metadata{font-size:12px}.actions button{font-size:15px}
 #detail .copies{margin-top:4px}input:not([type=checkbox]){font-size:16px}
 #desk.handset #detail{padding-bottom:12px}#desk.handset .actions{position:fixed;z-index:3;bottom:0;left:0;width:100%;padding:10px 4% calc(10px + env(safe-area-inset-bottom));background:white;border-top:1px solid var(--line)}
-#desk.handset footer{padding-bottom:calc(92px + env(safe-area-inset-bottom))}#desk.handset .actions .primary{flex:1.5}
-.handset .batch{padding-bottom:15px}#toast{bottom:14%}
+#desk.handset footer{padding-bottom:calc(144px + env(safe-area-inset-bottom))}
+.handset .batch{padding-bottom:15px}#toast{bottom:calc(135px + env(safe-area-inset-bottom))}
 }
 @media(max-width:415px){.scope{width:100%}.scope select{flex:1;max-width:none}.heading{padding-block:10px}.brand span{display:none}.paging button{font-size:13px;padding-inline:6px}.paging i{width:15px}.tools .light{font-size:13px}.copies button{font-size:13px}.actions button{font-size:13px}}
 .brand{color:var(--ink)}
@@ -193,6 +193,9 @@ button.confirmDanger:hover:not(:disabled){background:#9a1e37;color:white;border-
 .station .noCover{width:80px;height:104px}
 #stage.noImage:after{content:'尚未配图';position:absolute;inset:0;display:grid;place-content:center;color:var(--sub)}
 .station .itemOps .link{grid-column:1/-1}
+#desk .actions{flex-direction:column;gap:7px}
+#desk .actions button{width:100%;flex:none;min-height:44px;font-size:15px}
+#desk .actions #mark{min-height:40px}
 @media(max-width:760px){#libraryActions .button{padding:6px 9px}#libraryBar{padding:10px}.station .noCover{width:56px;height:76px}.station .itemOps{flex-wrap:wrap}}
 </style>
 </head>
@@ -2328,7 +2331,7 @@ function detail(){
   $('purgeOne').textContent=localLibrary?'彻底删除':'去本机彻底删除';
   $('posted').textContent=trash?'回收站':$('posted').textContent;
   document.querySelector('.actions').hidden=document.querySelector('.links').hidden=trash;
-  $('mark').textContent=isDone?'撤回已发标记':i===list.length-1?'标记已发':'已发 · 下一篇';
+  $('mark').textContent=isDone?'撤回已发标记':nextPending(n)?'标记已发并下一篇':'标记已发';
   $('mediaInfo').textContent=n.images.length+' 张图'+(live?' · '+live+' 张实况':'');
   $('mobile').href=source.mobile(n);
   $('mobile').hidden=localLibrary;
@@ -2386,16 +2389,32 @@ $('stage').addEventListener('touchend',e=>{
 const full=n=>[n.body,n.tags].filter(Boolean).join('\n\n');
 $('copyTitle').onclick=()=>copyText(current.title);
 $('copyText').onclick=()=>copyText(full(current));
+function nextPending(note){
+  const i=list.indexOf(note);
+  return list.slice(i+1).concat(list.slice(0,i)).find(n=>!marked(n)&&ownerMap[n.id]===ownerMap[note.id]);
+}
+function keepAccountOnFinish(note,next){
+  if(!station&&filter==='todo'&&!next&&!scope&&list.some(n=>ownerMap[n.id]!==ownerMap[note.id])){
+    scope=ownerMap[note.id]||'-';
+    reloadScope();
+  }
+}
+function markFeedback(done,next){
+  if(!done)return msg('已撤回已发标记');
+  if(station)return msg('已标记已发');
+  if(innerWidth<=925)$('viewer').scrollIntoView({block:'start'});
+  msg(next?'已标记，已切换到下一篇待发笔记':'已标记，当前列表中该账号没有待发笔记了');
+}
 function toggleDone(note){
-  if(archived(note))return;
+  if(!note||!list.includes(note)||archived(note)||changing)return;
   if(localLibrary)return changeLibrary([note],'done',!note.done);
   current=note;
-  const done=marked(current),i=list.indexOf(current),next=!done?list[i+1]:null;
+  const done=marked(current),i=list.indexOf(current),next=!done?nextPending(current):null;
   if(!source.writeDone(current,!done))return msg('无法保存标记，请检查浏览器存储权限。');
   selected.delete(current.id);
-  render(next?.id || (filter!=='all'?list[i+1]?.id||list[i-1]?.id:null));
-  msg(done?'已撤回本机标记':'已在此浏览器标记为已发布');
-  if(!station&&innerWidth<=925)$('viewer').scrollIntoView({block:'start'});
+  if(!done)keepAccountOnFinish(current,next);
+  render(next?.id || (filter!=='all'?list[i+1]?.id||list[i-1]?.id:current.id));
+  markFeedback(!done,next);
 }
 $('mark').onclick=()=>toggleDone(current);
 function openEditor(alternate){
@@ -2509,17 +2528,21 @@ async function changeLibrary(notes,field,value){
   changing=true;readVersion++;
   const ids=notes.map(n=>n.id),index=list.indexOf(notes[0]);
   const keep=list.filter(n=>!notes.includes(n));
-  const next=field==='done'&&value?list[index+1]:keep.includes(current)?current:keep[Math.min(index,keep.length-1)];
+  const marking=field==='done'&&value;
+  const next=marking?nextPending(notes[0]):keep.includes(current)?current:keep[Math.min(index,keep.length-1)];
+  if(field==='done')$('mark').disabled=true;
   try{
     const result=await LocalLibrary.request(mode,source.revision,{ids,field,value});
     close();
     for(const id of ids)selected.delete(id);
-    updateLibrary(result,next?.id);
+    if(marking)keepAccountOnFinish(notes[0],next);
+    updateLibrary(result,field==='done'&&filter==='all'&&(!marking||!next)?notes[0].id:next?.id);
     try{localStorage.setItem(changedKey,String(Date.now()));}catch{}
-    msg(field==='purge'?'已彻底删除 '+ids.length+' 篇':field==='trash'?(value?'已移入回收站 ':'已恢复 ')+ids.length+' 篇':value?'已标记已发布':'已撤回发布标记');
+    if(field==='done')markFeedback(value,next);
+    else msg((field==='purge'?'已彻底删除 ':value?'已移入回收站 ':'已恢复 ')+ids.length+' 篇');
   }catch(e){
     close();msg(e.name==='Error'?e.message:'无法确认保存结果，请刷新核对。');
-  }finally{changing=false;refreshLibrary();}
+  }finally{changing=false;$('mark').disabled=false;refreshLibrary();}
 }
 function gate(){
   stopMedia();if($('modal').open)close();
